@@ -44,3 +44,50 @@ Static HTML/CSS/JS on GitHub Pages; Supabase Postgres and Auth. Versioned migrat
 
 ## Recipe 17 — Mule Moldovenești
 Traditional small cheese-filled crepes, not yet tested. Reference: Elena Butuc, LaLena, https://www.lalena.ro/reteta/2043/Mule-Moldovenesti/. Added to frontend catalogue; migration 002_mule.sql requires execution in Supabase before voting results include it.
+
+## Project snapshot — 2026-12-24 — v0.5.0
+Repository main head before documentation: 7b47af8db5d9eef09b2e78e4b45c5ecddeba2223. This snapshot supersedes earlier status statements above; historical requirements and recipe backlog remain relevant.
+
+### Implemented in source
+- Dark editorial design: anthracite #171C22, dark green #123C38, burgundy #702044, magenta #A72D69, petrol #24748A, cream #F4EEE5, olive #87934E, muted gold #B8A47A. Austrian red-white-red and Moldovan blue-yellow-red accents; original SVG vine ornament inspired by photographed embroidered apron, not an authenticated historical reproduction.
+- Homepage: horizontal swipeable homemade cards, linked original photos, author portrait and trilingual Meet the cook section, footer with Matthias Knaus, Culture grows when we share it, Different roots. One table.
+- 17 dedicated recipe HTML pages in recipes/ and searchable recipes/index.html; accent-insensitive name/keyword search. Four complete recipes (Sarmale, Tocăniță, Baba Neagră, Mămăligă); 13 placeholders. Static recipe names preserved in Romanian. DE/EN/RO text switching with localStorage dm-language; English default. Translation coverage and accessibility require browser QA.
+- Root images: sarmale.webp, tocanita.webp, baba-neagra.webp, matthias.webp; sarmale-step-01.webp through sarmale-step-13.webp. Sarmale gallery uses horizontal scrolling and translated captions; exact photo-to-caption mapping still requires visual QA. Images uploaded by owner; do not overwrite originals without approval.
+- Supabase public read integration uses voting_rounds and get_voting_results RPC. Anonymous auth enabled according to owner; existing SQL executed according to owner. No service-role key in frontend. Actual suggestion schema not recovered from repository; inspect database before implementing writes.
+- Coming-soon suggestion form on homepage: dish name, optional URL, note, optional name. Disabled inputs/button; no submission or database mutation. Voting writes not implemented.
+- Recipe quantities and temperatures are preserved in pages; Baba Neagră 190/130°C are suggested, not confirmed historical settings.
+
+### Commit history (selected)
+| Commit | Change |
+|---|---|
+| a3f6db9 | Dark editorial design |
+| b4ee4eb | Austrian/Moldovan accents and vine ornament |
+| ff0116b | Owner uploads three recipe photos |
+| 0f78823 | Link recipe photos |
+| 8077079 | Four full German recipes |
+| 42c195a | Author signature and cultural mission |
+| f99eeae | DE/EN/RO switching and translations |
+| eb5670a | Dedicated pages and searchable catalogue |
+| f3849cb | Horizontal homepage recipe cards |
+| aa25c71 | Author portrait |
+| 49143fa | Disabled suggestion preview |
+| 7b47af8 | Sarmale process gallery |
+
+### Deployment and QA — highest priority
+Pages configured main/root per owner. User reported 404 on recipe subpage and missing recent homepage updates. Repository files verified present; commit workflow query for 7b47af8 with event push returned no runs. This does not prove deployment failure or establish its cause. Inspect Actions pages build and deployment, Settings > Pages, latest published SHA, and live URLs. If needed trigger a normal owner commit or supported manual deployment after verifying configuration. Do not label release live until tested.
+Acceptance checks: homepage and all 18 recipe routes return HTTP 200; images load; mobile horizontal swipe works; language persists across navigation; no untranslated recipe instructions; search handles diacritics; disabled suggestions cannot submit; community read works; no console errors. Verify actual image captions against originals.
+
+### Roadmap
+1. Resolve deployment and browser QA.
+2. Serving calculator, bilingual DE/RO individually copyable Bring! ingredients, interactive cooking checklist.
+3. Recover database schema and version migrations; implement anonymous suggestions with validation, rate limiting, moderation, RLS tests and abuse protection; then voting writes and duplicate handling. No claim of one vote per human.
+4. Admin moderation with explicit authorization; do not expose private notes or raw votes.
+5. Complete 13 remaining recipes, translations and photos; validate recipe measurements with owner.
+6. PWA manifest/service worker and offline recipe reading; community writes online only. Test iPhone installation.
+7. Maintain changelog and deployment verification after each release.
+
+### Links
+- https://sammy-md-dev.github.io/discovering-moldova/
+- https://sammy-md-dev.github.io/discovering-moldova/recipes/
+- https://github.com/Sammy-md-dev/discovering-moldova/actions
+- https://supabase.com/dashboard/project/deetcscjutufirrstphv
