@@ -91,3 +91,6 @@ Acceptance checks: homepage and all 18 recipe routes return HTTP 200; images loa
 - https://sammy-md-dev.github.io/discovering-moldova/recipes/
 - https://github.com/Sammy-md-dev/discovering-moldova/actions
 - https://supabase.com/dashboard/project/deetcscjutufirrstphv
+
+## Recipe 18 — Piftie / Răcituri
+Planned, not yet cooked. Traditional cold meat aspic, related to Austrian Sulz. Dedicated recipe page and catalogue entry added; Supabase voting catalogue not yet updated. Current total: 18 dishes, 4 complete recipes, 14 planned.
