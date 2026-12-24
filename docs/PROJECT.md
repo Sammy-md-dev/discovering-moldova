@@ -41,3 +41,6 @@ Static HTML/CSS/JS on GitHub Pages; Supabase Postgres and Auth. Versioned migrat
 5. Test voting, duplicate handling, moderation and access controls.
 6. Add manifest, service worker, offline behavior and iPhone installation test.
 7. Complete translations, recipe validation, photos and documentation.
+
+## Recipe 17 — Mule Moldovenești
+Traditional small cheese-filled crepes, not yet tested. Reference: Elena Butuc, LaLena, https://www.lalena.ro/reteta/2043/Mule-Moldovenesti/. Added to frontend catalogue; migration 002_mule.sql requires execution in Supabase before voting results include it.
