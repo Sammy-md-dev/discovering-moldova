@@ -94,3 +94,6 @@ Acceptance checks: homepage and all 18 recipe routes return HTTP 200; images loa
 
 ## Recipe 18 — Piftie / Răcituri
 Planned, not yet cooked. Traditional cold meat aspic, related to Austrian Sulz. Dedicated recipe page and catalogue entry added; Supabase voting catalogue not yet updated. Current total: 18 dishes, 4 complete recipes, 14 planned.
+
+## v0.5.6 — Culinary Guestbook (2026-12-25)
+Owner approved public moderated guestbook. Homepage general guestbook preview plus separate recipe suggestions; all 18 recipe pages have local feedback previews from v0.5.5. DE/EN/RO. Motto: Every family has its own recipe. Every recipe has its own story. All forms disabled until backend validation. Planned shared guestbook model: general or recipe-linked entries, optional display name, message, pending/approved/rejected moderation, optional author reply. Public reads only approved entries and approved replies; anonymous submissions must be pending, with server validation, rate limiting, spam protection and explicit notice of public publication. Admin authorization required for approval and replies. No raw technical metadata exposed. No database changes in this release; live deployment unverified.
