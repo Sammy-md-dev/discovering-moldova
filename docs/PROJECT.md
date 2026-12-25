@@ -165,3 +165,5 @@ Owner confirmed SQL 02–06: 7 sources, 41 ingredients, 8 guide paths, 1 water n
 - SQL 20–21 confirmed: 20 taste categories, coming_soon and personally_recommended flags, 37 published entries (26 previews, 11 completed). Frontend displays localized preview and independent personal status labels. Recommendations not inferred. SQL 19 confirmation pending; browser/deployment checks pending.
 
 - SQL 22 confirmed: 23 personal recommendations, 5 personally known without recommendation, 4 explicitly yet to discover, 5 unassessed. Current boolean schema cannot distinguish unassessed from explicitly undiscovered; UI labels should be reviewed. Added localized Matthias recommends filter combined with category and text filters. Browser/deployment verification pending.
+
+- SQL 23 confirmed: discovery_status constrained to known (28), to_discover (4), unassessed (5); 23 recommendations unchanged. Frontend distinguishes discovery list from unassessed previews and adds localized discovery filter, mutually exclusive with recommendation filter, combinable with category/search. JS syntax checked; live browser/deployment verification pending.
