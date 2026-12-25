@@ -103,3 +103,10 @@ Stabilize public deployment first; implement serving scaling, DE/RO Bring! copy 
 
 ## Voting presentation — owner decision
 Public UI shows only descending popularity order of active uncooked recipes, no vote totals, percentages or charts. Coming next follows the same ranking once voting is live. Keep counts private in database; replace public get_voting_results exposure with a rank-only RPC after inspecting function definition and grants. Define deterministic tie-breaker (title or id). Admin-only counts optional; do not expose raw votes. Until migration and QA, voting remains disabled.
+
+
+## 2026-12-25 — Community v0.7 development
+- Supabase: 18 active recipes (4 cooked, 14 planned); Piftie inserted. Public ranking RPC returns IDs, slugs and titles only; old count RPC access revoked for anon/authenticated.
+- Admin allowlist, is_admin RPC, moderation RLS, approved-only get_guestbook_entries RPC, column-level grants and five submissions/hour per identity trigger configured; static privilege checks passed. Anonymous identity rotation remains a limitation; CAPTCHA and practical negative tests pending.
+- Admin interface admin/index.html deployed and user confirmed successful login. Moderation actions not yet tested. Access token held in memory; re-login required after expiry/reload.
+- community-read.js connected to homepage and all 18 recipe pages; renders approved entries as text, including replies, with recipe slug lookup. Public forms remain disabled. Deployment and rendering tests pending.
