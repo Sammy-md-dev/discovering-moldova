@@ -114,3 +114,10 @@ Public UI shows only descending popularity order of active uncooked recipes, no 
 
 ## Editorial language
 Use direct personal address (du / you / tu) rather than impersonal German 'man'. Use gender-inclusive language throughout DE/EN/RO, preferring natural neutral terms and inclusive forms where appropriate. Apply to navigation, recipes, community, Taste Moldova, admin and future content. Preserve quotations and proper names. Full existing-content audit pending.
+
+## Modular recipes — single source of cultural content
+- Keep Mămăligă history, international maize traditions, Styrian coffee breakfast and leftover reuse exclusively in recipes/mamaliga.html.
+- Embed only scaled ingredients, preparation checklist, timing and a link to the original recipe in mamaliga-module.js (currently Tocăniță and Sarmale).
+- Apply this separation to future side dishes, sauces and other reusable recipe modules. Keep each main dish's own history on its own page.
+- cooking-timeline.js supports start/serving date and time, parallel preparation, resting and adjustable cooling for Baba Neagră.
+- Repository content separation verified; browser and deployment tests pending.
