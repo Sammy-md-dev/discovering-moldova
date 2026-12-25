@@ -124,3 +124,29 @@ Use direct personal address (du / you / tu) rather than impersonal German 'man'.
 
 ## 2026-12-25 — Custom domain
 Canonical public URL: https://hailamasa.md/. GitHub Pages main/root; DNS check successful and HTTPS enforced per owner screenshot. Shared navigation and community base adjusted for custom domain. Pending: Supabase Auth Site URL, Turnstile allowed hostname, browser smoke tests, full path audit. Ingredient source registry currently JS; planned migration to Supabase before menu planner/admin editing.
+
+## 2026-12-25 — Roadmap and implementation checkpoint
+Canonical URL https://hailamasa.md/; GitHub Pages main/root, NIC.md domain, DNS successful and HTTPS enforced (owner screenshot). Supabase Auth Site URL https://hailamasa.md/ and redirect https://hailamasa.md/** confirmed. Owner added hailamasa.md to existing Turnstile widget; no key rotation or Cloudflare DNS migration. Public navigation, catalogue, Sarmale, community page and market page checked by owner; admin login confirmed after correcting password. Community write/moderation end-to-end retest still pending. Improve auth error display without exposing tokens.
+
+### Phase 1 — Foundation and quality
+- Done: custom domain, initial path adaptation, admin login, central JS ingredient sourcing registry (recipes/ingredient-sources.js), four cooked recipes and shared side/accompaniment modules linked; serving GIFs and folding illustration added, serving layout side-by-side; catalogue duplicate navigation removed.
+- Market favorite Mirodenii din Uzbekistan: 47.01863 N, 28.84470 E, market-spices-favorite.webp, OSM embed and Google/Apple map links on about page. Legal notice adds confirmed WhatsApp username @matthias.md (plain text), retains Instagram @hias.md. Privacy notice pending; disclose external map requests, Supabase, Turnstile, storage and retention.
+- SQL schema executed successfully by owner: ingredients (DE/EN/RO/RU, notes, guide_path, active); shopping_sources (type, parent, address, GPS, website/image, favorite, active); ingredient_sources (many-to-many); recipe_components (DE/EN/RO, base_servings, active); recipe_ingredients (recipe XOR component, quantity/range, unit, optional, scalable, notes, sort); recipe_component_links; recipes.base_servings. RLS enabled, public reads active records and cooked active recipes, authenticated admin writes via is_admin(). Pending verify policies including anonymous/nonadmin access and admin identity inserts; no seed data confirmed yet.
+- Next: seed sources and ingredients, import recipe quantities and modules, switch UI to Supabase with versioned offline fallback, include sources in copied lists, verify language/serving changes and links. Source assignments in JS registry; mince Pegas, cream market, water Nr.1/Kaufland/Pegas; water note recommends potable water only, no unverified blanket safety claim. Dill Pegas, dry spices favorite stall. Alcomarket for Divin and cooking wine; exact shop location pending. Verify source registry and document all changes as migrations.
+- Remaining: full 18-page audit, privacy, accessibility, community end-to-end tests, PWA manifest/service worker foundations.
+
+### Phase 2 — Content and discovery
+- Next personal recipe Ardei umpluți; suggested following recipe Plăcinte cu brânză. Original photos, personal story, cultural sources, ingredients, timeline and serving.
+- Taste backlog: Zaxi, two distinct Taifas locations, DIVUS, Lume, FOUiOR (spelling to verify), Plin cu Vin original photo, Carpe Diem, Feteasca Run (official name to verify). Verify locations, links and personal experiences before publication. Expand market guide and Warenkunde.
+
+### Phase 3 — Menu planner
+- Select dishes/modules, servings per dish, deduplicate shared sides, aggregate compatible units only, optional ingredients, shopping list grouped by sources with DE/RO/optional RU, common cooking schedule, saved menus later. Supabase canonical data, offline snapshot; no duplicate manual data maintenance.
+
+### Phase 4 — Admin and apps
+- Mobile CMS: recipes, ingredients, sources, taste, media upload via Supabase Storage, translations, moderation/voting, preview/publish, role checks and audit trail. PWA installability and offline recipes/lists first (foundation can be pulled into phase 1), then Capacitor Android and iOS/TestFlight with cloud builds; store acceptance and signing not guaranteed. Separate private accounts from school infrastructure. No additional hosting required at current scale.
+
+### Next execution order
+1. Seed shopping_sources and ingredients with stable slugs; verify counts and RLS.
+2. Import recipe quantities and shared components; validate portions and optional items.
+3. Connect frontend and copy lists; test on hailamasa.md and iPad.
+4. Finish phase 1 QA/privacy, then content and menu planner.
