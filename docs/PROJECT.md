@@ -110,3 +110,7 @@ Public UI shows only descending popularity order of active uncooked recipes, no 
 - Admin allowlist, is_admin RPC, moderation RLS, approved-only get_guestbook_entries RPC, column-level grants and five submissions/hour per identity trigger configured; static privilege checks passed. Anonymous identity rotation remains a limitation; CAPTCHA and practical negative tests pending.
 - Admin interface admin/index.html deployed and user confirmed successful login. Moderation actions not yet tested. Access token held in memory; re-login required after expiry/reload.
 - community-read.js connected to homepage and all 18 recipe pages; renders approved entries as text, including replies, with recipe slug lookup. Public forms remain disabled. Deployment and rendering tests pending.
+
+
+## Editorial language
+Use direct personal address (du / you / tu) rather than impersonal German 'man'. Use gender-inclusive language throughout DE/EN/RO, preferring natural neutral terms and inclusive forms where appropriate. Apply to navigation, recipes, community, Taste Moldova, admin and future content. Preserve quotations and proper names. Full existing-content audit pending.
