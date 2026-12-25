@@ -163,3 +163,5 @@ Owner confirmed SQL 02–06: 7 sources, 41 ingredients, 8 guide paths, 1 water n
 - Gallery frontend commit 1e6db5dd2a6649d4c84f08147b744c7818e8c275: published media, cover selection, localized captions, horizontal gallery, link styling and Tocăniță route correction. JS syntax checked; browser and deployment verification pending. Official contact details, event date and image-caption correspondence pending verification.
 
 - SQL 20–21 confirmed: 20 taste categories, coming_soon and personally_recommended flags, 37 published entries (26 previews, 11 completed). Frontend displays localized preview and independent personal status labels. Recommendations not inferred. SQL 19 confirmation pending; browser/deployment checks pending.
+
+- SQL 22 confirmed: 23 personal recommendations, 5 personally known without recommendation, 4 explicitly yet to discover, 5 unassessed. Current boolean schema cannot distinguish unassessed from explicitly undiscovered; UI labels should be reviewed. Added localized Matthias recommends filter combined with category and text filters. Browser/deployment verification pending.
