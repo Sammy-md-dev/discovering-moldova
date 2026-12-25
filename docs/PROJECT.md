@@ -121,3 +121,6 @@ Use direct personal address (du / you / tu) rather than impersonal German 'man'.
 - Apply this separation to future side dishes, sauces and other reusable recipe modules. Keep each main dish's own history on its own page.
 - cooking-timeline.js supports start/serving date and time, parallel preparation, resting and adjustable cooling for Baba Neagră.
 - Repository content separation verified; browser and deployment tests pending.
+
+## 2026-12-25 — Custom domain
+Canonical public URL: https://hailamasa.md/. GitHub Pages main/root; DNS check successful and HTTPS enforced per owner screenshot. Shared navigation and community base adjusted for custom domain. Pending: Supabase Auth Site URL, Turnstile allowed hostname, browser smoke tests, full path audit. Ingredient source registry currently JS; planned migration to Supabase before menu planner/admin editing.
