@@ -181,3 +181,5 @@ Owner confirmed SQL 02–06: 7 sources, 41 ingredients, 8 guide paths, 1 water n
 - Metrics: page views, visits, referrers, countries, devices and popular paths subject to provider capabilities. Custom events, language breakdown and UTM campaign reporting not assumed supported; assess separately. Instagram launch URL https://hailamasa.md/?utm_source=instagram&utm_medium=social&utm_campaign=launch . No retroactive visitor data. Do not collect identifiable visitor records in Supabase by default.
 
 - Owner supplied public beacon token; enabled module beacon in community-read.js after adding DE/EN/RO analytics notice in legal/index.html. Canonical hostname only; admin/community excluded. Full privacy policy/legal basis review, coverage, deployment, browser beacon and dashboard verification remain pending.
+
+- 2026-12-26: Sarmale cultural history expanded in DE/EN/RO with European related dishes and six linked sources, including Moldovan research and Austrian ORF historical and regional recipes. Static HTML pending migration to Supabase; live verification pending.
