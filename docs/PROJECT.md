@@ -183,3 +183,9 @@ Owner confirmed SQL 02–06: 7 sources, 41 ingredients, 8 guide paths, 1 water n
 - Owner supplied public beacon token; enabled module beacon in community-read.js after adding DE/EN/RO analytics notice in legal/index.html. Canonical hostname only; admin/community excluded. Full privacy policy/legal basis review, coverage, deployment, browser beacon and dashboard verification remain pending.
 
 - 2026-12-26: Sarmale cultural history expanded in DE/EN/RO with European related dishes and six linked sources, including Moldovan research and Austrian ORF historical and regional recipes. Static HTML pending migration to Supabase; live verification pending.
+
+## 2026-12-26 — Editorial and launch follow-up
+- Sarmale history expanded with 17-country flag table, regional variants and sources; editorial layout b2fac9a. Baba neagră and Tocăniță histories and flag tables added in 83a0217 and 7634944. Source-by-source verification and SQL migration pending.
+- Mămăligă AI illustration added to recipe, index and side module; menu planner styling and navigation c26b4a2; timeline duration labels fca41d1, recipe cache versions updated. Live checks pending.
+- Instagram launch uses original home-cooking photos; user confirmed bio link. Analytics enabled in 543f65c; dashboard data verification pending. Bonjour SQL 26 confirmed; SQL 27 address refinement not separately confirmed.
+- Next: Salată Olivier (recipe id 5, slug salata-olivier), uncooked reference recipe; prepare SQL ingredient rows, content and steps, then dynamic frontend. Do not mark cooked or replace current cooking_next without owner confirmation.
