@@ -262,6 +262,6 @@ Owner confirmed SQL 02–06: 7 sources, 41 ingredients, 8 guide paths, 1 water n
 - PGlite and jsdom tests: new draft, duplicate prevention, link and unlink, consent refusal and withdrawal, private-email check, public projection, role restrictions, dashboard filters, replies and simulated vote counts. Production schema, authenticated mobile flow and real submissions pending.
 
 ## Media assignment — 2026-12-27
-- Run docs/sql/051-media-assign.sql (b131a5a) after 50. Expected admin_assign51(text,text,text,text,text). Owner confirmation pending. Admin b0514e7.
+- Owner reported running SQL 51 (b131a5a) on 2026-12-27. Live admin HTML includes photo-target, photo-upload and admin_assign51. RPC response not independently verified. Admin b0514e7.
 - In Media, select recipe cover, place cover or place gallery. Destination search is separate from uploaded file search. Oliver matches Olivier. Upload from device, copy a static recipe catalogue image into the private bucket or pick an existing upload. Confirm before saving, including public visibility and replacement warning. No changes to recipe or place publication status. A gallery addition is visible on a published place. No file deletion by assignment.
 - PGlite/jsdom tests: empty library, target matching, catalogue match, simulated upload, recipe cover, gallery, place cover, stale writes, non-admin denial, media picker, auth. Live iPad/Supabase check pending.
