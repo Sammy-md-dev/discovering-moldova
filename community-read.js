@@ -11,3 +11,4 @@ if(document.getElementById('results')||new URLSearchParams(location.search).has(
 if(!token||document.querySelector('script[data-cf-beacon]'))return;const s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon',JSON.stringify({token}));document.head.append(s)})();
 
 ;(()=>{if(/^\/(?:discovering-moldova\/)?admin(?:\/|$)/.test(location.pathname))return;if(document.querySelector('link[data-dm-design]'))return;const l=document.createElement('link');l.rel='stylesheet';l.dataset.dmDesign='1';l.href=new URL('design-system.css?v=1',new URL(location.hostname==='sammy-md-dev.github.io'?'/discovering-moldova/':'/',location.origin)).href;document.head.append(l)})();
+;(()=>{if(!window.hlmPhoto&&!document.querySelector('script[src$="editor-pages.js"]')&&!location.pathname.startsWith('/admin/')){const js=document.createElement('script');js.src='/editor-pages.js';document.head.append(js)}})();
