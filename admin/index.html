@@ -112,7 +112,90 @@ async function loadInbox(){
  }
  apply();
 }
-translate();async function api(path,method='GET',body){const res=await fetch(base+path,{method,headers:{apikey:key,Authorization:'Bearer '+(token||key),'Content-Type':'application/json',Prefer:'return=minimal'},...(body===undefined?{}:{body:JSON.stringify(body)})});if(!res.ok)throw Error(t('error')+' ('+res.status+')');return res.status===204?null:res.json()}function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}function action(parent,k,fn){const b=node('button',t(k));b.type='button';b.onclick=async()=>{b.disabled=true;el('status').textContent='';try{await fn();await load()}catch(e){el('status').textContent=e.message;if(parent.closest('#inbox-list'))el('inbox-warning').textContent=e.message}finally{b.disabled=false}};parent.append(b)}async function loadRounds(){const [rounds,history]=await Promise.all([api('/rest/v1/voting_rounds?select=id,title,starts_at,ends_at,active&order=id.desc'),api('/rest/v1/rpc/get_voting_history','POST',{})]);const root=el('rounds');root.replaceChildren();const active=rounds.find(r=>r.active);const a=node('article','');if(active){a.append(node('strong',active.title),node('p',active.starts_at+' — '+(active.ends_at||'∞')));action(a,'closeRound',async()=>{if(confirm(t('closeRound')+'?'))await api('/rest/v1/rpc/manage_voting_round','POST',{p_action:'close'})})}const title=document.createElement('input');title.placeholder='What should I cook next?';title.maxLength=150;const end=document.createElement('input');end.type='datetime-local';end.setAttribute('aria-label','End date (optional)');a.append(title,end);action(a,'startRound',async()=>{if(title.value.trim().length<3)throw Error('Title required');if(active&&!confirm(t('closeRound')+'?'))return;await api('/rest/v1/rpc/manage_voting_round','POST',{p_action:'start',p_title:title.value.trim(),p_ends_at:end.value?new Date(end.value).toISOString():null})});root.append(a);const details=document.createElement('details');details.append(node('summary',t('history')));for(const r of rounds){const item=node('article','');item.append(node('strong',r.title),node('p',r.starts_at+' — '+(r.ends_at||'∞')));const votes=history.filter(v=>v.round_id===r.id);item.append(node('p',t('votes')+': '+votes.reduce((sum,v)=>sum+Number(v.vote_count),0)));for(const v of votes)item.append(node('p',v.recipe_title+' · '+v.vote_count));details.append(item)}root.append(details)}async function loadRecipes(){const [rows,rounds]=await Promise.all([api('/rest/v1/recipes?select=id,slug,title,cooked,active,cooking_next,has_recipe_page,editor_page&order=title').catch(()=>api('/rest/v1/recipes?select=id,slug,title,cooked,active,cooking_next,has_recipe_page&order=title')),api('/rest/v1/voting_rounds?select=id,starts_at,ends_at,active&order=id.desc')]);recipeNames=rows;const round=rounds.find(r=>r.active&&Date.parse(r.starts_at)<=Date.now()&&(!r.ends_at||Date.parse(r.ends_at)>Date.now()));const counts=round?await api('/rest/v1/rpc/get_admin_voting_results','POST',{p_round_id:round.id}):[];const root=el('recipes');root.replaceChildren();for(const row of rows){const a=node('article','');const link=node('a',row.title);link.href=row.editor_page?'../recipes/recipe.html?dish='+encodeURIComponent(row.slug):'../recipes/'+encodeURIComponent(row.slug==='tocanita-de-porc'?'tocanita':row.slug)+'.html';a.append(row.has_recipe_page?link:node('strong',row.title),node('p',(row.cooking_next?'★ '+t('next')+' · ':'')+t(row.cooked?'cooked':'planned')+(!row.active?' · Inactive':'')+(!row.cooked?' · '+t('votes')+': '+(counts.find(c=>c.recipe_id===row.id)?.vote_count??'—'):'')));const actions=node('div','');actions.className='actions';if(row.active&&!row.cooked)action(actions,row.cooking_next?'clearNext':'next',()=>api('/rest/v1/rpc/set_cooking_next','POST',{p_recipe_id:row.cooking_next?null:row.id}));const select=document.createElement('select');select.setAttribute('aria-label',t('changeStatus'));for(const [v,k] of (row.has_recipe_page?[['planned','planned'],['cooked','cooked'],['archived','archive']]:[['archived','archive']])){const o=document.createElement('option');o.value=v;o.textContent=t(k);select.append(o)}select.value=!row.active?'archived':row.cooked?'cooked':'planned';select.disabled=!row.has_recipe_page;select.onchange=async()=>{select.disabled=true;try{await api('/rest/v1/rpc/set_recipe_status','POST',{p_recipe_id:row.id,p_status:select.value});await load()}catch(e){el('status').textContent=e.message;select.value=!row.active?'archived':row.cooked?'cooked':'planned'}finally{select.disabled=false}};actions.append(select);a.append(actions);root.append(a)}}function showAdminPanel(id){if(window.hlmPanel&&!window.hlmPanel(id,!token))return;document.querySelectorAll('[data-view]').forEach(x=>x.hidden=x.dataset.view!==id);document.querySelectorAll('[data-panel]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.panel===id)))}document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>showAdminPanel(b.dataset.panel));showAdminPanel('dashboard');async function loadMetrics(){const root=el('admin-metrics');try{const [r,e]=await Promise.all([api('/rest/v1/recipes?select=id,recipe_published,active'),api('/rest/v1/taste_entries?select=id,published,personally_recommended')]);root.replaceChildren();for(const [v,label] of [[r.filter(x=>x.active).length,t('recipes')],[r.filter(x=>x.active&&x.recipe_published).length,({de:'Freigegebene Rezepte',en:'Published recipes',ro:'Rețete publicate'})[lang]],[e.filter(x=>x.published).length,t('mod_taste')],[e.filter(x=>x.published&&x.personally_recommended).length,({de:'Empfehlungen',en:'Recommendations',ro:'Recomandări'})[lang]]]){const a=node('div','');a.append(node('strong',v),node('span',label));root.append(a)}}catch{root.textContent=t('error')}}async function load(){if(await api('/rest/v1/rpc/is_admin','POST',{})!==true)throw Error(t('denied'));await Promise.all([loadRecipes(),loadRounds(),loadMetrics()]);await loadInbox()}el('login').onsubmit=async e=>{e.preventDefault();try{const session=await api('/auth/v1/token?grant_type=password','POST',{email:el('email').value,password:el('password').value,gotrue_meta_security:{captcha_token:document.querySelector('[name="cf-turnstile-response"]')?.value||''}});token=session.access_token;el('password').value='';await load();el('login').hidden=true;el('admin').hidden=false;el('status').textContent=''}catch(e){token='';window.turnstile?.reset();el('status').textContent=e.message}};el('logout').onclick=async()=>{try{await api('/auth/v1/logout','POST')}catch{}token='';el('admin').hidden=true;el('admin-metrics').replaceChildren();showAdminPanel('dashboard');el('rounds').replaceChildren();el('recipes').replaceChildren();inboxEpoch++;recipeNames=[];el('inbox-list').replaceChildren();el('inbox-count').hidden=true;el('inbox-search').value='';el('inbox-search').oninput=el('inbox-kind').onchange=el('inbox-filter').onchange=null;el('inbox-kind').selectedIndex=el('inbox-filter').selectedIndex=0;el('login').hidden=false;window.turnstile?.reset()};el('refresh').onclick=()=>load().catch(e=>el('status').textContent=e.message);document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{const panel=document.querySelector('[data-panel][aria-pressed=true]')?.dataset.panel;if(window.hlmPanel&&!window.hlmPanel('reset'))return;lang=b.dataset.lang;try{localStorage.setItem('dm-language',lang)}catch{}translate();if(token&&panel)showAdminPanel(panel);if(token)load().catch(e=>el('status').textContent=e.message)});
+translate();async function api(path,method='GET',body){const res=await (path.startsWith('/auth/')?fetch:authorized)(base+path,{method,headers:{apikey:key,Authorization:'Bearer '+(token||key),'Content-Type':'application/json',Prefer:'return=minimal'},...(body===undefined?{}:{body:JSON.stringify(body)})});if(!res.ok)throw Error(t('error')+' ('+res.status+')');return res.status===204?null:res.json()}function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}function action(parent,k,fn){const b=node('button',t(k));b.type='button';b.onclick=async()=>{b.disabled=true;el('status').textContent='';try{await fn();await load()}catch(e){el('status').textContent=e.message;if(parent.closest('#inbox-list'))el('inbox-warning').textContent=e.message}finally{b.disabled=false}};parent.append(b)}async function loadRounds(){const [rounds,history]=await Promise.all([api('/rest/v1/voting_rounds?select=id,title,starts_at,ends_at,active&order=id.desc'),api('/rest/v1/rpc/get_voting_history','POST',{})]);const root=el('rounds');root.replaceChildren();const active=rounds.find(r=>r.active);const a=node('article','');if(active){a.append(node('strong',active.title),node('p',active.starts_at+' — '+(active.ends_at||'∞')));action(a,'closeRound',async()=>{if(confirm(t('closeRound')+'?'))await api('/rest/v1/rpc/manage_voting_round','POST',{p_action:'close'})})}const title=document.createElement('input');title.placeholder='What should I cook next?';title.maxLength=150;const end=document.createElement('input');end.type='datetime-local';end.setAttribute('aria-label','End date (optional)');a.append(title,end);action(a,'startRound',async()=>{if(title.value.trim().length<3)throw Error('Title required');if(active&&!confirm(t('closeRound')+'?'))return;await api('/rest/v1/rpc/manage_voting_round','POST',{p_action:'start',p_title:title.value.trim(),p_ends_at:end.value?new Date(end.value).toISOString():null})});root.append(a);const details=document.createElement('details');details.append(node('summary',t('history')));for(const r of rounds){const item=node('article','');item.append(node('strong',r.title),node('p',r.starts_at+' — '+(r.ends_at||'∞')));const votes=history.filter(v=>v.round_id===r.id);item.append(node('p',t('votes')+': '+votes.reduce((sum,v)=>sum+Number(v.vote_count),0)));for(const v of votes)item.append(node('p',v.recipe_title+' · '+v.vote_count));details.append(item)}root.append(details)}async function loadRecipes(){const [rows,rounds]=await Promise.all([api('/rest/v1/recipes?select=id,slug,title,cooked,active,cooking_next,has_recipe_page,editor_page&order=title').catch(()=>api('/rest/v1/recipes?select=id,slug,title,cooked,active,cooking_next,has_recipe_page&order=title')),api('/rest/v1/voting_rounds?select=id,starts_at,ends_at,active&order=id.desc')]);recipeNames=rows;const round=rounds.find(r=>r.active&&Date.parse(r.starts_at)<=Date.now()&&(!r.ends_at||Date.parse(r.ends_at)>Date.now()));const counts=round?await api('/rest/v1/rpc/get_admin_voting_results','POST',{p_round_id:round.id}):[];const root=el('recipes');root.replaceChildren();for(const row of rows){const a=node('article','');const link=node('a',row.title);link.href=row.editor_page?'../recipes/recipe.html?dish='+encodeURIComponent(row.slug):'../recipes/'+encodeURIComponent(row.slug==='tocanita-de-porc'?'tocanita':row.slug)+'.html';a.append(row.has_recipe_page?link:node('strong',row.title),node('p',(row.cooking_next?'★ '+t('next')+' · ':'')+t(row.cooked?'cooked':'planned')+(!row.active?' · Inactive':'')+(!row.cooked?' · '+t('votes')+': '+(counts.find(c=>c.recipe_id===row.id)?.vote_count??'—'):'')));const actions=node('div','');actions.className='actions';if(row.active&&!row.cooked)action(actions,row.cooking_next?'clearNext':'next',()=>api('/rest/v1/rpc/set_cooking_next','POST',{p_recipe_id:row.cooking_next?null:row.id}));const select=document.createElement('select');select.setAttribute('aria-label',t('changeStatus'));for(const [v,k] of (row.has_recipe_page?[['planned','planned'],['cooked','cooked'],['archived','archive']]:[['archived','archive']])){const o=document.createElement('option');o.value=v;o.textContent=t(k);select.append(o)}select.value=!row.active?'archived':row.cooked?'cooked':'planned';select.disabled=!row.has_recipe_page;select.onchange=async()=>{select.disabled=true;try{await api('/rest/v1/rpc/set_recipe_status','POST',{p_recipe_id:row.id,p_status:select.value});await load()}catch(e){el('status').textContent=e.message;select.value=!row.active?'archived':row.cooked?'cooked':'planned'}finally{select.disabled=false}};actions.append(select);a.append(actions);root.append(a)}}function showAdminPanel(id){if(window.hlmPanel&&!window.hlmPanel(id,!token))return;if(token)remember(panelKey,id);document.querySelectorAll('[data-view]').forEach(x=>x.hidden=x.dataset.view!==id);document.querySelectorAll('[data-panel]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.panel===id)))}document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>showAdminPanel(b.dataset.panel));showAdminPanel('dashboard');async function loadMetrics(){const root=el('admin-metrics');try{const [r,e]=await Promise.all([api('/rest/v1/recipes?select=id,recipe_published,active'),api('/rest/v1/taste_entries?select=id,published,personally_recommended')]);root.replaceChildren();for(const [v,label] of [[r.filter(x=>x.active).length,t('recipes')],[r.filter(x=>x.active&&x.recipe_published).length,({de:'Freigegebene Rezepte',en:'Published recipes',ro:'Rețete publicate'})[lang]],[e.filter(x=>x.published).length,t('mod_taste')],[e.filter(x=>x.published&&x.personally_recommended).length,({de:'Empfehlungen',en:'Recommendations',ro:'Recomandări'})[lang]]]){const a=node('div','');a.append(node('strong',v),node('span',label));root.append(a)}}catch{root.textContent=t('error')}}async function load(){if(await api('/rest/v1/rpc/is_admin','POST',{})!==true){clearSession();el('status').textContent=t('denied');throw Error(t('denied'))}await Promise.all([loadRecipes(),loadRounds(),loadMetrics()]);await loadInbox()}const sessionKey='hlm-admin-session-v1',panelKey='hlm-admin-panel';
+let generation=0,refreshing=null,credentials=null;
+function remember(k,value){try{if(value==null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,value)}catch{}}
+function stored(k){try{return sessionStorage.getItem(k)}catch{return null}}
+function useSession(s){
+ if(!s?.access_token||!s.refresh_token)throw Error(t('denied'));
+ token=s.access_token;
+ credentials={access_token:token,refresh_token:s.refresh_token,expires_at:Number(s.expires_at)||Math.floor(Date.now()/1000)+Number(s.expires_in||3600)};
+}
+function persist(){remember(sessionKey,JSON.stringify(credentials))}
+function clearSession(){
+ generation++;token='';credentials=null;refreshing=null;remember(sessionKey,null);remember(panelKey,null);
+ el('admin').hidden=true;el('admin-metrics').replaceChildren();showAdminPanel('dashboard');el('rounds').replaceChildren();el('recipes').replaceChildren();inboxEpoch++;recipeNames=[];el('inbox-list').replaceChildren();el('inbox-count').hidden=true;el('inbox-search').value='';el('inbox-search').oninput=el('inbox-kind').onchange=el('inbox-filter').onchange=null;el('inbox-kind').selectedIndex=el('inbox-filter').selectedIndex=0;el('login').hidden=false;
+ el('status').textContent='';window.turnstile?.reset()
+}
+function expired(){clearSession();return Error(t('login'))}
+async function renew(){
+ if(refreshing)return refreshing;
+ const serial=generation,rt=credentials?.refresh_token;
+ if(!rt)throw Error(t('login'));
+ refreshing=(async()=>{
+  const r=await fetch(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt}),cache:'no-store'});
+  if(serial!==generation)throw Error(t('login'));
+  if([400,401,403].includes(r.status))throw expired();
+  if(!r.ok)throw Error(t('error')+' ('+r.status+')');
+  const next=await r.json();if(serial!==generation)throw Error(t('login'));
+  useSession(next);persist()
+ })();
+ try{await refreshing}finally{if(serial===generation)refreshing=null}
+}
+async function authorized(url,options){
+ const serial=generation;
+ if(!token)throw Error(t('login'));
+ if(credentials&&credentials.expires_at<=Date.now()/1000+60)await renew();
+ const send=()=>{
+  if(serial!==generation||!token)throw Error(t('login'));
+  return fetch(url,{...options,cache:'no-store',headers:{...options.headers,Authorization:'Bearer '+token}})
+ };
+ const used=token;
+ let r=await send();
+ if(r.status===401&&serial===generation&&credentials){
+  if(token===used)await renew();
+  r=await send();
+  if(r.status===401&&serial===generation)throw expired()
+ }
+ if(serial!==generation)throw Error(t('login'));
+ return r
+}
+async function enter(serial){
+ await load();
+ if(serial!==generation||!token)return;
+ persist();el('login').hidden=true;el('admin').hidden=false;el('status').textContent='';
+ const last=stored(panelKey);
+ if(last&&Array.from(document.querySelectorAll('[data-panel]')).some(x=>x.dataset.panel===last))showAdminPanel(last)
+}
+async function restore(){
+ const raw=stored(sessionKey);if(!raw)return;
+ const serial=generation;
+ el('login').hidden=true;el('status').textContent='…';
+ try{
+  try{useSession(JSON.parse(raw))}catch{throw expired()}
+  await enter(serial)
+ }catch(e){
+  if(serial!==generation)return;
+  token='';credentials=null;el('login').hidden=false;el('status').textContent=e.message;
+  const retry=node('button',t('refresh'));retry.onclick=restore;el('status').append(' ',retry)
+ }
+}
+el('login').onsubmit=async e=>{
+ e.preventDefault();const button=el('login').querySelector('button');button.disabled=true;
+ const serial=++generation;remember(sessionKey,null);remember(panelKey,null);el('status').textContent='…';
+ try{
+ const session=await api('/auth/v1/token?grant_type=password','POST',{email:el('email').value,password:el('password').value,gotrue_meta_security:{captcha_token:document.querySelector('[name="cf-turnstile-response"]')?.value||''}});
+ if(serial!==generation)return;
+ useSession(session);el('password').value='';await enter(serial)
+ }catch(e){if(serial===generation){clearSession();el('status').textContent=e.message}}
+ finally{button.disabled=false}
+};
+el('logout').onclick=()=>{
+ const previous=token;
+ clearSession();
+ if(previous)fetch(base+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+previous},keepalive:true}).catch(()=>{})
+};
+el('refresh').onclick=()=>load().catch(e=>el('status').textContent=e.message);document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{const panel=document.querySelector('[data-panel][aria-pressed=true]')?.dataset.panel;if(window.hlmPanel&&!window.hlmPanel('reset'))return;lang=b.dataset.lang;try{localStorage.setItem('dm-language',lang)}catch{}translate();if(token&&panel)showAdminPanel(panel);if(token)load().catch(e=>el('status').textContent=e.message)});
 
 ;(()=>{
 const tr=(de,en,ro)=>({de,en,ro})[lang]||en;
@@ -133,7 +216,7 @@ let epoch=0,dirty=false;
 const discard=()=>!dirty||confirm(tr('Ungespeicherte Änderungen verwerfen?','Discard unsaved changes?','Renunți la modificări?'));
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 async function rpc(kind,id,changes,version){
- const request=v=>fetch(base+'/rest/v1/rpc/admin_editor'+v,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_kind:kind,p_id:id,p_changes:changes,p_version:version})});
+ const request=v=>authorized(base+'/rest/v1/rpc/admin_editor'+v,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_kind:kind,p_id:id,p_changes:changes,p_version:version})});
  let res=await request(47);
  if(res.status===404&&(!changes||!Object.hasOwn(changes.recipes||{},'cover_url')&&!changes.recipes?.recipe_published))res=await request(46);
  const body=await res.json();
@@ -173,7 +256,7 @@ function photoField(label,i,key,save,form){
   try{
    const url=new URL(i.value,location.href);
    if(url.href.startsWith(prefix)){
-    const r=await fetch(url.href,{headers:{apikey:key47,Authorization:'Bearer '+token},cache:'no-store',redirect:'error'});
+    const r=await authorized(url.href,{headers:{apikey:key47,Authorization:'Bearer '+token},cache:'no-store',redirect:'error'});
     if(!r.ok)throw Error();const blob=await r.blob();if(id===seq&&form.isConnected)img.src=current=URL.createObjectURL(blob)
    }else if(url.protocol==='https:')img.src=url.href
   }catch{if(id===seq)status.textContent=t('error')}
@@ -194,7 +277,7 @@ function photoField(label,i,key,save,form){
    if(!blob||blob.size>5242880)throw Error();
    if(stamp!==epoch||!token)return;
    const name=crypto.randomUUID()+'.jpg';
-   const res=await fetch(base+'/storage/v1/object/hlm-photos/'+name,{method:'POST',headers:{apikey:key47,Authorization:'Bearer '+token,'Content-Type':'image/jpeg','x-upsert':'false','Cache-Control':'max-age=0'},body:blob});
+   const res=await authorized(base+'/storage/v1/object/hlm-photos/'+name,{method:'POST',headers:{apikey:key47,Authorization:'Bearer '+token,'Content-Type':'image/jpeg','x-upsert':'false','Cache-Control':'max-age=0'},body:blob});
    if(!res.ok)throw Error();
    if(stamp!==epoch)return;
    i.value=prefix+name;i.dispatchEvent(new Event('change',{bubbles:true}));dirty=true;
@@ -326,5 +409,6 @@ window.hlmPanel=(id,force=false)=>{
  return true
 };
 })();
+restore();
 </script></html>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
