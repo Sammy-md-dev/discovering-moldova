@@ -17,6 +17,14 @@ const base='https://deetcscjutufirrstphv.supabase.co',key='sb_publishable_Idujrs
 });
 let inboxEpoch=0,recipeNames=[];
 const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function autoSlug(name,known=[],start=1){
+ const stem=(norm(name)||'item-'+crypto.randomUUID().slice(0,8)).slice(0,90).replace(/-+$/,'');
+ const taken=new Set(known.map(x=>x.slug));
+ let n=start,key=stem;
+ if(n>1)key=stem+'-'+n;
+ while(taken.has(key))key=stem+'-'+(++n);
+ return key
+}
 async function pages(path){
  const rows=[];
  for(;;){
@@ -86,17 +94,16 @@ async function loadInbox(){
     if(r.draft_id)a.append(node('p',t('placeCreated')+' #'+r.draft_id));
     else if(meta){
      const field=(title,value,tag='input')=>{const l=node('label',title),i=node(tag,'');if(tag==='input')i.value=value||'';l.append(i);a.append(l);return i};
-     const title=field(t('placeTitle'),name),slug=field('URL slug',norm(name)),address=field(t('street'),row.address),web=field('Website',row.website_url),cat=field(t('categoryLabel'),null,'select');
+     const title=field(t('placeTitle'),name),address=field(t('street'),row.address),web=field('Website',row.website_url),cat=field(t('categoryLabel'),null,'select');
      for(const c of ['',...meta.categories])cat.add(new Option(c||'—',c));
      cat.value=row.category_id||'';
-     title.oninput=()=>{slug.value=norm(title.value);a.checkDuplicate(title.value,slug.value)};
-     slug.oninput=()=>a.checkDuplicate(title.value,slug.value);
+     title.oninput=()=>a.checkDuplicate(title.value,norm(title.value));
      action(actions,'approve',()=>review('approved'));action(actions,'reject',()=>review('rejected'));
-     action(actions,'draftPlace',()=>review('draft',{title:title.value.trim(),slug:slug.value.trim(),category:cat.value,address:address.value,website_url:web.value}));
+     action(actions,'draftPlace',()=>review('draft',{title:title.value.trim(),slug:autoSlug(title.value,meta.entries),category:cat.value,address:address.value,website_url:web.value}));
     }
    }else{
     const table=id==='guest'?'guestbook_entries':'recipe_suggestions';
-    const update=body=>api('/rest/v1/'+table+'?id=eq.'+encodeURIComponent(row.id),'PATCH',body);if(id==='guest'){const reply=document.createElement('textarea');reply.maxLength=2000;reply.value=row.admin_reply||'';reply.placeholder=t('reply');a.append(reply);action(actions,'approve',()=>update({status:'approved',published_at:new Date().toISOString(),admin_reply:reply.value||null}));action(actions,'reject',()=>update({status:'rejected',published_at:null}));action(actions,'save',()=>update({admin_reply:reply.value||null}));}else{if(row.converted_recipe_id){actions.append(node('p',t('converted')+' #'+row.converted_recipe_id))}else{action(actions,'approve',()=>update({status:'approved'}));action(actions,'reject',()=>update({status:'rejected'}));const slug=document.createElement('input');slug.value=row.dish_name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100);slug.setAttribute('aria-label','URL slug');const cat=document.createElement('select');for(const c of ['main','soup','dessert','side','salad','pastry','other']){const o=document.createElement('option');o.value=c;o.textContent=c;cat.append(o)}slug.oninput=()=>a.checkDuplicate(name,slug.value);a.append(slug,cat);action(actions,'convert',()=>api('/rest/v1/rpc/convert_recipe_suggestion','POST',{p_suggestion_id:row.id,p_slug:slug.value.trim(),p_category:cat.value}))}}
+    const update=body=>api('/rest/v1/'+table+'?id=eq.'+encodeURIComponent(row.id),'PATCH',body);if(id==='guest'){const reply=document.createElement('textarea');reply.maxLength=2000;reply.value=row.admin_reply||'';reply.placeholder=t('reply');a.append(reply);action(actions,'approve',()=>update({status:'approved',published_at:new Date().toISOString(),admin_reply:reply.value||null}));action(actions,'reject',()=>update({status:'rejected',published_at:null}));action(actions,'save',()=>update({admin_reply:reply.value||null}));}else{if(row.converted_recipe_id){actions.append(node('p',t('converted')+' #'+row.converted_recipe_id))}else{action(actions,'approve',()=>update({status:'approved'}));action(actions,'reject',()=>update({status:'rejected'}));const cat=document.createElement('select');for(const c of ['main','soup','dessert','side','salad','pastry','other']){const o=document.createElement('option');o.value=c;o.textContent=c;cat.append(o)}a.append(cat);action(actions,'convert',()=>api('/rest/v1/rpc/convert_recipe_suggestion','POST',{p_suggestion_id:row.id,p_slug:autoSlug(row.dish_name,recipeNames),p_category:cat.value}))}}
    }
    if(meta)action(actions,'archive',()=>review('archive'));
   }
@@ -114,7 +121,7 @@ title:'Titel|Title|Titlu',category:'Kategorie|Category|Categorie',base_servings:
 intro:'Einleitung|Introduction|Introducere',story_title:'Überschrift|Story title|Titlul poveștii',story:'Meine Geschichte|My story|Povestea mea',serving:'Serviervorschlag|Serving suggestion|Servire',
 preparation_minutes:'Vorbereitung · min|Prep · min|Pregătire · min',cooking_minutes:'Garen · min|Cooking · min|Gătire · min',cooking_minutes_max:'Garen bis · min|Max cooking · min|Gătire maximă · min',resting_minutes:'Ruhezeit · min|Rest · min|Repaus · min',cooling_minutes:'Kühlen · min|Cooling · min|Răcire · min',
 recipe_ingredients:'Zutaten|Ingredients|Ingrediente',ingredient_id:'Zutat|Ingredient|Ingredient',quantity:'Menge|Amount|Cantitate',quantity_max:'Bis|Up to|Până la',unit:'Einheit|Unit|Unitate',optional:'Optional|Optional|Opțional',is_optional:'Optional|Optional|Opțional',scalable:'Mit Portionen skalieren|Scale with servings|Ajustează după porții',note:'Hinweis|Note|Notă',recipe_steps:'Zubereitung|Preparation|Preparare',instruction:'Schritt|Step|Pas',duration_minutes:'Dauer · min|Duration · min|Durată · min',
-name:'Name|Name|Denumire',active:'Verfügbar|Available|Disponibil',ingredient_sources:'Bezugsquellen|Suppliers|Furnizori',taste_entry_categories:'Kategorien|Categories|Categorii',taste_media:'Bildergalerie|Gallery|Galerie',media_url:'Bild-URL|Image URL|URL imagine',caption:'Bildtext|Caption|Legendă',is_cover:'Titelbild|Cover|Copertă',published:'Veröffentlicht|Published|Publicat',entry_type:'Typ|Type|Tip',address:'Adresse|Address|Adresă',description:'Beschreibung|Description|Descriere',experience:'Meine Erfahrung|My experience|Experiența mea',personally_visited:'Besucht|Visited|Vizitat',personally_tasted:'Verkostet|Tasted|Degustat',personally_experienced:'Erlebt|Experienced|Experimentat',personally_recommended:'Meine Empfehlung|My recommendation|Recomandarea mea',discovery_status:'Entdeckungsstatus|Discovery status|Stare',coming_soon:'Demnächst|Coming soon|În curând',recipe_content:'Texte und Zeiten|Texts and times|Texte și durate',slug:'URL-Kürzel|URL slug|Identificator URL'
+name:'Name|Name|Denumire',active:'Verfügbar|Available|Disponibil',ingredient_sources:'Bezugsquellen|Suppliers|Furnizori',taste_entry_categories:'Kategorien|Categories|Categorii',taste_media:'Bildergalerie|Gallery|Galerie',media_url:'Bild-URL|Image URL|URL imagine',caption:'Bildtext|Caption|Legendă',is_cover:'Titelbild|Cover|Copertă',published:'Veröffentlicht|Published|Publicat',entry_type:'Typ|Type|Tip',address:'Adresse|Address|Adresă',description:'Beschreibung|Description|Descriere',experience:'Meine Erfahrung|My experience|Experiența mea',personally_visited:'Besucht|Visited|Vizitat',personally_tasted:'Verkostet|Tasted|Degustat',personally_experienced:'Erlebt|Experienced|Experimentat',personally_recommended:'Meine Empfehlung|My recommendation|Recomandarea mea',discovery_status:'Entdeckungsstatus|Discovery status|Stare',coming_soon:'Demnächst|Coming soon|În curând',recipe_content:'Texte und Zeiten|Texts and times|Texte și durate'
 };
 function title(k){const m=k.match(/_(de|en|ro|ru)$/),base=m?k.slice(0,-3):k;return (labels[base]?tr(...labels[base].split('|')):base.replaceAll('_',' '))+(m?' · '+m[1].toUpperCase():'')}
 const tables={recipes:'recipes',ingredients:'ingredients',taste:'taste_entries'};
@@ -128,6 +135,7 @@ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.return
 async function rpc(kind,id,changes,version){
  const res=await fetch(base+'/rest/v1/rpc/admin_editor46',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_kind:kind,p_id:id,p_changes:changes,p_version:version})});
  const body=await res.json();
+ if(!res.ok&&body.code==='23505'&&/slug/i.test(body.message+' '+body.details))throw Object.assign(Error(body.message),{slugConflict:true});
  if(!res.ok)throw Error(body.message==='STALE'?tr('Zwischenzeitlich geändert. Bitte neu laden.','Changed elsewhere. Reload.','Modificat între timp. Reîncarcă.'):body.message==='INGREDIENT'?tr('Zutat nicht verfügbar.','Ingredient unavailable.','Ingredient indisponibil.'):body.message||t('error'));
  return body
 }
@@ -157,7 +165,7 @@ function edit(root,kind,id,catalog,payload,back){
  const choices={category:['main','soup','dessert','side','salad','pastry','other'],entry_type:['place','experience','product'],discovery_status:['to_discover','known','unassessed']};
  function group(tbl,row,box){
   const read={},grid=N('div');grid.className='ed-grid';box.append(grid);
-  const keys=fields[tbl].filter(k=>!['sort_order','media_type'].includes(k)&&!(k==='slug'&&!fresh));
+  const keys=fields[tbl].filter(k=>!['sort_order','media_type'].includes(k)&&k!=='slug');
   for(const key of keys){
    const value=Object.hasOwn(row,key)?row[key]:defaults[key],label=N('label',title(key)),flag=/^(active|recipe_published|optional|is_optional|scalable|is_cover|published|personally_.*|coming_soon)$/.test(key);
    const number=/^(base_servings|quantity|quantity_max|.*_minutes(_max)?)$/.test(key);
@@ -171,10 +179,10 @@ function edit(root,kind,id,catalog,payload,back){
     if(flag){i.type='checkbox';i.checked=!!value;if(key==='recipe_published'&&!before.has_recipe_page)i.disabled=true}
     else{
      if(number){i.type='number';i.min=key==='base_servings'?1:0;i.step=key.startsWith('quantity')?'any':1}
-     if(key==='slug')i.pattern='[a-z0-9]+(-[a-z0-9]+)*';
+
      if(key==='unit')i.setAttribute('list','ed-units');
      if(long){i.rows=3;label.className='wide'}
-     i.value=value??'';i.required=['title','slug','base_servings','name_de','name_en','name_ro','media_url','instruction_en','instruction_de','instruction_ro'].includes(key);
+     i.value=value??'';i.required=['title','base_servings','name_de','name_en','name_ro','media_url','instruction_en','instruction_de','instruction_ro'].includes(key);
     }
     label.append(i);
    }
@@ -186,7 +194,7 @@ function edit(root,kind,id,catalog,payload,back){
    }
    read[key]=()=>flag?i.checked:i.value===''?(row[key]===''?'':null):number?Number(i.value):i.value.trim();
   }
-  if(read.slug){const src=grid.querySelector('[name=title],[name=name_ro]'),dest=grid.querySelector('[name=slug]');if(src)src.oninput=()=>{if(!dest.dataset.manual)dest.value=norm(src.value)};dest.oninput=()=>dest.dataset.manual='1'}
+
   return ()=>{
    const obj={};if(row.id!=null)obj.id=row.id;
    for(const [k,f] of Object.entries(read)){const v=f();if(v!==null||row[k]!=null)obj[k]=v}
@@ -232,7 +240,14 @@ function edit(root,kind,id,catalog,payload,back){
   if(changes.recipe_ingredients?.some(x=>!x.ingredient_id)){msg.textContent=title('ingredient_id')+'?';msg.scrollIntoView();return}
   if((before.published||before.recipe_published||changes[parent].published||changes[parent].recipe_published)&&!confirm(tr('Änderungen an öffentlichen Daten speichern?','Save changes to public data?','Salvezi modificările datelor publice?')))return;
   const stamp=epoch;save.disabled=true;msg.textContent='…';
-  try{await rpc(kind,id,changes,version);if(stamp!==epoch)return;dirty=false;back(tr('Gespeichert','Saved','Salvat'));loadMetrics();if(kind==='recipes')loadRecipes().catch(()=>{})}
+  try{
+   const item=changes[parent],known=kind==='recipes'?[...recipeNames]:[...(catalog[kind]||[])];
+   for(let attempt=0;;attempt++){
+    if(fresh)item.slug=autoSlug(item.title||item.name_ro,known);
+    try{await rpc(kind,id,changes,version);break}
+    catch(e){if(!fresh||!e.slugConflict||attempt>=9||stamp!==epoch)throw e;known.push({slug:item.slug})}
+   }
+   if(stamp!==epoch)return;dirty=false;back(tr('Gespeichert','Saved','Salvat'));loadMetrics();if(kind==='recipes')loadRecipes().catch(()=>{})}
   catch(err){msg.textContent=err.message;msg.scrollIntoView({block:'center'})}finally{save.disabled=false}
  };
  root.replaceChildren(form);root.scrollIntoView({block:'start'})
