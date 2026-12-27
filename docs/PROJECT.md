@@ -269,3 +269,7 @@ Owner confirmed SQL 02–06: 7 sources, 41 ingredients, 8 guide paths, 1 water n
 ## Statistics — 2026-12-27
 - 187e276: Admin-only statistics use existing data and RPCs. No SQL changes. Filter 7/30/90 days or all by local calendar day of submission and voting round start. Rankings represent votes, received feedback and linked tips, not visitor traffic. Created-recipe trend only when recipes.created_at is available for every record. Current recipe and discovery counts ignore date filters. Cloudflare traffic link only, no analytics credentials in client.
 - Local simulated stats tested with and without creation dates, overlapping discovery flags and logout. Auth, community and media regression tests passed. Live admin QA pending.
+
+## Cloudflare integration — 2026-12-27
+- Supabase Edge Function cloudflare-analytics (6f2613a) requires CLOUDFLARE_API_TOKEN (Account Analytics Read) and CLOUDFLARE_ACCOUNT_ID in project secrets. Deploy supabase/functions/cloudflare-analytics/index.ts via dashboard. Token creation reported. Secret installation, function deployment and live RUM schema/access not confirmed.
+- Admin 954ba75 requests UTC page views, visits when supported and available path/country/device/browser/referrer dimensions. Periods 7/30/90 days, all-time selector uses 90 days for Cloudflare. Host fixed to hailamasa.md. On-demand queries with five-minute memory cache after checking is_admin. No historical warehouse or individual visitor identification. Local typecheck, mocked GraphQL/auth and UI tests passed.
