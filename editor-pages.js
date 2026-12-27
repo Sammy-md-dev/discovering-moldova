@@ -16,6 +16,18 @@ window.hlmPhoto=async(img,url,anchor)=>{
 };
 async function read(path){const res=await fetch(base+'/rest/v1/'+path,{headers,cache:'no-store'});if(!res.ok)throw Error();return res.json()}
 const list=document.querySelector('#catalogue'),root=document.querySelector('#recipe47');
+async function historyFor(id){
+ async function script(name){
+  const s=node('script');s.src='/recipes/'+name;
+  await new Promise((ok,fail)=>{s.onload=ok;s.onerror=fail;document.head.append(s)})
+ }
+ try{
+  if(!window.dmKitchen)await script('kitchen-data.js?v=1');
+  if(!window.dmRecipeHistory)await script('recipe-history.js?v=49');
+  const data=await window.dmRecipeHistory.load(id);
+  return data.sections.length?data:null
+ }catch{return null}
+}
 async function load(){
  const rows=await read('recipes?select=id,slug,title,base_servings,category,cover_url,editor_page&active=eq.true&recipe_published=eq.true&order=title');
  const index=new Map(rows.filter(r=>r.editor_page).map(r=>[r.slug,r]));
@@ -37,11 +49,19 @@ async function load(){
  const file=location.pathname.split('/').pop().replace(/\.html$/,'');
  const entry=rows.find(x=>x.slug===(file==='tocanita'?'tocanita-de-porc':file));
  if(entry?.cover_url&&location.pathname.startsWith('/recipes/')){const img=node('img');img.alt=entry.title;img.style.cssText='display:block;width:100%;max-height:65vh;object-fit:contain;margin:16px auto';document.querySelector('main')?.prepend(img);hlmPhoto(img,entry.cover_url)}
+ if(entry&&location.pathname.startsWith('/recipes/')&&!document.querySelector('#history-mount,#culture-history,script[src*="recipe-history.js"]')){
+ const history=await historyFor(entry.id);
+ if(history){
+  const slot=node('div');document.querySelector('main')?.append(slot);
+  const display=()=>slot.replaceChildren(window.dmRecipeHistory.render(history));display();
+  document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setTimeout(display,0)))
+ }
+ }
  return
  }
  const dish=index.get(new URLSearchParams(location.search).get('dish'));if(!dish)throw Error();
  const k=window.dmKitchen,{t,loc}=k;
- const [c,steps]=await Promise.all([k.catalog(),read('recipe_steps?recipe_id=eq.'+encodeURIComponent(dish.id)+'&order=sort_order')]);
+ const [c,history,steps]=await Promise.all([k.catalog(),historyFor(dish.id),read('recipe_steps?recipe_id=eq.'+encodeURIComponent(dish.id)+'&order=sort_order')]);
  const content=c.content.find(x=>x.recipe_id===dish.id)||{},items=c.rows.filter(x=>x.recipe_id===dish.id);
  if(!items.length||!steps.length)throw Error();
  let portions=dish.base_servings;
@@ -51,6 +71,7 @@ async function load(){
  const h=node('h1',dish.title);root.replaceChildren(h);
  if(dish.cover_url){const img=node('img');img.alt=dish.title;hlmPhoto(img,dish.cover_url);root.append(img)}
  for(const field of ['intro','story_title','story'])if(loc(content,field))root.append(node(field==='story_title'?'h2':'p',loc(content,field)));
+ if(history)root.append(window.dmRecipeHistory.render(history));
  const time=[['preparation',t('Vorbereitung','Prep','Pregătire')],['cooking',t('Garen','Cooking','Gătire')],['cooling',t('Abkühlen','Cooling','Răcire')],['resting',t('Ruhezeit','Rest','Repaus')]].filter(([f])=>content[f+'_minutes']).map(([f,l])=>l+' · '+content[f+'_minutes']+(content[f+'_minutes_max']?'–'+content[f+'_minutes_max']:'')+' min');
  if(time.length)root.append(node('p',time.join(' / ')));
  const l=node('label',t('Portionen ','Servings ','Porții ')),p=node('input');p.type='number';p.min=1;p.max=100;p.value=portions;l.append(p);root.append(l,node('h2',t('Zutaten','Ingredients','Ingrediente')));
