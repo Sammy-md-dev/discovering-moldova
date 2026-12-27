@@ -246,6 +246,6 @@ Owner confirmed SQL 02–06: 7 sources, 41 ingredients, 8 guide paths, 1 water n
 
 ## Media library — 2026-12-27
 - Live admin HTML includes session restoration code. Device sign-in test pending.
-- Run docs/sql/048-media-library.sql (ecf1f58) after 47. Expected admin_media48() and delete_policies=2. Owner confirmation pending. Admin d2732b9 lists uploads in hlm-photos only, eight per page, with visibility, usage, search, preview and storage totals. Static GitHub images and external URLs are excluded.
+- SQL 48 (ecf1f58) installed 2026-12-27. Owner confirmed admin_media48() and delete_policies=2. Live admin HTML includes photo-hub and admin_media48. Admin d2732b9 lists uploads in hlm-photos only, eight per page, with visibility, usage, search, preview and storage totals. Static GitHub images and external URLs are excluded.
 - Reuse via photo field picker in recipes, places or gallery. Save the edited record to attach. Public use makes the same image accessible even if also used in drafts. Deletion via Storage API requires explicit confirmation per unused image. RLS checks recipe covers, taste images and media including drafts. No automatic deletion.
 - Local PGlite and jsdom tests passed for draft protection, unused deletion, non-admin denial, filtering, picker preserving unsaved title, authentication and photo flow. Real storage and device checks pending.
