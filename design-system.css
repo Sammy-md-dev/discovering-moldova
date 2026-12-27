@@ -1,0 +1,25 @@
+/* Hai la masă! public design system v1 */
+:root{--dm-bg:#171c22;--dm-surface:#242b31;--dm-green:#203d32;--dm-gold:#d5bc83;--dm-text:#f4eee5;--dm-pink:#e5a5c9;--dm-plum:#702044;--dm-border:#465052;--dm-serif:Georgia,"Times New Roman",serif;--dm-sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--dm-radius:7px;--dm-space:24px}
+html{font-size:16px;scroll-padding-top:110px}
+body{font-family:var(--dm-sans)!important;font-size:clamp(16px,1.8vw,18px)!important;line-height:1.65;color:var(--dm-text);background:var(--dm-bg)}
+body>header h1{font-family:var(--dm-serif)!important;font-size:clamp(2rem,5vw,3.4rem)!important;line-height:1.15}
+main h1,main h2,main h3,main h4{font-family:var(--dm-serif)!important;line-height:1.25;overflow-wrap:break-word}
+main h1{font-size:clamp(1.9rem,4vw,2.6rem)!important}
+main h2{font-size:clamp(1.55rem,3vw,2rem)!important;margin:1.2em 0 .65em}
+main h3{font-size:clamp(1.2rem,2.4vw,1.45rem)!important;margin:1.1em 0 .55em}
+main h4{font-size:1.1rem!important;margin:1em 0 .5em}
+main p{line-height:1.7}
+main{box-sizing:border-box;width:100%;max-width:1100px!important;padding:clamp(16px,4vw,36px)!important}
+main>section{margin-block:var(--dm-space)}
+main img{max-width:100%}
+main button,main input,main select,main textarea{font-family:var(--dm-sans);font-size:1rem}
+main button,main select{border-radius:var(--dm-radius);min-height:40px}
+main button{cursor:pointer}
+main a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--dm-pink);outline-offset:3px}
+main small,main figcaption{font-size:.85rem;line-height:1.45}
+#personal-story,#culture-history,.heritage-article{line-height:1.75}
+#personal-story h2,#culture-history h2{color:var(--dm-text)}
+.heritage-article h3{color:var(--dm-gold)}
+main table{font-variant-numeric:tabular-nums}
+main textarea{max-width:100%;box-sizing:border-box}
+@media(max-width:600px){main{padding:16px!important}main>section{margin-block:20px}main h2{font-size:1.55rem!important}main h3{font-size:1.25rem!important}}
