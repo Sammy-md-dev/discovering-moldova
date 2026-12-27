@@ -5,6 +5,7 @@
 .ed{scroll-margin:12px}.ed-list{display:grid;gap:6px;margin:12px 0}.ed-list button,.ed-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}.ed-list small,.ed summary,.ed h3{color:#d5bc83}.ed-bar{position:sticky;top:0;background:#171c22;padding:10px 0;z-index:2}.ed-bar button:last-child{background:#203d32;border-color:#d5bc83}.ed-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:8px}.ed label{min-width:0;margin:6px 0}.ed input:not([type=checkbox]),.ed select,.ed textarea{display:block;width:100%;margin-top:5px;box-sizing:border-box;font-size:16px}.ed input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#a72d69;margin:4px 8px}.ed details{background:#20272b;padding:12px;margin:8px 0;border-left:3px solid #87934e}.ed summary{cursor:pointer;overflow-wrap:anywhere;padding:6px}.ed .wide{grid-column:1/-1}.ed section{margin:18px 0}.ed .actions{margin:10px 0}.ed small{color:#e5a5c9}
 dialog{box-sizing:border-box;width:min(94vw,880px);max-height:90dvh;overflow:auto;background:#171c22;color:#f4eee5;border:1px solid #d5bc83;border-radius:12px;padding:14px}dialog::backdrop{background:#000b}.photo-library{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin:12px 0}.photo-library article{margin:0;display:flex;flex-direction:column;gap:8px;padding:12px;min-width:0;border-radius:10px;overflow-wrap:anywhere}.photo-library img{width:100%;height:160px;object-fit:contain;border-radius:5px;background:#171c22}.photo-library strong{color:#d5bc83}.photo-library button:first-of-type{margin-top:auto}.ed .actions{align-items:center}
 #history49 [aria-pressed=true]{background:#203d32;border-color:#d5bc83;color:#d5bc83}#history49 section{border-top:1px solid #465052;padding-top:8px}#history49 .ed-bar button{min-width:0}#history49 .heritage-article{overflow-wrap:anywhere}#community-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}#community-summary article{margin:0;border-left-color:#87934e}#community-summary strong,#rounds strong{color:#d5bc83}#community-summary button{font-size:.92rem}#rounds progress{display:block;width:100%;height:10px;margin:6px 0 14px;accent-color:#d5bc83}#rounds details,#inbox-list details{padding:12px;margin:12px 0;background:#171c22;border-radius:8px}#rounds summary,#inbox-list summary{cursor:pointer;color:#d5bc83}#inbox-list input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#a72d69}#inbox-list select{width:100%;margin:8px 0}#inbox-list button{max-width:100%}#inbox-list textarea{min-height:84px}
+.photo-assignment{padding:16px;background:#20292b;border:1px solid #59634e;border-radius:12px}.photo-assignment h3{margin:0 0 10px}.photo-assignment small{display:block;margin:10px 0}.photo-assignment button,.photo-library button:nth-of-type(2){background:#203d32;border-color:#d5bc83}.photo-assignment button:disabled{opacity:.55}.photo-assignment select{min-width:0;max-width:100%}.photo-assignment [role=status]{color:#d5bc83;margin:6px 0}
 </style><header><h1>Hai la masă!</h1><p>Admin Center</p><div id="langs"><button data-lang="de">DE</button> <button data-lang="en">EN</button> <button data-lang="ro">RO</button></div></header><div class="folk"></div><main><a href="../" data-t="home"></a><form id="login"><h2 data-t="login"></h2><label>Email<input type="email" id="email" autocomplete="username" required></label><label><span data-t="password"></span><input type="password" id="password" autocomplete="current-password" required></label><div class="cf-turnstile" data-sitekey="0x4AAAAAAHA08mh6olP-RdfV" data-theme="auto"></div><button data-t="login"></button></form><p id="status" role="status"></p><section id="admin" hidden><div class="actions"><button id="refresh" data-t="refresh"></button><button id="logout" data-t="logout"></button></div><nav id="admin-nav" aria-label="Admin modules"><button type="button" data-panel="dashboard"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#203d32" stroke="#87934e" stroke-width=".6"/><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="2" stroke="#d5bc83" stroke-width=".25"/><g transform="translate(5 5) scale(.5833)"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></g><path d="M12 1l2 2-2 2-2-2z M12 19l2 2-2 2-2-2z" fill="#a72d69" stroke="#d5bc83" stroke-width=".5"/></svg><span data-t="mod_dashboard"></span></button><button type="button" data-panel="inbox"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#203d32" stroke="#87934e" stroke-width=".6"/><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="2" stroke="#d5bc83" stroke-width=".25"/><g transform="translate(5 5) scale(.5833)"><path d="M3 5h18v14H3z M3 13h5l2 3h4l2-3h5"/></g><path d="M12 1l2 2-2 2-2-2z M12 19l2 2-2 2-2-2z" fill="#a72d69" stroke="#d5bc83" stroke-width=".5"/></svg><span data-t="mod_inbox"></span><b hidden id="inbox-count"></b></button><button type="button" data-panel="recipes"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#203d32" stroke="#87934e" stroke-width=".6"/><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="2" stroke="#d5bc83" stroke-width=".25"/><g transform="translate(5 5) scale(.5833)"><path d="M4 3v7q3 4 6 0V3 M7 3v18 M17 3q-5 5-3 10h4 M18 3v18"/></g><path d="M12 1l2 2-2 2-2-2z M12 19l2 2-2 2-2-2z" fill="#a72d69" stroke="#d5bc83" stroke-width=".5"/></svg><span data-t="mod_recipes"></span></button><button type="button" data-panel="taste"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#203d32" stroke="#87934e" stroke-width=".6"/><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="2" stroke="#d5bc83" stroke-width=".25"/><g transform="translate(5 5) scale(.5833)"><path d="M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12z M12 7a2 2 0 1 0 0 4a2 2 0 1 0 0-4"/></g><path d="M12 1l2 2-2 2-2-2z M12 19l2 2-2 2-2-2z" fill="#a72d69" stroke="#d5bc83" stroke-width=".5"/></svg><span data-t="mod_taste"></span></button><button type="button" data-panel="history"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#203d32" stroke="#87934e" stroke-width=".6"/><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="2" stroke="#d5bc83" stroke-width=".25"/><g transform="translate(5 5) scale(.5833)"><path d="M12 5Q7 2 3 4v15q5-2 9 1q4-3 9-1V4q-4-2-9 1v15"/></g><path d="M12 1l2 2-2 2-2-2z M12 19l2 2-2 2-2-2z" fill="#a72d69" stroke="#d5bc83" stroke-width=".5"/></svg><span data-t="mod_history"></span></button><button type="button" data-panel="ingredients"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#203d32" stroke="#87934e" stroke-width=".6"/><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="2" stroke="#d5bc83" stroke-width=".25"/><g transform="translate(5 5) scale(.5833)"><path d="M3 9h18l-3 12H6z M7 9l5-6 5 6 M9 13v4 M15 13v4"/></g><path d="M12 1l2 2-2 2-2-2z M12 19l2 2-2 2-2-2z" fill="#a72d69" stroke="#d5bc83" stroke-width=".5"/></svg><span data-t="mod_ingredients"></span></button><button type="button" data-panel="media"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#203d32" stroke="#87934e" stroke-width=".6"/><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="2" stroke="#d5bc83" stroke-width=".25"/><g transform="translate(5 5) scale(.5833)"><path d="M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5 M16 7h1"/></g><path d="M12 1l2 2-2 2-2-2z M12 19l2 2-2 2-2-2z" fill="#a72d69" stroke="#d5bc83" stroke-width=".5"/></svg><span data-t="mod_media"></span></button><button type="button" data-panel="community"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#203d32" stroke="#87934e" stroke-width=".6"/><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="2" stroke="#d5bc83" stroke-width=".25"/><g transform="translate(5 5) scale(.5833)"><path d="M3 4h18v12H9l-6 5z M7 8h10 M7 12h7"/></g><path d="M12 1l2 2-2 2-2-2z M12 19l2 2-2 2-2-2z" fill="#a72d69" stroke="#d5bc83" stroke-width=".5"/></svg><span data-t="mod_community"></span></button><button type="button" data-panel="stats"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#203d32" stroke="#87934e" stroke-width=".6"/><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="2" stroke="#d5bc83" stroke-width=".25"/><g transform="translate(5 5) scale(.5833)"><path d="M3 3v18h18 M7 17v-5 M12 17V8 M17 17V4"/></g><path d="M12 1l2 2-2 2-2-2z M12 19l2 2-2 2-2-2z" fill="#a72d69" stroke="#d5bc83" stroke-width=".5"/></svg><span data-t="mod_stats"></span></button><button type="button" data-panel="users"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#203d32" stroke="#87934e" stroke-width=".6"/><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="2" stroke="#d5bc83" stroke-width=".25"/><g transform="translate(5 5) scale(.5833)"><path d="M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M4 21v-3q0-5 8-5t8 5v3"/></g><path d="M12 1l2 2-2 2-2-2z M12 19l2 2-2 2-2-2z" fill="#a72d69" stroke="#d5bc83" stroke-width=".5"/></svg><span data-t="mod_users"></span></button><button type="button" data-panel="audit"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#203d32" stroke="#87934e" stroke-width=".6"/><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="2" stroke="#d5bc83" stroke-width=".25"/><g transform="translate(5 5) scale(.5833)"><path d="M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5"/></g><path d="M12 1l2 2-2 2-2-2z M12 19l2 2-2 2-2-2z" fill="#a72d69" stroke="#d5bc83" stroke-width=".5"/></svg><span data-t="mod_audit"></span></button></nav><section class="admin-panel" data-view="dashboard"><h2 data-t="mod_dashboard"></h2><div id="admin-metrics"></div><p data-t="dashboardHint"></p></section><section class="admin-panel" data-view="recipes" hidden><h2 data-t="recipes"></h2><div class="ed" id="editor-recipes"></div><datalist id="ed-units"><option value="g"></option><option value="kg"></option><option value="ml"></option><option value="l"></option><option value="pcs"></option><option value="tsp"></option><option value="tbsp"></option><option value="clove"></option><option value="bulb"></option><option value="head"></option></datalist><details><summary data-t="changeStatus"></summary><div id="recipes"></div></details></section><section class="admin-panel" data-view="community" hidden><h2 data-t="mod_community"></h2><div id="community-summary"></div><h2 data-t="rounds"></h2><div id="rounds"></div></section><section class="admin-panel" data-view="inbox" hidden><button type="button" data-t="backCommunity" id="back-community"></button><h2 data-t="mod_inbox"></h2><div class="actions"><label><span data-t="mod_inbox"></span> <select id="inbox-filter"><option value="openItems" data-t="openItems"></option><option value="waitingTransfer" data-t="waitingTransfer"></option><option value="transferred" data-t="transferred"></option><option value="noReply" data-t="noReply"></option><option value="approved" data-t="approved"></option><option value="rejected" data-t="rejected"></option><option value="doneItems" data-t="doneItems"></option><option value="archived" data-t="archived"></option><option value="allItems" data-t="allItems"></option></select></label><label><span data-t="mod_community"></span> <select id="inbox-kind"><option value="allItems" data-t="allItems"></option><option value="tasteInbox" data-t="tasteInbox"></option><option value="suggest" data-t="suggest"></option><option value="guest" data-t="guest"></option><option value="feedbackType" data-t="feedbackType"></option></select></label></div><label><span data-t="searchItems"></span><input type="search" id="inbox-search"></label><p role="status" id="inbox-warning"></p><p id="inbox-empty" data-t="empty" hidden></p><div id="inbox-list"></div></section><section class="admin-panel" data-view="taste" hidden><h2 data-t="mod_taste"></h2><div class="ed" id="editor-taste"></div></section><section class="admin-panel" data-view="history" hidden><h2 data-t="mod_history"></h2><div class="ed" id="history49"></div></section><section class="admin-panel" data-view="ingredients" hidden><h2 data-t="mod_ingredients"></h2><div class="ed" id="editor-ingredients"></div></section><section class="admin-panel" data-view="media" hidden><h2 data-t="mod_media"></h2><div class="ed" id="photo-hub"></div></section><section class="admin-panel" data-view="stats" hidden><h2 data-t="mod_stats"></h2><p data-t="plannedModule"></p></section><section class="admin-panel" data-view="users" hidden><h2 data-t="mod_users"></h2><p data-t="plannedModule"></p></section><section class="admin-panel" data-view="audit" hidden><h2 data-t="mod_audit"></h2><p data-t="plannedModule"></p></section></section></main><footer>Culture grows when we share it.</footer><script src="../recipes/kitchen-data.js?v=1"></script><script src="../recipes/recipe-history.js?v=49"></script><script>
 const base='https://deetcscjutufirrstphv.supabase.co',key='sb_publishable_IdujrswrREdyfbR4OK9A0Q_nEPEQoOM';let token='',lang='en';try{lang=localStorage.getItem('dm-language')||'en'}catch{};const words={rounds:['Voting rounds','Abstimmungsrunden','Runde de vot'],startRound:['Start new round','Neue Runde starten','Pornește o rundă'],closeRound:['Close round','Runde beenden','Închide runda'],history:['Voting history','Abstimmungshistorie','Istoricul voturilor'],convert:['Convert to recipe','Als Rezept übernehmen','Transformă în rețetă'],converted:['Recipe created','Rezept übernommen','Rețetă creată'],archive:['Archived','Archiviert','Arhivat'],changeStatus:['Change status','Status ändern','Schimbă starea'],recipes:['Recipes','Rezepte','Rețete'],next:['Cook next','Als Nächstes kochen','Gătesc următorul'],clearNext:['Clear selection','Auswahl aufheben','Anulează selecția'],cooked:['Cooked','Gekocht','Gătit'],planned:['Planned','Geplant','Planificat'],votes:['Votes','Stimmen','Voturi'],home:['Home','Startseite','Acasă'],login:['Sign in','Anmelden','Autentificare'],password:['Password','Passwort','Parolă'],refresh:['Refresh','Aktualisieren','Actualizează'],logout:['Sign out','Abmelden','Deconectare'],guest:['Guestbook and recipe feedback','Gästebuch und Rezeptfeedback','Carte de oaspeți și feedback'],suggest:['Recipe suggestions','Rezeptvorschläge','Propuneri de rețete'],approve:['Approve','Freigeben','Aprobă'],reject:['Reject','Ablehnen','Respinge'],pending:['Pending','Offen','În așteptare'],reply:['Your reply','Deine Antwort','Răspunsul tău'],save:['Save reply','Antwort speichern','Salvează răspunsul'],empty:['No entries','Keine Einträge','Nicio intrare'],denied:['Access denied','Zugriff verweigert','Acces refuzat'],error:['Request failed','Anfrage fehlgeschlagen','Cerere eșuată']};Object.assign(words,{"mod_dashboard":["Dashboard","Übersicht","Panou"],"mod_inbox":["Inbox","Posteingang","Mesaje"],"mod_recipes":["Recipes","Rezepte","Rețete"],"mod_taste":["Taste Moldova","Moldau genießen","Gustă Moldova"],"mod_history":["Cultural history","Kultur\u00adgeschichte","Istorie culturală"],"mod_ingredients":["Ingredients","Warenkunde","Ingrediente"],"mod_media":["Media","Medien","Media"],"mod_community":["Community","Community","Comunitate"],"mod_stats":["Statistics","Statistik","Statistici"],"mod_users":["Users","Benutzer","Utilizatori"],"mod_audit":["Audit log","Änderungs\u00adverlauf","Jurnal"],"plannedModule":["Module planned – editing not yet available.","Modul vorbereitet – Bearbeitung noch nicht verfügbar.","Modul planificat – editarea nu este încă disponibilă."],"dashboardHint":["Choose a module. Existing recipe and community tools remain available.","Wähle einen Bereich. Bestehende Rezept- und Community-Funktionen bleiben verfügbar.","Alege un modul. Funcțiile existente rămân disponibile."],"tasteInbox":["Place suggestions","Genussort-Empfehlungen","Recomandări de locuri"]});const t=k=>words[k]?.[['en','de','ro'].indexOf(lang)]||words[k]?.[0]||k;const el=id=>document.getElementById(id);function translate(){document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(x=>x.textContent=t(x.dataset.t))}Object.assign(words,{
  placeCreated:['Place draft','Ortsentwurf','Loc nepublicat'],allItems:['All','Alle','Toate'],openItems:['Pending','Offen','În așteptare'],doneItems:['Reviewed','Bearbeitet','Verificate'],
@@ -399,6 +400,118 @@ function picker(current,list){
 const mediaBase=base+'/storage/v1/object/authenticated/hlm-photos/';
 const mediaTitle=()=>tr('Mediathek','Photo library','Bibliotecă foto');
 let closeMedia=()=>{},closePicker=()=>{};
+async function storePhoto51(f,stamp){const source=URL.createObjectURL(f),key47=keyToken47;try{
+   const pic=new Image();pic.src=source;await pic.decode();
+   const factor=Math.min(1,1920/Math.max(pic.naturalWidth,pic.naturalHeight));
+   const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(pic.naturalWidth*factor));cv.height=Math.max(1,Math.round(pic.naturalHeight*factor));
+   const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(pic,0,0,cv.width,cv.height);
+   const blob=await new Promise(resolve=>cv.toBlob(resolve,'image/jpeg',.86));
+   if(!blob||blob.size>5242880)throw Error();
+   if(stamp!==epoch||!token)return;
+   const name=crypto.randomUUID()+'.jpg';
+   const res=await authorized(base+'/storage/v1/object/hlm-photos/'+name,{method:'POST',headers:{apikey:key47,Authorization:'Bearer '+token,'Content-Type':'image/jpeg','x-upsert':'false','Cache-Control':'max-age=0'},body:blob});
+   if(!res.ok)throw Error();
+   if(stamp!==epoch)return;
+return {name,blob}
+}finally{URL.revokeObjectURL(source)}}
+const matchPhoto=(value,query)=>norm(value).replaceAll('olivier','oliver').includes(norm(query).replaceAll('olivier','oliver'));
+function assignPanel(host,refresh){
+ const panel=N('section'),file=N('input'),status=N('p'),image=N('img'),type=N('select'),search=N('input'),target=N('select'),source=N('small'),grid=N('div');
+ const assignText=tr('Zuordnen','Assign','Asociază'),uploadText=tr('Foto hochladen','Upload photo','Încarcă fotografie');
+ const assign=button(assignText,save);
+ let photo='',previewUrl='',catalog=null,busy=false;
+ const stamp=epoch;
+ const alive=()=>stamp===epoch&&host.isConnected;
+ function field(label,control){const l=N('label',label);l.append(control);grid.append(l)}
+ for(const [k,l] of [['recipe',tr('Rezept · Titelbild','Recipe · Cover','Rețetă · Copertă')],['place',tr('Ort · Titelbild','Place · Cover','Loc · Copertă')],['gallery',tr('Ort · Galerie','Place · Gallery','Loc · Galerie')]])option(type,k,l);
+ type.id='photo-purpose';search.type='search';search.placeholder=tr('z. B. Salată Olivier','e.g. Salată Olivier','de ex. Salată Olivier');target.id='photo-target';
+ file.type='file';file.accept='image/*';file.id='photo-upload';image.hidden=true;
+ image.style.cssText='max-width:100%;max-height:180px;border-radius:8px;object-fit:contain';
+ grid.className='ed-grid';panel.className='photo-assignment';status.role='status';
+ field(tr('Verwendung','Use as','Utilizare'),type);field(tr('Ziel suchen','Find destination','Caută destinația'),search);field(tr('Zuordnen zu','Assign to','Asociază cu'),target);
+ const upload=N('label',uploadText);upload.append(file);
+ source.textContent=tr('Foto hochladen oder unten auswählen.','Upload a photo or select one below.','Încarcă o fotografie sau alege una de mai jos.');
+ const website=N('details'),selector=N('select'),thumb=N('img'),importBtn=button(tr('Als Kopie hochladen','Upload a copy','Încarcă o copie'),async()=>{
+  if(!selector.value||busy)return;
+  importBtn.disabled=true;
+  try{
+   const response=await fetch(selector.value,{credentials:'omit',redirect:'error'});
+   if(!response.ok||!response.headers.get('content-type')?.startsWith('image/'))throw Error();
+   const blob=await response.blob();if(alive())await uploadFile(blob)
+  }catch{status.textContent=t('error')}finally{importBtn.disabled=false}
+ });
+ const summary=tr('Bild aus dem Rezeptkatalog übernehmen','Use a recipe catalogue image','Folosește o imagine din catalog');
+ website.append(N('summary',summary),selector,thumb,importBtn);
+ selector.setAttribute('aria-label',summary);option(selector,'','—');thumb.hidden=true;thumb.style.cssText='max-width:100%;max-height:160px';importBtn.disabled=true;
+ selector.onchange=()=>{thumb.hidden=importBtn.disabled=!selector.value;if(selector.value)thumb.src=selector.value};
+ let populated=false;
+ website.ontoggle=async()=>{
+  if(!website.open||populated)return;
+  populated=true;
+  try{
+   const res=await fetch('../recipes/index.html',{credentials:'omit'});if(!res.ok)throw Error();
+   const template=N('template');template.innerHTML=await res.text();
+   for(const a of template.content.querySelectorAll('#catalogue li a')){
+    const path=a.querySelector('img')?.getAttribute('src');if(!path)continue;
+    const url=new URL(path,new URL('../recipes/',location.href));if(url.origin!==location.origin||!/[.](webp|png|jpe?g)$/i.test(url.pathname))continue;
+    option(selector,url.href,a.textContent.trim())
+   }
+   if(selector.options.length<2)throw Error();
+   const query=target.selectedOptions[0]?.text.split(' · ')[0];
+   const found=Array.from(selector.options).find(o=>target.value&&matchPhoto(o.text,query));
+   if(found){selector.value=found.value;selector.onchange()}
+  }catch{populated=false;status.textContent=t('error')}
+ };
+ panel.append(N('h3',tr('Foto zuordnen','Assign photo','Asociază fotografia')),grid,upload,website,image,source,assign,status);
+ host.prepend(panel);
+ function sync(){assign.disabled=busy||!photo||!target.value;file.disabled=busy;type.disabled=search.disabled=target.disabled=busy}
+ function fill(){
+  const old=target.value;target.replaceChildren();option(target,'','—');
+  const records=(catalog?.[type.value==='recipe'?'recipes':'taste']||[]).filter(r=>matchPhoto([r.title,r.address].join(' '),search.value));
+  for(const x of records)option(target,x.id,x.title+(x.address?' · '+x.address:'')+' · #'+x.id);
+  if(search.value.trim()&&records.length===1)target.value=records[0].id;
+  else if(records.some(x=>String(x.id)===old))target.value=old;
+  if(catalog&&!records.length)target.options[0].text=t('empty');
+  sync()
+ }
+ type.onchange=()=>{target.value='';search.value='';fill()};search.oninput=fill;target.onchange=sync;
+ fill();
+ rpc('recipes').then(c=>{if(alive()){catalog=c;fill()}}).catch(()=>{if(alive())status.textContent=t('error')});
+ function selectPhoto(name,blob){
+  website.open=false;
+  if(previewUrl)URL.revokeObjectURL(previewUrl);
+  photo=name;previewUrl=URL.createObjectURL(blob);image.src=previewUrl;image.hidden=false;
+  source.textContent=tr('Foto ausgewählt','Photo selected','Fotografie selectată');status.textContent='';sync();panel.scrollIntoView({block:'center'})
+ }
+ async function uploadFile(f){
+  if(!f||busy)return;
+  busy=true;sync();status.textContent='…';
+  try{
+   const result=await storePhoto51(f,stamp);if(!alive()||!result)return;
+   selectPhoto(result.name,result.blob);
+   status.textContent=tr('Hochgeladen. Jetzt zuordnen.','Uploaded. Assign the photo now.','Încărcată. Asociază fotografia.');
+   await refresh()
+  }catch{status.textContent=tr('Upload fehlgeschlagen. Bitte JPEG versuchen.','Upload failed. Try JPEG.','Încărcare eșuată. Încearcă JPEG.')}
+  finally{file.value='';busy=false;sync()}
+ }
+ file.onchange=()=>uploadFile(file.files[0]);
+ async function save(){
+  if(!target.value||!photo||busy)return;
+  busy=true;sync();status.textContent='…';
+  const payload={p_name:photo,p_kind:type.value,p_target:target.value};
+  const call=(action,expected)=>api('/rest/v1/rpc/admin_assign51','POST',{...payload,p_action:action,p_expected:expected});
+  try{
+   const check=await call('inspect',null);if(!alive())return;
+   if(check.assigned){status.textContent=tr('Bereits zugeordnet.','Already assigned.','Deja asociată.');return}
+   const warning=[type.selectedOptions[0].text+' · '+check.title,check.current?tr('Das bisherige Titelbild wird ersetzt.','This replaces the current cover.','Coperta actuală va fi înlocuită.'):'',check.visible?tr('Das Foto wird öffentlich sichtbar.','The photo will be public.','Fotografia va fi publică.'):'',assignText+'?'].filter(Boolean).join('\n');
+   if(!confirm(warning)){status.textContent='';return}
+   const result=await call('assign',check.current);if(!result.ok)throw Error();
+   if(alive()){status.textContent='✓ '+check.title+' · '+type.selectedOptions[0].text;await refresh()}
+  }catch{status.textContent=tr('Zuordnung fehlgeschlagen. SQL 51 prüfen und Liste aktualisieren.','Assignment failed. Check SQL 51 and refresh.','Asocierea a eșuat. Verifică SQL 51 și actualizează lista.')}
+  finally{busy=false;sync()}
+ }
+ return {select(name,blob){if(!busy)selectPhoto(name,blob)},dispose(){if(previewUrl)URL.revokeObjectURL(previewUrl)}}
+}
 function library(host,choose){
  let active=true,page=0,all=[],rev=0,requestId=0;
  const urls=new Set(),release=()=>{rev++;for(const url of urls)URL.revokeObjectURL(url);urls.clear()};
@@ -411,6 +524,8 @@ function library(host,choose){
  const retry=button(t('refresh'),loadPhotos);
  controls.append(filter,retry);
  host.replaceChildren(q,controls,info,grid,nav);
+ const assignment=choose?null:assignPanel(host,()=>{filter.value='all';q.value='';page=0;return loadPhotos()});
+ if(!choose)q.before(N('h3',tr('Hochgeladene Fotos','Uploaded photos','Fotografii încărcate')));
  const format=n=>new Intl.NumberFormat(lang,{maximumFractionDigits:1}).format(n/1048576)+' MiB';
  async function loadPhotos(){
   const check=++requestId;info.textContent='…';retry.disabled=true;
@@ -424,10 +539,10 @@ function library(host,choose){
  function draw(){
   release();grid.replaceChildren();nav.replaceChildren();
   const stamp=rev;
-  const rows=all.filter(x=>({all:true,used:x.uses.length>0,free:!x.uses.length,live:x.uses.some(u=>u.visible),private:!x.uses.some(u=>u.visible)})[filter.value]&&norm([x.name,...x.uses.map(u=>u.label)].join(' ')).includes(norm(q.value)));
+  const rows=all.filter(x=>({all:true,used:x.uses.length>0,free:!x.uses.length,live:x.uses.some(u=>u.visible),private:!x.uses.some(u=>u.visible)})[filter.value]&&matchPhoto([x.name,...x.uses.map(u=>u.label)].join(' '),q.value));
   page=Math.min(page,Math.max(0,Math.ceil(rows.length/8)-1));
   info.textContent=rows.length+' / '+all.length+' · '+format(rows.reduce((n,x)=>n+Number(x.bytes||0),0));
-  if(!rows.length)grid.append(N('p',t('empty')));
+  if(!rows.length)grid.append(N('p',!all.length&&!choose?tr('Noch keine Uploads. Website-Bilder sind separat gespeichert.','No uploads yet. Existing website images are stored separately.','Nu există încărcări. Imaginile site-ului sunt stocate separat.'):t('empty')));
   for(const x of rows.slice(page*8,page*8+8)){
    const card=N('article'),img=N('img'),url=mediaBase+x.name;
    img.alt=x.uses[0]?.label||x.name;img.loading='lazy';
@@ -439,6 +554,9 @@ function library(host,choose){
     const dlg=N('dialog'),large=N('img');large.src=img.src;large.alt=img.alt;large.style.cssText='max-width:100%;max-height:68vh;display:block;object-fit:contain';
     dlg.append(button('× '+tr('Schließen','Close','Închide'),()=>dlg.close()),large,N('small',x.name));host.append(dlg);dlg.onclose=()=>dlg.remove();dlg.showModal()
    });preview.disabled=true;card.append(preview);
+   let photoBlob;
+   const use=button(tr('Zuordnen','Assign','Asociază'),()=>assignment.select(x.name,photoBlob));use.disabled=true;
+   if(!choose)card.append(use);
    if(choose)card.append(button(tr('Auswählen','Select','Alege'),()=>choose(url)));
    else if(!x.uses.length){
     const del=button(tr('Löschen','Delete','Șterge'),async()=>{
@@ -456,7 +574,7 @@ function library(host,choose){
    grid.append(card);
    authorized(url,{headers:{apikey:key},redirect:'error'}).then(r=>{if(!r.ok)throw Error();return r.blob()}).then(blob=>{
     if(!active||stamp!==rev)return;
-    const src=URL.createObjectURL(blob);urls.add(src);img.src=src;preview.disabled=false
+    const src=URL.createObjectURL(blob);urls.add(src);img.src=src;photoBlob=blob;use.disabled=false;preview.disabled=false
    }).catch(()=>{note.textContent=t('error')})
   }
   if(page)nav.append(button('←',()=>{page--;draw()}));
@@ -465,7 +583,7 @@ function library(host,choose){
  }
  q.oninput=filter.onchange=()=>{page=0;draw()};
  loadPhotos();
- return ()=>{active=false;release();host.replaceChildren()}
+ return ()=>{active=false;assignment?.dispose();release();host.replaceChildren()}
 }
 function pickPhoto(i){
  const dlg=N('dialog'),body=N('div');dlg.className='ed';
@@ -499,23 +617,13 @@ function photoField(label,i,key,save,form){
  box.append(img,file,status,button(mediaTitle(),()=>pickPhoto(i)),remove);i.addEventListener('change',show);show();
  file.onchange=async()=>{
   const f=file.files[0];if(!f)return;
-  const stamp=epoch,source=URL.createObjectURL(f);form.inert=true;save.disabled=true;status.textContent='…';
+  const stamp=epoch;form.inert=true;save.disabled=true;status.textContent='…';
   try{
-   const pic=new Image();pic.src=source;await pic.decode();
-   const factor=Math.min(1,1920/Math.max(pic.naturalWidth,pic.naturalHeight));
-   const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(pic.naturalWidth*factor));cv.height=Math.max(1,Math.round(pic.naturalHeight*factor));
-   const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(pic,0,0,cv.width,cv.height);
-   const blob=await new Promise(resolve=>cv.toBlob(resolve,'image/jpeg',.86));
-   if(!blob||blob.size>5242880)throw Error();
-   if(stamp!==epoch||!token)return;
-   const name=crypto.randomUUID()+'.jpg';
-   const res=await authorized(base+'/storage/v1/object/hlm-photos/'+name,{method:'POST',headers:{apikey:key47,Authorization:'Bearer '+token,'Content-Type':'image/jpeg','x-upsert':'false','Cache-Control':'max-age=0'},body:blob});
-   if(!res.ok)throw Error();
-   if(stamp!==epoch)return;
+   const result=await storePhoto51(f,stamp);if(!result)return;const name=result.name;
    i.value=prefix+name;i.dispatchEvent(new Event('change',{bubbles:true}));dirty=true;
    status.textContent=tr('Foto hochgeladen. Jetzt speichern.','Uploaded. Save to apply.','Încărcat. Salvează.');
   }catch{status.textContent=tr('Upload fehlgeschlagen. SQL 47 prüfen oder JPEG auswählen.','Upload failed. Check SQL 47 or choose JPEG.','Încărcare eșuată. Verifică SQL 47 sau alege JPEG.')}
-  finally{URL.revokeObjectURL(source);file.value='';form.inert=false;save.disabled=false}
+  finally{file.value='';form.inert=false;save.disabled=false}
  }
 }
 function edit(root,kind,id,catalog,payload,back){
