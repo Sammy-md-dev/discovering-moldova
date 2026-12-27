@@ -221,3 +221,8 @@ Owner confirmed SQL 02–06: 7 sources, 41 ingredients, 8 guide paths, 1 water n
 - Admin navigation update (cfac617): compact gold gear after the language flags replaces the public lock link. Admin tiles (fd1a1f3) use centered double-framed SVGs above labels, 2 columns below 640px, 3 from 640px and 4 from 1024px. German labels allow optional breaks at Kultur-geschichte and Änderungs-verlauf. Live PWA and authenticated visual checks pending.
 
 - 15b6b1e: The public PWA admin shortcut after the language flags now uses a gold lock with a diamond keyhole in place of the gear. Position, translated accessible label and admin URL remain unchanged.
+
+## Community inbox — 2026-12-27
+- 5c4c630 merges guestbook, recipe feedback, recipe suggestions and place tips into a searchable DE/EN/RO inbox. Pending count on login/refresh/action. Existing guest replies and recipe conversion retained. Duplicate hints compare normalized names and slugs. Original submissions preserved.
+- Run docs/sql/045-admin-inbox.sql (3d87853) once in Supabase SQL Editor after 43–44. Application pending confirmation. Before installation, existing moderation remains available, place tips read-only if permitted. After installation, admin_inbox RPC uses is_admin, stores place decisions and archive flags separately in inbox_reviews. Archive/restore never changes visibility. Place approval alone does not publish. Conversion creates a linked unpublished place and category in one transaction. Contact email, attribution and visitor text stay in the inbox. Public credit and full place editor pending.
+- QA: JS syntax and simulated inbox tests passed. Verify SQL installation, admin and non-admin permissions, mobile rendering, archive/restore and draft creation against Supabase before sign-off.
