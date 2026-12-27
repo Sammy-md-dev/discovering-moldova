@@ -1,0 +1,92 @@
+BEGIN;
+CREATE TEMP TABLE seed41 (slug text PRIMARY KEY,title text,category text,entry_type text,status text) ON COMMIT DROP;
+INSERT INTO seed41 VALUES
+('coffee-monkey', 'Coffee Monkey', 'coffee', 'place', 'new'),
+('mirror-bistro', 'Mirror Bistro', 'coffee', 'place', 'new'),
+('poetry-coffeeshop', 'Poetry Coffeeshop', 'coffee', 'place', 'new'),
+('daily-dose', 'Daily Dose', 'coffee', 'place', 'new'),
+('amor-amar', 'Amor Amar', 'coffee', 'place', 'visited'),
+('match', 'Match', 'coffee', 'place', 'new'),
+('dulce-hanna', 'Dulce Hanna', 'coffee', 'place', 'new'),
+('fiord-coffee', 'Fiord Coffee', 'coffee', 'place', 'new'),
+('kosmonavtika', 'Kosmonavtika', 'coffee', 'place', 'new'),
+('sablee-maison-de-cafe', 'Sablée Maison de Café', 'coffee', 'place', 'new'),
+('pasio-coffee', 'Pasio Coffee', 'coffee', 'place', 'new'),
+('miro', 'Miro', 'coffee', 'place', 'new'),
+('sincer', 'Sincer', 'coffee', 'place', 'new'),
+('luno-cafe', 'Luno Café', 'coffee', 'place', 'new'),
+('cafe-central', 'Café Central', 'coffee', 'place', 'visited'),
+('odelle', 'Odelle', 'coffee', 'place', 'recommended'),
+('new-york', 'New York', 'coffee', 'place', 'new'),
+('the-old-street-coffee-more', 'The Old Street Coffee & More', 'coffee', 'place', 'recommended'),
+('keks', 'Keks', 'coffee', 'place', 'new'),
+('crosta', 'Crosta', 'coffee', 'place', 'unassessed'),
+('renee-brunch-champagne', 'Renée Brunch & Champagne', 'coffee', 'place', 'unassessed'),
+('naringi', 'Naringi', 'coffee', 'place', 'unassessed'),
+('tucano-coffee', 'Tucano Coffee', 'coffee', 'place', 'new'),
+('creme-de-la-creme', 'Crème de la Crème', 'coffee', 'place', 'new'),
+('amano', 'Amano', 'coffee', 'place', 'unassessed'),
+('rozmarin', 'Rozmarin', 'coffee', 'place', 'new'),
+('gioelia', 'Gioelia', 'coffee', 'place', 'new'),
+('souffle-cafe', 'Soufflé Café', 'coffee', 'place', 'new'),
+('la-sarkis', 'La Sarkis', 'restaurant', 'place', 'new'),
+('teatrul-gastronomic', 'Teatrul Gastronomic', 'restaurant', 'place', 'recommended'),
+('chernomorka', 'Chernomorka', 'restaurant', 'place', 'new'),
+('siesta', 'Siesta', 'restaurant', 'place', 'new'),
+('little-napoli', 'Little Napoli', 'restaurant', 'place', 'new'),
+('madam-wong', 'Madam Wong', 'restaurant', 'place', 'new'),
+('lazy-crazy', 'Lazy Crazy', 'restaurant', 'place', 'new'),
+('tapasito', 'Tapasito', 'restaurant', 'place', 'new'),
+('gok-oguz', 'Gok Oguz', 'restaurant', 'place', 'new'),
+('maguro-sushi', 'Maguro Sushi', 'restaurant', 'place', 'new'),
+('la-taifas', 'La Taifas', 'restaurant', 'place', 'new'),
+('piers', 'Piers', 'restaurant', 'place', 'new'),
+('kiku-steak-wine', 'Kiku Steak & Wine', 'restaurant', 'place', 'new'),
+('osho', 'Osho', 'restaurant', 'place', 'new'),
+('park-avenue', 'Park Avenue', 'restaurant', 'place', 'new'),
+('marlene', 'Marlène', 'bar', 'place', 'visited'),
+('comac', 'Comac', 'bar', 'place', 'new'),
+('casaroz', 'Casaroz', 'bar', 'place', 'new'),
+('pianyi-ugol', 'Pianyi Ugol', 'bar', 'place', 'new'),
+('513', '513', 'bar', 'place', 'new'),
+('kamora-vibe', 'Kamora Vibe', 'bar', 'place', 'new'),
+('sisters', 'Sisters', 'bar', 'place', 'new'),
+('penthouse-cafe', 'Penthouse Café', 'bar', 'place', 'new'),
+('noema', 'Nōema', 'bar', 'place', 'new'),
+('myata-cafe', 'Myata Café', 'bar', 'place', 'new'),
+('mojito', 'Mojito', 'bar', 'place', 'new'),
+('praia', 'Praia', 'club', 'place', 'new'),
+('fanconi-riviera', 'Fanconi Riviera', 'club', 'place', 'new'),
+('julien-gastro-bistro', 'Julien Gastro Bistro', 'club', 'place', 'visited'),
+('entourage', 'Entourage', 'club', 'place', 'new'),
+('oro', 'Oro', 'club', 'place', 'new'),
+('mojo', 'Mojo', 'club', 'place', 'new'),
+('look', 'Look', 'club', 'place', 'new'),
+('kiras-club', 'Kira’s Club', 'club', 'place', 'new'),
+('normalinye-liudi', 'Normalinye Liudi', 'club', 'place', 'new'),
+('utopia', 'Utopia', 'event', 'experience', 'new'),
+('gradina-botanica', 'Grădina Botanică', 'event', 'place', 'new'),
+('purcari', 'Purcari', 'winery', 'place', 'new'),
+('vinaria-poiana', 'Vinăria Poiana', 'winery', 'place', 'new'),
+('crama-mircesti', 'Crama Mircești', 'winery', 'place', 'new'),
+('chateau-cojusna', 'Château Cojușna', 'winery', 'place', 'new'),
+('crama-tudor', 'Crama Tudor', 'winery', 'place', 'new'),
+('orhei-vechi', 'Orhei Vechi', 'heritage', 'place', 'new'),
+('triumphbogen-chisinau', 'Triumphbogen Chișinău', 'heritage', 'place', 'recommended'),
+('gagauzia', 'Gagauzia', 'culture', 'place', 'new'),
+('nationales-geschichtsmuseum', 'Nationales Geschichtsmuseum', 'culture', 'place', 'new'),
+('weihnachtstraditionen', 'Weihnachtstraditionen', 'tradition', 'experience', 'recommended'),
+('doina', 'Doina', 'music', 'experience', 'new');
+DO $$ BEGIN
+IF EXISTS (SELECT 1 FROM seed41 s LEFT JOIN public.taste_categories c ON c.id=s.category WHERE c.id IS NULL) THEN RAISE EXCEPTION 'Missing category'; END IF;
+END $$;
+INSERT INTO public.taste_entries (slug,title,entry_type,personally_visited,personally_tasted,personally_experienced,personally_recommended,discovery_status,coming_soon,published)
+SELECT slug,title,entry_type,entry_type='place' AND status IN ('visited','recommended'),false,entry_type='experience' AND status IN ('visited','recommended'),status='recommended',CASE WHEN status='new' THEN 'to_discover' WHEN status='unassessed' THEN 'unassessed' ELSE 'known' END,true,true FROM seed41
+ON CONFLICT (slug) DO NOTHING;
+INSERT INTO public.taste_entry_categories (entry_id,category_id)
+SELECT e.id,s.category FROM seed41 s JOIN public.taste_entries e ON e.slug=s.slug ON CONFLICT DO NOTHING;
+INSERT INTO public.taste_entry_categories (entry_id,category_id)
+SELECT e.id,v.category FROM (VALUES ('miro','bakery'),('sincer','market'),('513','restaurant'),('julien-gastro-bistro','restaurant'),('entourage','restaurant'),('oro','restaurant'),('mojo','restaurant'),('look','restaurant'),('sisters','restaurant'),('gok-oguz','traditional'),('la-taifas','traditional'),('utopia','music'),('gradina-botanica','music'),('doina','heritage')) v(slug,category) JOIN public.taste_entries e ON e.slug=v.slug JOIN seed41 s ON s.slug=e.slug JOIN public.taste_categories c ON c.id=v.category ON CONFLICT DO NOTHING;
+SELECT e.discovery_status,count(*) AS entries,count(*) FILTER (WHERE e.personally_recommended) AS recommended FROM seed41 s JOIN public.taste_entries e ON e.slug=s.slug GROUP BY e.discovery_status ORDER BY 1;
+COMMIT;
+SELECT count(*) AS total_entries,count(*) FILTER (WHERE published) AS published_entries,count(*) FILTER (WHERE personally_recommended) AS recommended FROM public.taste_entries;
