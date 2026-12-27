@@ -219,3 +219,5 @@ Owner confirmed SQL 02–06: 7 sources, 41 ingredients, 8 guide paths, 1 water n
 - Added admin link to shared public/PWA navigation, gold lock icon with diamond motif and separator; admin SVG tiles refined with green frames and folk diamond accents in burgundy/gold. Existing authentication unchanged. Live PWA navigation and cache refresh QA pending.
 
 - Admin navigation update (cfac617): compact gold gear after the language flags replaces the public lock link. Admin tiles (fd1a1f3) use centered double-framed SVGs above labels, 2 columns below 640px, 3 from 640px and 4 from 1024px. German labels allow optional breaks at Kultur-geschichte and Änderungs-verlauf. Live PWA and authenticated visual checks pending.
+
+- 15b6b1e: The public PWA admin shortcut after the language flags now uses a gold lock with a diamond keyhole in place of the gear. Position, translated accessible label and admin URL remain unchanged.
