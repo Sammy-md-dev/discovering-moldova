@@ -42,9 +42,13 @@ setInterval(tick,1000);
 addEventListener('pageshow',()=>{timers=read(timerKey);showTimers()});
 addEventListener('storage',e=>{if(e.key===timerKey){timers=read(timerKey);showTimers()}});
 const phase=(name,min,resource='')=>({name,min:Number(min),resource});
+const phrases=(de,en,ro)=>({de,en,ro});
+const localizedPhase=(translations,min,resource='')=>({...phase(translations[lang()],min,resource),translations});
+const withTemp=(words,temp)=>Object.fromEntries(Object.entries(words).map(([l,s])=>[l,s+' · '+temp]));
 function phases(r,d){
+ const phase=localizedPhase,t=phrases;
  const prep=t('Vorbereiten','Prepare','Pregătire'),cook=t('Garen','Cook','Gătire'),cool=t('Abkühlen','Cool','Răcire'),rest=t('Ruhen lassen','Rest','Repaus');
- const work=m=>phase(prep,m,'cook'),oven=(m,c)=>phase(cook+' · '+c+' °C',m,'oven');
+ const work=m=>phase(prep,m,'cook'),oven=(m,c)=>phase(withTemp(cook,c+' °C'),m,'oven');
  switch(r.slug){
   case 'baba-neagra':return [work(25),oven(120,200),oven(60,150),phase(t('Im ausgeschalteten Ofen ruhen lassen','Rest in switched-off oven','Repaus în cuptorul oprit'),60,'oven'),phase(t('Vollständig auskühlen','Cool completely','Răcire completă'),120)];
   case 'sarmale':return [work(60),oven(180,160)];
@@ -68,7 +72,7 @@ function arrange(jobs,target,heat){
     const finish=pos;pos-=p.min*minute;return {...p,start:pos,end:finish,job}
    }).reverse();
    const first=block.find(p=>p.resource==='oven');
-   if(first&&heat)block.push({...phase(t('Ofen vorheizen','Preheat oven','Preîncălzește cuptorul')+' · '+first.name.split(' · ').pop(),heat,'oven'),start:first.start-heat*minute,end:first.start,job});
+   if(first&&heat)block.push({...localizedPhase(withTemp(phrases('Ofen vorheizen','Preheat oven','Preîncălzește cuptorul'),first.name.split(' · ').pop()),heat,'oven'),start:first.start-heat*minute,end:first.start,job});
    let move=0;
    for(const a of block)for(const b of agenda){
     if(!a.resource||a.resource!==b.resource||a.start>=b.end||b.start>=a.end)continue;
@@ -129,7 +133,7 @@ window.hlmMenuTime=(catalog,selected,sides)=>{
    const key='manual-'+id;
    const manual=field(options,r.title+' · '+t('Handarbeit (Min.)','Hands-on (min)','Lucru manual (min)'),'number',settings[key]||'',key);
    manual.min=1;manual.max=720;
-   const update=()=>{const v=Number(manual.value);job.parts=v&&manual.validity.valid?[phase(t('Vorbereiten','Prepare','Pregătire'),v,'cook')]:[];settings[key]=job.parts.length?v:null};
+   const update=()=>{const v=Number(manual.value);job.parts=v&&manual.validity.valid?[localizedPhase(phrases('Vorbereiten','Prepare','Pregătire'),v,'cook')]:[];settings[key]=job.parts.length?v:null};
    update();manual.onchange=()=>{update();draw()}
   }
   jobs.push(job)

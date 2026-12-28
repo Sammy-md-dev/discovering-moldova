@@ -1,8 +1,8 @@
 (()=>{
 const make=(tag,label)=>{const a=document.createElement(tag);if(label)a.textContent=label;return a};
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.!?,]/g,'').trim().replace(/\s+/g,' ');
-window.hlmVoice=(dialog,container,team=false)=>{
- const code=localStorage.getItem('dm-language')||'en',locale=({de:'de-AT',ro:'ro-RO'})[code]||'en-GB';
+window.hlmVoice=(dialog,container,team=false,code=localStorage.getItem('dm-language')||'en')=>{
+ const locale=({de:'de-AT',ro:'ro-RO'})[code]||'en-GB';
  const t=(de,en,ro)=>({de,en,ro})[code]||en;
  const Recognizer=window.SpeechRecognition||window.webkitSpeechRecognition;
  const box=make('details'),head=make('summary'),status=make('small'),toggle=make('button'),say=make('button',t('Schritt vorlesen','Read step','Citește pasul'));
@@ -77,7 +77,11 @@ window.hlmVoice=(dialog,container,team=false)=>{
  if(!Recognizer){toggle.hidden=true;commands.hidden=true;hint.textContent=unavailable}
  const hide=()=>{if(document.hidden){stop();if(speaking)window.speechSynthesis?.cancel()}};
  document.addEventListener('visibilitychange',hide);
- dialog.addEventListener('close',()=>{stop();if(speaking)window.speechSynthesis?.cancel();document.removeEventListener('visibilitychange',hide)},{once:true});
- paint()
+ function dispose(){
+  stop();if(speaking)window.speechSynthesis?.cancel();
+  document.removeEventListener('visibilitychange',hide);dialog.removeEventListener('close',dispose);box.remove()
+ }
+ dialog.addEventListener('close',dispose,{once:true});
+ paint();return dispose
 }
 })();

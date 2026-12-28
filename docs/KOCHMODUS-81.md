@@ -36,3 +36,14 @@ Einmal [081-dinner.sql](sql/081-dinner.sql) im Supabase SQL Editor ausführen. D
 Zum Testen zwei verschiedene Links privat öffnen, einmal zusagen und einmal absagen. Als Gastgeber neu laden und zwei Portionen inklusive Gastgeber prüfen. Einen Link erneuern, den alten auf Ungültigkeit prüfen und das Testdinner löschen.
 
 Technik: recipes/voice.js bindet sich an recipes/cook.js und menu/team.js. menu/dinner.html und menu/dinner.js nutzen dinner_host81 und dinner_reply81. Die Übergabe zum Menüplaner läuft im selben Tab über sessionStorage. Keine Gastlinks in Kalenderdateien übernehmen.
+
+
+## Teamsprachen ab Version 82
+
+1. Aktualisiert beide Geräte. Öffnet am ersten Gerät „Zu zweit kochen“ und wählt zum Beispiel 🇲🇩 RO. Öffnet „Nume și al doilea dispozitiv“ und tippt auf „Generează cod QR“. Lasst das erste Gerät geöffnet.
+2. Scannt den QR-Code am zweiten Gerät. Wählt dort 🇦🇹 DE. Für Sprachbefehle wählt jeder die eigene Person und aktiviert das Mikrofon.
+3. Der erste Koch sagt „Începe pasul“ und „Pas gata“. Der zweite sagt „Schritt starten“ und „Schritt erledigt“. Aufgaben und Timer bleiben synchron. Auch 🇬🇧 EN ist möglich.
+
+Die Flaggen im Teamfenster gelten nur für dieses Gerät und ändern die allgemeine Sprache der Website nicht. Die Auswahl bleibt im Browser gespeichert. Beim Sprachwechsel endet das Zuhören und laufendes Vorlesen stoppt. Schalte das Mikrofon anschließend bei Bedarf wieder ein. Alle Karten auf einem gemeinsamen Bildschirm verwenden dieselbe Sprache.
+
+Anleitung, Zutaten, Vorschau, Bedienung und Vorlesesprache folgen der Auswahl. Rezeptnamen und persönliche Namen bleiben bestehen. Fehlende Übersetzungen verwenden den verfügbaren Ersatztext. Bei alten Sitzungen das erste Gerät aktualisieren und einen neuen QR-Code erstellen.

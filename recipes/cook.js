@@ -65,15 +65,16 @@ button.cook-launch{display:block;margin:16px 0;width:100%;background:#702044;tex
 @media(max-height:500px){#cook77 .top,#cook77 .bar{padding:6px 10px}#cook77 .top h2{font-size:19px}#cook77 progress{margin-top:2px}}
 `;
 document.head.append(style);
-function recipes(c,rows){return rows.map(r=>({slug:c.ingredients.find(i=>i.id===r.ingredient_id)?.slug,line:k.label(c,r)}))}
+const variants=fn=>Object.fromEntries(['de','en','ro'].map(l=>[l,fn(l)]));
+function recipes(c,rows){return rows.map(r=>({slug:c.ingredients.find(i=>i.id===r.ingredient_id)?.slug,line:k.label(c,r),labels:variants(l=>k.label(c,r,l))}))}
 function recipeSteps(slug,source=[]){
- return texts[slug]?texts[slug].map(x=>({text:x[({de:1,en:0,ro:2})[lang()]]})):source.map(s=>({text:loc(s,'instruction'),minutes:s.duration_minutes}));
+ return texts[slug]?texts[slug].map(x=>({text:x[({de:1,en:0,ro:2})[lang()]],translations:{en:x[0],de:x[1],ro:x[2]}})):source.map(s=>({text:loc(s,'instruction'),translations:variants(l=>loc(s,'instruction',l)),minutes:s.duration_minutes}));
 }
 function item(job,idx,phase){
  const s=job.steps[idx],keys=mapping[job.slug]?.[idx]?.split(' ');
  const use=keys&&mapping[job.slug].length===job.steps.length;
  const ingredients=use?job.all.filter(x=>(x.slugs||[x.slug]).some(id=>keys.includes(id))):job.all;
- return {...job,text:s?.text||phase?.name,ingredients,idx,phase,minutes:s?.minutes||null}
+ return {...job,text:s?.text||phase?.name,translations:s?.translations,ingredients,idx,phase,minutes:s?.minutes||null}
 }
 function single(job){
  const result=job.steps.map((s,i)=>item(job,i));
@@ -97,35 +98,36 @@ function teamForDish(job,agenda,target){
  const prep=agenda?.find(p=>p.resource==='cook')?.min;
  const heat=direct?15:agenda.find(p=>p.resource==='oven'&&p.name.includes('°C')&&!job.parts.some(a=>a.name===p.name))?.min||0;
  const use=(index,owner,minutes,kind='cook')=>({...item(job,index),owner,minutes,kind});
- const custom=(owner,minutes,text,keys='',kind='cook')=>({...job,owner,minutes,text,kind,ingredients:job.all.filter(x=>(x.slugs||[x.slug]).some(id=>keys.split(' ').includes(id)))});
- const oven=(temp,who)=>custom(who,heat,t('Ofen vorheizen','Preheat oven','Preîncălzește cuptorul')+' · '+temp+' °C','','oven');
+ const phrases=(de,en,ro)=>({de,en,ro});
+ const custom=(owner,minutes,translations,keys='',kind='cook')=>({...job,owner,minutes,text:translations[lang()],translations,kind,ingredients:job.all.filter(x=>(x.slugs||[x.slug]).some(id=>keys.split(' ').includes(id)))});
+ const oven=(temp,who)=>custom(who,heat,variants(l=>phrases('Ofen vorheizen','Preheat oven','Preîncălzește cuptorul')[l]+' · '+temp+' °C'),'','oven');
  let sets=[];
  if(mapping[slug]?.length===steps.length)switch(slug){
   case 'ardei-umpluti':
-   sets=[[use(0,0,8),use(1,1,15)],[oven(170,0),use(2,1,5)],[use(3,0,10),custom(1,5,t('Tomatensauce mit Brühe und Lorbeer vorbereiten.','Prepare tomato sauce with stock and bay leaves.','Pregătește sosul de roșii cu supă și foi de dafin.'),'paste passata stock bay')],[custom(1,2,t('Die vorbereitete Sauce zu den gefüllten Paprika geben.','Pour the prepared sauce over the stuffed peppers.','Toarnă sosul pregătit peste ardeii umpluți.'))],[use(5,0,120,'oven')],[use(6,1,2)]];
+   sets=[[use(0,0,8),use(1,1,15)],[oven(170,0),use(2,1,5)],[use(3,0,10),custom(1,5,phrases('Tomatensauce mit Brühe und Lorbeer vorbereiten.','Prepare tomato sauce with stock and bay leaves.','Pregătește sosul de roșii cu supă și foi de dafin.'),'paste passata stock bay')],[custom(1,2,phrases('Die vorbereitete Sauce zu den gefüllten Paprika geben.','Pour the prepared sauce over the stuffed peppers.','Toarnă sosul pregătit peste ardeii umpluți.'))],[use(5,0,120,'oven')],[use(6,1,2)]];
    break;
   case 'salata-olivier':
    sets=[[use(0,0,25,'wait'),use(1,1,25,'wait'),use(2,0,10,'wait')],[use(3,1,30,'wait')],[
-    custom(0,25,t('Kartoffeln und Karotten schälen und klein würfeln.','Peel and dice the potatoes and carrots.','Curăță cartofii și morcovii și taie-i cubulețe.'),'potato carrot'),
-    custom(1,25,t('Hühnerfleisch, Eier und abgetropfte Gurken klein würfeln.','Dice the chicken, eggs and drained pickles.','Taie cubulețe carnea de pui, ouăle și castraveții scurși.'),'chicken egg cucumber')
+    custom(0,25,phrases('Kartoffeln und Karotten schälen und klein würfeln.','Peel and dice the potatoes and carrots.','Curăță cartofii și morcovii și taie-i cubulețe.'),'potato carrot'),
+    custom(1,25,phrases('Hühnerfleisch, Eier und abgetropfte Gurken klein würfeln.','Dice the chicken, eggs and drained pickles.','Taie cubulețe carnea de pui, ouăle și castraveții scurși.'),'chicken egg cucumber')
    ],[use(5,0,5)],[use(6,1,60,'wait')],[use(7,0,1)]];
    break;
   case 'sarmale':
-   sets=[[use(0,0,25),custom(1,15,t('Krautblätter vorbereiten. Dicke Blattrippen flach schneiden und große Blätter teilen.','Prepare cabbage leaves. Trim the thick ribs and halve large leaves.','Pregătește frunzele de varză. Subțiază nervurile groase și împarte frunzele mari.'),'cabbage')],
-   [custom(1,25,t('Wenig Füllung auflegen, Seiten einschlagen und kompakt rollen. Platz für den Reis lassen.','Add a little filling, fold the sides in and roll, leaving room for the rice to expand.','Pune puțină umplutură, pliază marginile și rulează, lăsând loc orezului.'),'cabbage'),oven(160,0)],
+   sets=[[use(0,0,25),custom(1,15,phrases('Krautblätter vorbereiten. Dicke Blattrippen flach schneiden und große Blätter teilen.','Prepare cabbage leaves. Trim the thick ribs and halve large leaves.','Pregătește frunzele de varză. Subțiază nervurile groase și împarte frunzele mari.'),'cabbage')],
+   [custom(1,25,phrases('Wenig Füllung auflegen, Seiten einschlagen und kompakt rollen. Platz für den Reis lassen.','Add a little filling, fold the sides in and roll, leaving room for the rice to expand.','Pune puțină umplutură, pliază marginile și rulează, lăsând loc orezului.'),'cabbage'),oven(160,0)],
    [use(2,0,10)],[use(3,1,180,'oven')]];
    break;
   case 'baba-neagra':
-   sets=[[use(0,0,12),oven(200,1),custom(1,5,t('Gusseisenbräter (4–5 l) fetten und mit Semmelbröseln ausstreuen.','Grease the cast-iron pot (4–5 l) and coat it with breadcrumbs.','Unge vasul de fontă (4–5 l) și tapetează-l cu pesmet.'),'butter crumbs')],
-   [use(1,0,8)],[custom(1,5,t('Den Bräter höchstens zu zwei Dritteln füllen und abdecken.','Fill the pot no more than two-thirds and cover.','Umple vasul cel mult două treimi și acoperă-l.'))],
-   [use(3,0,120,'oven')],[custom(1,60,t('Auf 150 °C reduzieren. Ofen und Deckel geschlossen lassen.','Reduce to 150 °C. Keep oven and lid closed.','Redu la 150 °C. Ține cuptorul și capacul închise.'),'','oven')],
-   [custom(0,60,t('Ofen ausschalten und geschlossen ruhen lassen.','Switch the oven off and keep it closed.','Oprește cuptorul și lasă-l închis.'),'','oven')],[use(4,1,120,'wait')]];
+   sets=[[use(0,0,12),oven(200,1),custom(1,5,phrases('Gusseisenbräter (4–5 l) fetten und mit Semmelbröseln ausstreuen.','Grease the cast-iron pot (4–5 l) and coat it with breadcrumbs.','Unge vasul de fontă (4–5 l) și tapetează-l cu pesmet.'),'butter crumbs')],
+   [use(1,0,8)],[custom(1,5,phrases('Den Bräter höchstens zu zwei Dritteln füllen und abdecken.','Fill the pot no more than two-thirds and cover.','Umple vasul cel mult două treimi și acoperă-l.'))],
+   [use(3,0,120,'oven')],[custom(1,60,phrases('Auf 150 °C reduzieren. Ofen und Deckel geschlossen lassen.','Reduce to 150 °C. Keep oven and lid closed.','Redu la 150 °C. Ține cuptorul și capacul închise.'),'','oven')],
+   [custom(0,60,phrases('Ofen ausschalten und geschlossen ruhen lassen.','Switch the oven off and keep it closed.','Oprește cuptorul și lasă-l închis.'),'','oven')],[use(4,1,120,'wait')]];
    break;
   case 'tocanita-de-porc':
-   sets=[[use(0,0,12),custom(1,8,t('Zwiebeln und Knoblauch schneiden, Tomatenmark und Paprika bereitstellen.','Chop onions and garlic, measure tomato paste and paprika.','Taie ceapa și usturoiul și pregătește pasta de tomate și boiaua.'),'onion garlic paste paprika')],[use(1,1,8)],[use(2,0,5)],[use(3,1,120,'wait')]];
+   sets=[[use(0,0,12),custom(1,8,phrases('Zwiebeln und Knoblauch schneiden, Tomatenmark und Paprika bereitstellen.','Chop onions and garlic, measure tomato paste and paprika.','Taie ceapa și usturoiul și pregătește pasta de tomate și boiaua.'),'onion garlic paste paprika')],[use(1,1,8)],[use(2,0,5)],[use(3,1,120,'wait')]];
    break;
   case 'mamaliga':
-   sets=[[use(0,0,5),custom(1,3,t('Maisgrieß abwiegen und den Schneebesen bereitlegen.','Weigh the cornmeal and get the whisk ready.','Cântărește mălaiul și pregătește telul.'),'cornmeal')],[use(1,1,1)],[use(2,0,30,'wait')],[use(3,1,5,'wait')]];
+   sets=[[use(0,0,5),custom(1,3,phrases('Maisgrieß abwiegen und den Schneebesen bereitlegen.','Weigh the cornmeal and get the whisk ready.','Cântărește mălaiul și pregătește telul.'),'cornmeal')],[use(1,1,1)],[use(2,0,30,'wait')],[use(3,1,5,'wait')]];
    break;
  }
  if(!sets.length)sets=steps.map((s,i)=>[use(i,i%2,s.minutes||5,s.minutes?'wait':'cook')]);
@@ -176,6 +178,7 @@ window.hlmCookMenu=(catalog,agenda,target,team=false)=>launch(async()=>{
  await Promise.all(jobs.map(async job=>{
   const r=catalog.recipes.find(x=>x.slug===job.slug);
   const component=catalog.components.find(x=>x.slug===job.slug);
+  if(job.side&&component)job.titles=variants(l=>loc(component,"name",l));
   const rows=catalog.rows.filter(x=>job.side?component&&x.component_id===component.id:r&&x.recipe_id===r.id);
   job.all=recipes(catalog,rows.map(x=>k.scaled(x,job.count,job.side?component.base_servings:r.base_servings)));
   const source=!texts[job.slug]&&r?await k.read('recipe_steps?recipe_id=eq.'+encodeURIComponent(r.id)+'&order=sort_order'):[];
@@ -201,7 +204,7 @@ window.hlmCookMenu=(catalog,agenda,target,team=false)=>launch(async()=>{
     if(!x.minutes&&indices.length===1)x.minutes=phase.min;
     result.push(x)
    })
-  }else result.push({...j,phase,text:phase.name,ingredients:part===0?j.all:[],minutes:phase.min,extra:!mapped&&part===0?j.steps:null})
+  }else result.push({...j,phase,text:phase.name,translations:phase.translations,ingredients:part===0?j.all:[],minutes:phase.min,extra:!mapped&&part===0?j.steps:null})
  }
  for(const j of jobs)if(mapping[j.slug]?.length===j.steps.length&&['salata-olivier','ardei-umpluti'].includes(j.slug))result.push(item(j,j.steps.length-1,{start:+target,name:t('Servieren','Serve','Servire')}));
  if(result.length)for(const step of result)step.target=+target;

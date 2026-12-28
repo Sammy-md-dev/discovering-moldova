@@ -20,14 +20,14 @@
 #party button{background:#203d32;color:#ead6a9;font:600 16px system-ui}
 #party label{display:flex;align-items:center;flex-wrap:wrap}
 @media(max-width:500px){.phase{gap:7px;font-size:15px;flex-wrap:wrap}.phase>div{flex-basis:100px}#running-timers>div{flex-wrap:wrap}#party button{width:100%}}
-.bring-menu{margin:12px 0}.bring-menu>summary::-webkit-details-marker{display:none}.bring-menu>summary::before,.bring-menu>summary::after{content:none!important}</style><header><nav id="languages"><button data-lang="de">DE</button><button data-lang="en">EN</button><button data-lang="ro">RO</button></nav><h1>Hai la masă!</h1><p id="heading">Menu planner</p><p id="planner-intro" class="planner-intro"></p></header><section hidden id="running-timers"></section><main id="planner"></main><footer>Culture grows when we share it.</footer><script src="../recipes/bring.js?v=72"></script><script src="../recipes/kitchen-data.js?v=75"></script><script src="../recipes/voice.js?v=81"></script><script src="../recipes/cook.js?v=81"></script><script src="team.js?v=81"></script><script>
+.bring-menu{margin:12px 0}.bring-menu>summary::-webkit-details-marker{display:none}.bring-menu>summary::before,.bring-menu>summary::after{content:none!important}</style><header><nav id="languages"><button data-lang="de">DE</button><button data-lang="en">EN</button><button data-lang="ro">RO</button></nav><h1>Hai la masă!</h1><p id="heading">Menu planner</p><p id="planner-intro" class="planner-intro"></p></header><section hidden id="running-timers"></section><main id="planner"></main><footer>Culture grows when we share it.</footer><script src="../recipes/bring.js?v=72"></script><script src="../recipes/kitchen-data.js?v=82"></script><script src="../recipes/voice.js?v=82"></script><script src="../recipes/cook.js?v=82"></script><script src="team.js?v=82"></script><script>
 if(new URLSearchParams(location.search).has('dinner')){
  const d=JSON.parse(sessionStorage.getItem('hlm-apply81')||'null');
  if(d){const time=new Date(d.date);const [date,hour]=new Date(+time-time.getTimezoneOffset()*60000).toISOString().slice(0,16).split('T');
  localStorage.setItem('hlm-cooking-76',JSON.stringify({...JSON.parse(localStorage.getItem('hlm-cooking-76')||'{}'),date,time:hour}));
  localStorage.setItem('hlm-guests',String(d.people))}
 }
-</script><script src="schedule.js?v=79"></script><script>(()=>{const k=dmKitchen,{n,t,loc}=k;let c,selected=new Map(),modules=new Map(),optional=false;const root=document.getElementById('planner');const key='hlm-basket-v1',marked=new Set(),previousAmounts=new Map();
+</script><script src="schedule.js?v=82"></script><script>(()=>{const k=dmKitchen,{n,t,loc}=k;let c,selected=new Map(),modules=new Map(),optional=false;const root=document.getElementById('planner');const key='hlm-basket-v1',marked=new Set(),previousAmounts=new Map();
 function saved(){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
 const itemKey=r=>JSON.stringify([r.ingredient_id,r.unit,r.quantity==null]);
 function shopping(rows){

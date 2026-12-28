@@ -403,3 +403,8 @@ Der Menüplaner verwendet bei einem einzigen bekannten Gericht dieselben paralle
 [Anleitung, Freischaltung und Test](KOCHMODUS-81.md) · [SQL für Einladungen](sql/081-dinner.sql)
 
 Die Spracheingabe ist optional und funktioniert unabhängig von der Dinner-Datenbank. Sie verwendet die bestehenden Bedienelemente in Rezept, Menü und Team. Der Menüplaner erstellt persönliche Gastlinks und übernimmt auf Wunsch die Anzahl der Zusagen plus Gastgeber.
+
+
+## 82 · Teamsprachen pro Gerät
+
+Im Teammodus wählt jedes Gerät Deutsch, Englisch oder Rumänisch. Die Auswahl bleibt lokal unter hlm-team-language. Aufgaben, Zeiten und Fortschritt bleiben gemeinsam. Die Übersetzungen kommen mit dem Sitzungsstand, gespeicherte Aufgaben erhalten sie beim Wiederöffnen. Keine SQL-Änderung. [Anleitung](KOCHMODUS-81.md#teamsprachen-ab-version-82)

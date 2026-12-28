@@ -54,10 +54,11 @@ function connect(room,onData,status){
 }
 function team(steps,room){
  const guest=!!room;
- let language=localStorage.getItem('dm-language')||'de';
+ let language=localStorage.getItem('hlm-team-language')||localStorage.getItem('dm-language')||'en';
+ if(!['de','en','ro'].includes(language))language='en';
  const t=(de,en,ro)=>({de,en,ro})[language]||de;
  const dlg=el('dialog'),head=el('div'),grid=el('div'),tools=el('div'),status=el('small'),forecast=el('div'),qr=el('div');
- const key=guest?null:steps[0].direct?'hlm-dish80-'+steps[0].slug+'-'+steps[0].count+'-'+language:'hlm-team80-'+steps.map(s=>s.slug+s.count+'@'+s.phase.start).join('.');
+ const key=guest?null:steps[0].direct?'hlm-dish80-'+steps[0].slug+'-'+steps[0].count+'-'+(localStorage.getItem('dm-language')||'de'):'hlm-team80-'+steps.map(s=>s.slug+s.count+'@'+s.phase.start).join('.');
  let state=guest?null:read(key),socket,connected=false,lastSeen=0,focus=guest?1:-1;
  if(!guest&&!state){
   const owners=new Map(),load=[0,0];
@@ -73,6 +74,16 @@ function team(steps,room){
   if(owners.size===1&&tasks[0].stage==null)tasks.forEach((x,i)=>x.owner=i%2);
   state={language,names:[t('Person 1','Cook 1','Persoana 1'),t('Person 2','Cook 2','Persoana 2')],tasks,goal:steps[0].target,rev:0,timers:[]}
  }
+ // Language selection is local. Only share the translation data and common progress.
+ if(!guest&&state.tasks.length===steps.length)state.tasks.forEach((task,i)=>{
+  const s=steps[i];if(s.slug!==task.slug)return;
+  task.titles=s.titles;
+  task.translations=s.translations;
+  task.labels=s.ingredients.map(row=>row.labels);
+ });
+ const title=x=>x.titles?.[language]||x.title;
+ const instruction=x=>x.translations?.[language]||x.text;
+ const person=i=>/^(Person|Cook|Persoana) [12]$/.test(state.names[i])?t('Person ','Cook ','Persoana ')+(i+1):state.names[i];
  function plan(){
   const tasksCredit={},resource=[0,0],dish={},rows=[],now=Date.now();
   let end=state.goal,oven=0;
@@ -113,9 +124,9 @@ function team(steps,room){
   else if(type==='done'&&!x.done&&x.began){
    x.began=x.began||now;x.done=now;
    if(x.work)x.gain=Math.floor((x.span-(now-x.began))/minute);
-   else if(x.span>0&&x.began+x.span>now)state.timers.push({title:x.title,owner:x.owner,end:x.began+x.span})
+   else if(x.span>0&&x.began+x.span>now)state.timers.push({title:x.title,titles:x.titles,owner:x.owner,end:x.began+x.span})
   }else if(type==='swap'&&!x.done&&!x.began)x.owner=1-x.owner;
-  else if(type==='timer'&&Number.isInteger(v)&&v>0&&v<=1440&&state.timers.length<30)state.timers.push({title:x.title,owner:x.owner,end:now+v*minute});
+  else if(type==='timer'&&Number.isInteger(v)&&v>0&&v<=1440&&state.timers.length<30)state.timers.push({title:x.title,titles:x.titles,owner:x.owner,end:now+v*minute});
   else if(type==='stop'&&Number.isInteger(v)&&state.timers[v])state.timers.splice(v,1);
   else return;
   state.rev++;publish();render()
@@ -137,7 +148,7 @@ function team(steps,room){
  }
  function render(){
   if(!state)return;
-  const {tasks,names}=state;const projected=plan().rows;
+  const tasks=state.tasks,names=[person(0),person(1)];const projected=plan().rows;
   grid.replaceChildren();
   const tabs=el('div');tabs.className='tabs';
   for(const z of [-1,0,1]){
@@ -154,15 +165,15 @@ function team(steps,room){
    box.append(who,progress);grid.append(box);
    state.timers.forEach((timer,j)=>{
     if(timer.owner!==z)return;
-    const b=btn('',()=>act('stop',0,j));b.dataset.end=timer.end;b.dataset.title=timer.title;box.append(b)
+    const b=btn('',()=>act('stop',0,j));b.dataset.end=timer.end;b.dataset.title=title(timer);box.append(b)
    });
    const gain=own.reduce((a,y)=>a+(y.gain||0),0);
    if(gain>0)box.append(el('small',gain+t(' Min. Handarbeit eingespart',' min saved on prep',' min economisite la pregătire')));
    if(!x){box.append(el('p',t('Alle Schritte erledigt','All steps completed','Toți pașii finalizați')));continue}
    const blocker=!x.preheat&&tasks.slice(0,i).find(y=>blocks(y,x));
-   box.append(el('h2',x.title+' × '+x.count),el('small',t('Geplant ','Planned ','Planificat ')+stamp(projected[i].start)));
-   const how=el('div',x.text);how.className='how';box.append(how);
-   const list=el('ul');for(const line of x.lines)list.append(el('li',line));box.append(list);
+   box.append(el('h2',title(x)+' × '+x.count),el('small',t('Geplant ','Planned ','Planificat ')+stamp(projected[i].start)));
+   const how=el('div',instruction(x));how.className='how';box.append(how);
+   const list=el('ul');x.lines.forEach((line,j)=>list.append(el('li',x.labels?.[j]?.[language]||line)));box.append(list);
    if(blocker)box.append(el('small',t('Vorher dran: ','First: ','Mai întâi: ')+names[blocker.owner]));
    else if(waiting(x,i)>Date.now()){
     const wait=el('time');wait.dataset.wait=waiting(x,i);box.append(wait)
@@ -173,7 +184,7 @@ function team(steps,room){
    if(!x.began)box.append(btn('⇄ '+names[1-z],()=>act('swap',i)));
    const minutes=el('input');minutes.type='number';minutes.min=1;minutes.max=1440;minutes.style.width='78px';minutes.value=x.timer||5;minutes.setAttribute('aria-label',t('Minuten','Minutes','Minute'));
    const line=el('div');line.append(minutes,btn('+ Timer (min)',()=>act('timer',i,Number(minutes.value))));box.append(line);
-   if(pending[1])box.append(el('small',t('Danach · ','Next · ','Apoi · ')+pending[1].title+' · '+pending[1].text))
+   if(pending[1])box.append(el('small',t('Danach · ','Next · ','Apoi · ')+title(pending[1])+' · '+instruction(pending[1])))
   }
   tick()
  }
@@ -194,14 +205,36 @@ function team(steps,room){
  }
  dlg.id='duo';head.className='dt';grid.className='grid';tools.className='tools';
  head.append(btn('×',()=>dlg.close()),el('strong','Hai să gătim împreună!'),forecast,status);
- dlg.append(head,tools,grid);document.body.append(dlg);dlg.showModal();window.hlmVoice?.(dlg,tools,true);
+ dlg.append(head,tools,grid);document.body.append(dlg);dlg.showModal();
+ const picker=el('div'),speech=el('div');
+ picker.style.cssText='display:flex;gap:8px;justify-content:center;margin:0 0 6px';
+ tools.append(picker,speech);
+ let disposeVoice,refreshOptions=()=>{};
+ function localize(){
+  dlg.lang=language;
+  for(const button of picker.children){
+   const on=button.lang===language;button.setAttribute('aria-pressed',String(on));button.classList.toggle('primary',on)
+  }
+  disposeVoice?.();disposeVoice=window.hlmVoice?.(dlg,speech,true,language);
+  if(guest)status.textContent=connected?t('Verbunden','Connected','Conectat'):t('Warte auf das erste Gerät …','Waiting for host …','Aștept primul dispozitiv …');
+  else status.textContent=socket?t('Teilen aktiv','Sharing enabled','Partajare activă'):'';
+  refreshOptions();render()
+ }
+ for(const [code,flag,name] of [['de','🇦🇹 DE','Deutsch'],['en','🇬🇧 EN','English'],['ro','🇲🇩 RO','Română']]){
+  const button=btn(flag,()=>{
+   if(code===language)return;
+   language=code;localStorage.setItem('hlm-team-language',code);localize()
+  });
+  button.lang=code;button.setAttribute('aria-label',name);button.style.cssText='min-height:44px;padding:7px 12px;width:auto';picker.append(button)
+ }
+ localize();
  const refresh=setInterval(tick,1000),heartbeat=setInterval(()=>{if(!guest&&socket)publish();if(guest&&!connected)socket?.post({kind:'hello'})},7500);
  dlg.onclose=()=>{clearInterval(refresh);clearInterval(heartbeat);socket?.close();dlg.remove()};
  if(guest){status.textContent=t('Warte auf das erste Gerät …','Waiting for host …','Aștept primul dispozitiv …');link(room);return}
- const options=el('details'),label=el('summary',t('Namen & zweites Gerät','Names & second device','Nume și al doilea dispozitiv'));
+ const options=el('details'),label=el('summary'),optionsTitle=()=>t('Namen & zweites Gerät','Names & second device','Nume și al doilea dispozitiv');
  options.append(label);tools.append(options);
  state.names.forEach((v,i)=>{
-  const field=el('input');field.value=v;field.maxLength=24;field.setAttribute('aria-label',v);
+  const field=el('input');field.value=person(i);field.maxLength=24;field.setAttribute('aria-label',v);
   field.onchange=()=>{state.names[i]=field.value.trim()||state.names[i];field.value=state.names[i];state.rev++;publish();render()};
   options.append(field)
  });
@@ -219,10 +252,19 @@ function team(steps,room){
   }catch{status.textContent=t('Verbindung nicht verfügbar','Connection unavailable','Conexiune indisponibilă')}
   share.disabled=false
  });
- options.append(el('small',t('Beim Teilen überträgt Supabase Namen und Kochstand. Wer den Link hat, kann mitmachen. Dieses Gerät geöffnet lassen.','Sharing sends names and progress through Supabase. Anyone with the link can participate. Keep this device open.','Prin partajare, numele și progresul sunt transmise prin Supabase. Oricine are linkul poate participa. Lasă acest dispozitiv deschis.')),share,qr,btn(t('Neu beginnen','Restart','Reîncepe'),()=>{
+ const notice=()=>t('Beim Teilen überträgt Supabase Namen und Kochstand. Wer den Link hat, kann mitmachen. Dieses Gerät geöffnet lassen.','Sharing sends names and progress through Supabase. Anyone with the link can participate. Keep this device open.','Prin partajare, numele și progresul sunt transmise prin Supabase. Oricine are linkul poate participa. Lasă acest dispozitiv deschis.');
+ options.append(el('small'),share,qr,btn('',()=>{
   if(confirm(t('Teamfortschritt und Timer zurücksetzen?','Reset team progress and timers?','Resetezi progresul și cronometrele?'))){put(key,null);if(steps[0].direct){const delta=Date.now()-steps[0].phase.start;for(const x of steps){x.phase.start+=delta;x.phase.end+=delta;x.target+=delta}}dlg.close();team(steps)}
  }));
- render();publish()
+ refreshOptions=()=>{
+  label.textContent=optionsTitle();
+  options.querySelector('small').textContent=notice();
+  options.lastElementChild.textContent=t('Neu beginnen','Restart','Reîncepe');
+  share.textContent=socket?t('Teilen beenden','Stop sharing','Oprește partajarea'):t('QR-Code erstellen','Create QR code','Generează cod QR');
+  const copy=qr.querySelector('button');if(copy)copy.textContent=t('Link kopieren','Copy link','Copiază linkul');
+  options.querySelectorAll('input').forEach((input,i)=>{if(i<2){input.value=person(i);input.setAttribute('aria-label',person(i))}})
+ };
+ refreshOptions();render();publish()
 }
 window.hlmTeam=team;
 if(/team\.html$/.test(location.pathname)&&/^#[0-9a-f]{48}$/.test(location.hash))team(null,location.hash.slice(1))
