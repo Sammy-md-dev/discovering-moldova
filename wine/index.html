@@ -55,7 +55,7 @@ function render(){
  if(!Object.hasOwn(names,section))section='estates';
  const go=k=>{section=k;query.value='';history.replaceState(null,'','#'+k);render()};
  for(const [k,label] of Object.entries(names)){const b=n('button',label);b.setAttribute('aria-pressed',String(section===k));b.onclick=()=>go(k);tabs.append(b)}
- const search=norm(query.value.trim());
+ const search=norm(query.value.trim().replace(/wine\s*(?:and|&)\s*crime/ig,'Wine Crime'));
  function card(name,entry){
   const c=n('article');c.append(n('h3',name));cards.append(c);
   if(entry){
@@ -93,9 +93,9 @@ function render(){
   for(const p of (key==='winery'?places:[...records.values()]).slice().sort((a,b)=>a.title.localeCompare(b.title,lang))){
    const items=bottles.filter(w=>locations(w,key).includes(p)),seen=key==='drink'?bottles.filter(w=>locations(w,'seen').includes(p)&&!items.includes(w)):[];
    if(key!=='winery'&&!items.length&&!seen.length)continue;
-   if(!match(p.title,p.address,[...items,...seen].map(wineName)))continue;
+   if(!match(p.title,p.address,p["description_"+lang],[...items,...seen].map(wineName)))continue;
    const c=card(p.title,p);if(p.address)c.append(n('p',p.address));
-   const h=p.winery_history61;if(h?.[lang]){const d=n('details');d.append(n('summary',L('Geschichte','History','Istorie')),n('p',h[lang]));if(/^https:\/\//.test(h.source))link(d,L('Quelle','Source','Sursa'),h.source);c.append(d)}
+   const h=p.winery_history61;if(h?.[lang]){if(p.slug==="bostavan"&&p["description_"+lang])c.append(n("p",p["description_"+lang]));const d=n('details');d.append(n('summary',L('Geschichte','History','Istorie')),n('p',h[lang]));if(/^https:\/\//.test(h.source))link(d,L('Quelle','Source','Sursa'),h.source);c.append(d)}
    else if(p['description_'+lang])c.append(n('p',p['description_'+lang]));
    if(items.length){c.append(n('h4',names[section]===names.estates?names.mine:names[section]));related(c,items)}
    if(seen.length){c.append(n('h4',L('Hier gesehen · Ausschank unbestätigt','Spotted here · serving unconfirmed','Văzut aici · servire neconfirmată')));related(c,seen)}
@@ -135,4 +135,4 @@ $('query').oninput=render;for(const b of document.querySelectorAll('[data-lang]'
 load()
 })();
 </script>
-<script defer src="../community-read.js?v=89"></script><script defer src="../community-write.js?v=63"></script></body></html>
+<script defer src="../community-read.js?v=110"></script><script defer src="../community-write.js?v=63"></script></body></html>

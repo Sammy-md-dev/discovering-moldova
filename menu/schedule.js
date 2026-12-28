@@ -147,12 +147,14 @@ window.hlmMenuTime=(catalog,selected,sides)=>{
  const tip=n('small',t('Richtwerte für eine Person und einen Backofen. Garzeiten am oberen Ende der Spanne. Mengen ändern die Zeiten nicht automatisch. Timer laufen ab dem Antippen und melden sich nur auf dieser Seite.','Estimates for one cook and one oven, using the longer cooking times. Portions do not automatically change timings. Timers start on tap and alert only on this page.','Estimări pentru o persoană și un cuptor, folosind duratele maxime. Porțiile nu modifică automat timpii. Cronometrele pornesc la apăsare și anunță doar pe această pagină.'));
  card.append(head,fields,options,tip,out);
  function draw(){
+  card.dataset.prep='';
   out.replaceChildren();
   const target=new Date(date.value+'T'+time.value);
   if(!Number.isFinite(+target)||!heat.value||!heat.validity.valid){out.append(n('p',t('Datum, Uhrzeit und Vorheizdauer prüfen.','Check date, time and preheat duration.','Verifică data, ora și preîncălzirea.')));return}
   Object.assign(settings,{date:date.value,time:time.value,heat:Number(heat.value)});save(key,settings);
   const valid=jobs.filter(j=>j.parts.length);
   const {agenda,warnings}=arrange(valid,target,settings.heat);
+  if(agenda.length)card.dataset.prep=JSON.stringify([+target,+agenda[0].start]);
   for(const j of jobs)if(!j.parts.length)warnings.push(j.title+' · '+t('Zeit fehlt. Bitte oben ergänzen.','Missing duration. Enter it above.','Durata lipsește. Completeaz-o mai sus.'));
   if(agenda[0]?.start<Date.now())warnings.push(t('Der erste Arbeitsschritt liegt in der Vergangenheit.','The first step is in the past.','Primul pas este în trecut.'));
   if(agenda.length){

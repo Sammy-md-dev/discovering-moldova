@@ -607,3 +607,11 @@ Keine neue SQL-Migration. Das Dashboard verwendet bestehende Kontorechte und Fun
 - Einkauf zeigt offene eigene Zuweisungen mit Geschäft und Link zum Filter Mein Einkauf sowie die private Liste. Küchenaufgaben sind gemeinsamer Freitext. Bei fehlender Verbindung erscheint ein Hinweis.
 - Favoriten und Menüs sind direkt erreichbar. Die letzten drei Tagebucheinträge zeigen, sofern vorhanden, ein Vorschaubild. Die drei höchstbewerteten Weine verwenden Trauben. Die Statistik zählt Gerichtseinträge einschließlich Wiederholungen, gespeicherte Dinner-Rückblicke und privat bewertete Weine.
 - Prüffälle: Kontowechsel, Abmeldung, offene und bestätigte Einladung, eigener Einkauf im Vergleich zum Co-Host, private Fotos und Weinranking, Deutsch, Englisch und Rumänisch.
+
+## 110 · Benachrichtigungen in der PWA
+
+SQL 110 nach 107 installieren. Die Glocke vor den Sprachen zeigt aktuelle Hinweise für bestätigte Konten. Alle 60 Sekunden bei sichtbarer Seite sowie beim Öffnen neu laden. Keine Hintergrundzustellung. Gastzuordnung über gespeicherte oder per E-Mail zugestellte Einladung. Gäste mit rein lokalem Link müssen ihn im Konto speichern. Antworten und zugeteilte offene Einkaufspositionen für Gastgeber und aktive Co-Hosts. Neuer Zustand ersetzt alten Hinweis. Keine Historie. Gelesen und Stummschaltung sind kontoweit. Kochbeginn aus dem auf diesem Gerät geöffneten Dinnerplan bei gleicher Zielzeit, sonst Hinweis zwei Stunden vorher. Bewertung ab zwei Stunden nach Beginn bis zum Ablauf des Gastzugangs.
+
+## 111 · Vinăria Bostavan
+
+SQL 111 nach 061. Neuer Weingutseintrag mit Geschichte in DE, EN und RO und Hinweis auf Wine Crime. Bei vorhandenem Weingut werden nur leere Texte ergänzt und die Veröffentlichung bleibt unverändert. Kein persönliches Ranking. Quellen im SQL.

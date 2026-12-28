@@ -27,7 +27,7 @@ if(new URLSearchParams(location.search).has('dinner')){
  localStorage.setItem('hlm-cooking-76',JSON.stringify({...JSON.parse(localStorage.getItem('hlm-cooking-76')||'{}'),date,time:hour}));
  localStorage.setItem('hlm-guests',String(d.people))}
 }
-</script><script src="../masa-mea/auth-sdk.js?v=89"></script><script src="dinner-cook.js?v=106"></script><script src="schedule.js?v=103"></script><script src="saved.js?v=103"></script><script>(()=>{const k=dmKitchen,{n,t,loc}=k;let c,incoming,selected=new Map(),modules=new Map(),optional=false;const root=document.getElementById('planner');const basketOwner=()=>{try{return JSON.parse(localStorage.getItem('masa-session89'))?.user?.id||''}catch{return ''}},basketUid=basketOwner(),key='hlm-basket-v1'+(basketUid?':'+basketUid:''),marked=new Set(),previousAmounts=new Map();
+</script><script src="../masa-mea/auth-sdk.js?v=89"></script><script src="dinner-cook.js?v=110"></script><script src="schedule.js?v=110"></script><script src="saved.js?v=103"></script><script>(()=>{const k=dmKitchen,{n,t,loc}=k;let c,incoming,selected=new Map(),modules=new Map(),optional=false;const root=document.getElementById('planner');const basketOwner=()=>{try{return JSON.parse(localStorage.getItem('masa-session89'))?.user?.id||''}catch{return ''}},basketUid=basketOwner(),key='hlm-basket-v1'+(basketUid?':'+basketUid:''),marked=new Set(),previousAmounts=new Map();
 function saved(){try{const x=JSON.parse(localStorage.getItem(key));return x?.items?.length?x:null}catch{return null}}
 const itemKey=r=>JSON.stringify([r.ingredient_id,r.unit,r.quantity==null]);
 function shopping(rows){
@@ -119,4 +119,4 @@ if(r&&!selected.has(r.id))selected.set(r.id,r.base_servings);
 if(new URLSearchParams(location.search).get('pair')==='olivier-ardei'){
  for(const dish of c.recipes)if(['salata-olivier','ardei-umpluti'].includes(dish.slug)&&dish.base_servings&&!selected.has(dish.id))selected.set(dish.id,Number(localStorage.getItem('hlm-guests'))||4)
 }
-render();if(incoming?.cook106)document.getElementById("kitchen-plan")?.scrollIntoView()}).catch(()=>{root.replaceChildren(n('p',t('Daten konnten nicht geladen werden. Bitte Seite neu laden.','Unable to load data. Please reload.','Datele nu au putut fi încărcate. Reîncarcă pagina.')))});})();</script><script defer src="../community-read.js?v=89"></script></html>
+render();if(incoming?.cook106)document.getElementById("kitchen-plan")?.scrollIntoView()}).catch(()=>{root.replaceChildren(n('p',t('Daten konnten nicht geladen werden. Bitte Seite neu laden.','Unable to load data. Please reload.','Datele nu au putut fi încărcate. Reîncarcă pagina.')))});})();</script><script defer src="../community-read.js?v=110"></script></html>

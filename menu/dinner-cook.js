@@ -38,6 +38,19 @@
    busy=true;
    try{
     const x=await call(ctx,'check');
+    const date=Date.parse(x.date),key='prep110:'+ctx.uid+':'+ctx.id+':'+date;
+    function remember(){
+     try{
+      const [target,start]=JSON.parse(card.dataset.prep||'[]');
+      if(start&&Math.abs(target-date)<60000&&date>Date.now())localStorage.setItem(key,String(start));
+      else localStorage.removeItem(key)
+     }catch{}
+    }
+    if(!card.hasAttribute('data-observed110')){
+     card.dataset.observed110='1';
+     new MutationObserver(remember).observe(card,{attributes:true,attributeFilter:['data-prep']})
+    }
+    remember();
     if(!panel.isConnected)return;
     const stamp=JSON.stringify(x);if(stamp===prior)return;
     prior=stamp;body.replaceChildren();
