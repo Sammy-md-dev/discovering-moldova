@@ -28,6 +28,7 @@ summary{cursor:pointer;color:#e6cb8d}#tools{display:flex;gap:10px;align-items:ce
 #rows104 .entry105+.entry105{border-top:1px solid #435058}
 #rows104 .entry105 small{padding:0 0 10px 35px;color:#e3c88e}
 #rows104 strong{color:#e3c88e;font-size:1.2em}
+#menu113{margin:0 0 16px}#menu113>button,#menu113 div button{background:#762348;border:1px solid #d5bd85;color:#fff4db;font-weight:bold}#menu113 label{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #485657;overflow-wrap:anywhere}#menu113 input[type=checkbox]{width:21px;height:21px;flex:none;margin:0;accent-color:#86254e}#menu113 strong,#menu113 small:not(:empty){display:block;color:#e2c888;margin:10px 0}
 </style></head>
 <body><header><nav><button data-lang="de">DE</button><button data-lang="en">EN</button><button data-lang="ro">RO</button></nav>
 <h1></h1><p id="intro"></p></header>
@@ -128,12 +129,12 @@ summary{cursor:pointer;color:#e6cb8d}#tools{display:flex;gap:10px;align-items:ce
   if(account()===uid)return true;
   $('#basket').replaceChildren();location.reload();return false
  }
- async function rpc(action,payload={},split=false){
+ async function rpc(action,payload={},split=false,hostList=false){
   const base='https://deetcscjutufirrstphv.supabase.co',apikey='sb_publishable_IdujrswrREdyfbR4OK9A0Q_nEPEQoOM';
   client ||= new MasaAuthClient({url:base+'/auth/v1',headers:{apikey,Authorization:'Bearer '+apikey},storageKey:'masa-session89',flowType:'pkce',detectSessionInUrl:false});
   const {data:{session}}=await client.getSession();
   if(!same()||session?.user?.id!==uid)throw Error('Forbidden');
-  const r=await fetch(base+'/rest/v1/rpc/'+(split?'shopping105':'shopping104'),{method:'POST',headers:{apikey,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},cache:'no-store',redirect:'error',body:JSON.stringify({action,payload}),signal:AbortSignal.timeout(12000)});
+  const r=await fetch(base+'/rest/v1/rpc/'+(hostList?'dinner_host81':split?'shopping105':'shopping104'),{method:'POST',headers:{apikey,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},cache:'no-store',redirect:'error',body:JSON.stringify({action,payload}),signal:AbortSignal.timeout(12000)});
   const result=await r.json();
   if(!same()||r.status===401||r.status===403)throw Error('Forbidden');
   if(split&&result?.code==='PGRST202'&&['team','append','tick'].includes(action))return rpc(action,payload);
@@ -191,7 +192,9 @@ summary{cursor:pointer;color:#e6cb8d}#tools{display:flex;gap:10px;align-items:ce
   }finally{busy=false}
  }
  let filter105=new URLSearchParams(location.search).get('mine')==='1'?'mine':'all',last105='';
+ let shared113='';
  function showTeam(x,force=false){
+  shared113=x.shopping||'';
   if(!x.parts)return legacy104(x.shopping);
   const stamp=JSON.stringify(x);
   if(!force&&stamp===last105)return;
@@ -237,7 +240,7 @@ summary{cursor:pointer;color:#e6cb8d}#tools{display:flex;gap:10px;align-items:ce
    if(!groups.has(i.shop))groups.set(i.shop,[]);
    groups.get(i.shop).push(i)
   }
-  if(!groups.size)rows.append(n('p',items.length?t('Keine passenden Einträge.','No matching items.','Nu există articole pentru acest filtru.'):t('Füge einen Artikel hinzu oder übernimm Zutaten aus deiner Liste.','Add an item or import ingredients from your list.','Adaugă un articol sau preia ingrediente din lista ta.')));
+  if(!groups.size)rows.append(n('p',items.length?t('Keine passenden Einträge.','No matching items.','Nu există articole pentru acest filtru.'):t('Wähle oben die Menüzutaten oder füge Artikel einzeln hinzu.','Choose menu ingredients above or add items manually.','Alege ingredientele meniului de mai sus sau adaugă articole manual.')));
   const shopOptions=[['',unknown],...[...shops].sort().map(s=>[s,s]),['\n',t('Anderes Geschäft …','Other shop …','Alt magazin …')]];
   for(const [shop,group] of groups){
    const section=n('div'),remaining=group.filter(i=>!i.done).length;
@@ -316,6 +319,84 @@ summary{cursor:pointer;color:#e6cb8d}#tools{display:flex;gap:10px;align-items:ce
    choose.value=eventId||''
   }catch{setTimeout(dinners,15000)}
  }
+ function menuImport(){
+  const panel=n('div'),open=n('button',t('Zutaten aus dem Dinner-Menü','Ingredients from dinner menu','Ingrediente din meniul cinei')),preview=n('div'),status=n('small');
+  panel.id='menu113';status.role='status';open.setAttribute('aria-expanded','false');
+  panel.append(open,status,preview);team.prepend(panel);
+  const changed=t('Menü oder Zusagen geändert. Bitte erneut prüfen.','Menu or replies changed. Check again.','Meniul sau răspunsurile s-au schimbat. Verifică din nou.');
+  const missing=t('Rezept oder Zutaten fehlen. Bitte das Dinner-Menü prüfen.','Missing recipe or ingredients. Check the dinner menu.','Lipsesc rețeta sau ingredientele. Verifică meniul cinei.');
+  const failed=t('Übernahme nicht bestätigt. Bitte Liste prüfen und erneut versuchen.','Import not confirmed. Check the list and retry.','Import neconfirmat. Verifică lista și încearcă din nou.');
+  async function current(){
+   const list=await rpc('list',{},false,true);
+   const d=list.find(x=>x.id===eventId);
+   if(!d||d.notice?.kind==='cancel'||!same()||blocked)throw Error();
+   const {ids,sides=[],optional}=d.info;
+   if(!ids?.length)throw Error(missing);
+   const people=(d.team?.name?2:1)+(d.guests||[]).filter(g=>g.answer==='yes').length;
+   return {ids,sides,optional:!!optional,people}
+  }
+  function collapse(){preview.replaceChildren();open.setAttribute('aria-expanded','false')}
+  open.onclick=async()=>{
+   status.textContent='';
+   if(preview.childNodes.length){collapse();return}
+   open.disabled=true;
+   status.textContent=t('Zutaten werden berechnet …','Calculating ingredients …','Se calculează ingredientele …');
+   try{
+    const [plan,c]=await Promise.all([current(),dmKitchen.catalog()]);
+    if(!same()||blocked)return;
+    const rows=[],titles=[];
+    for(const [ids,collection,key] of [[plan.ids,c.recipes,'recipe_id'],[plan.sides,c.components,'component_id']]){
+     for(const id of new Set(ids.map(String))){
+      const dish=collection.find(r=>String(r.id)===id);
+      const ingredients=c.rows.filter(r=>r[key]!=null&&String(r[key])===id);
+      if(!dish||!ingredients.length||!(dish.base_servings>0))throw Error(missing);
+      titles.push(dish.title||dmKitchen.loc(dish,'name'));
+      for(const row of ingredients)if(plan.optional||!row.optional)rows.push(dmKitchen.scaled(row,plan.people,dish.base_servings))
+     }
+    }
+    const items=dmKitchen.aggregate(rows).map(r=>{
+     const ing=c.ingredients.find(i=>i.id===r.ingredient_id);
+     if(!ing?.name_de)throw Error(missing);
+     const names=[...new Set([ing.name_de,ing['name_'+hlmPair()]||ing.name_en].filter(Boolean))].join(' / ');
+     const line=(quantities(r)+names).replace(/[\r\n]+/g,' ').trim();
+     const shops=c.assign.filter(a=>a.ingredient_id===r.ingredient_id).map(a=>c.sources.find(s=>s.id===a.source_id)?.name).filter(Boolean);
+     return {line,shops}
+    });
+    if(!items.length)throw Error(missing);
+    const existing=new Set(shared113.split('\n').map(l=>l.replace(/^✓ /,'')));
+    const fresh=items.filter(i=>!existing.has(i.line));
+    const heading=n('strong',titles.join(' · ')+' · '+plan.people+' '+t('Portionen','servings','porții'));
+    status.textContent='';preview.append(heading);open.setAttribute('aria-expanded','true');
+    if(!fresh.length){preview.append(n('p',t('Alle Zutaten stehen bereits auf der Dinnerliste.','All ingredients are already on this dinner list.','Toate ingredientele sunt deja pe lista cinei.')));return}
+    if(shared113.trim())preview.append(n('small',t('Gleiche Einträge werden übersprungen. Geänderte Mengen kommen als neue Zeilen dazu.','Identical entries are skipped. Changed amounts add new rows.','Intrările identice sunt omise. Cantitățile modificate se adaugă separat.')));
+    const add=n('button'),refresh=()=>{
+     const count=fresh.filter(i=>i.check.checked).length;
+     add.disabled=!count;add.textContent=t('Zur Dinnerliste hinzufügen','Add to dinner list','Adaugă pe lista cinei')+' · '+count
+    };
+    for(const item of fresh){
+     const label=n('label'),check=n('input');check.type='checkbox';check.checked=true;check.onchange=refresh;item.check=check;
+     label.append(check,n('span',item.line));preview.append(label)
+    }
+    refresh();preview.append(add);
+    add.onclick=async()=>{
+     open.disabled=true;add.disabled=true;
+     while(busy&&!blocked)await new Promise(resolve=>setTimeout(resolve,80));
+     if(blocked||!same())return;
+     busy=true;
+     const selected=fresh.filter(i=>i.check.checked);
+     preview.querySelectorAll('input').forEach(i=>i.disabled=true);
+     try{
+      if(JSON.stringify(plan)!==JSON.stringify(await current()))throw Error(changed);
+      const x=await rpc('append',{event:eventId,lines:selected.map(i=>i.line),sources:selected.map(i=>i.shops)},true);
+      filter105='all';showTeam(x,true);
+      status.textContent=t('Dinnerliste aktualisiert.','Dinner list updated.','Lista cinei a fost actualizată.')
+     }catch(e){status.textContent=e.message===changed?changed:failed}
+     finally{collapse();busy=false;open.disabled=false}
+    }
+   }catch(e){status.textContent=e.message===missing?missing:failed}
+   finally{open.disabled=false}
+  }
+ }
  function setup(){
   load();
   if(!uid){
@@ -342,7 +423,7 @@ summary{cursor:pointer;color:#e6cb8d}#tools{display:flex;gap:10px;align-items:ce
      if(confirm(t('Mit den Gastgebern teilen?','Share with hosts?','Distribui gazdelor?')+'\n'+lines.map((l,i)=>[l,...sources[i]].join(' · ')).join('\n')))update('append',{lines,sources})
     }catch{note.textContent=retry}
    };
-   team.append(form,copy);update()
+   team.append(form,copy);menuImport();update()
   }else{
    if(localStorage.getItem('hlm-basket-v1')){
     const take=n('button',t('Gastliste dieses Geräts übernehmen','Import guest list from this device','Preia lista locală de vizitator'));
@@ -363,4 +444,4 @@ summary{cursor:pointer;color:#e6cb8d}#tools{display:flex;gap:10px;align-items:ce
  setup()
 
 })();
-</script><script defer src="../community-read.js?v=75"></script></body></html>
+</script><script defer src="../community-read.js?v=112"></script></body></html>
