@@ -292,3 +292,5 @@ Owner confirmed SQL 02–06: 7 sources, 41 ingredients, 8 guide paths, 1 water n
 - Local SQL tests on representative tables with editor46 and simulated 47 pass-through, JS syntax and simulated public filtering/navigation passed. Real browser, authenticated save, visibility and iPad layout pending.
 - SQL 055 (40f3a6e) confirmed on 2026-12-28. Bad Boys is linked to Carpe Diem – Casa Vinicolă Luca. Both unpublished. Vintage unknown, so leave grape composition open. Publish the winery separately for the public producer link.
 - SQL 056 (927e905) confirmed by owner on 2026-12-28. Enigma 2012 (Merlot, Fetească Neagră), bottle 0267, is an unpublished draft linked to the published Château Cojușna winery. Original photo not yet attached.
+
+- SQL 057 pending. Bad Boys producer remains Carpe Diem – Casa Vinicolă Luca. Carpe Diem Wine Shop & Bar is a separate purchase location, sold out on last owner check. Tiflis Center and DIVUS are sightings only. New places default to drafts. Apply before using the new seen option. Tested migration replay and simulated public links locally.
