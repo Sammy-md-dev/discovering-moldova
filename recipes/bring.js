@@ -1,5 +1,5 @@
 (()=>{
- const recipes={"ardei-umpluti":["https://hailamasa.md/recipes/ardei-umpluti.html",4],"baba-neagra":["https://hailamasa.md/recipes/baba-neagra.html",10],"mamaliga":["https://hailamasa.md/recipes/mamaliga.html",6],"salata-olivier":["https://hailamasa.md/recipes/salata-olivier.html",6],"sarmale":["https://hailamasa.md/recipes/sarmale.html",4],"tocanita-de-porc":["https://hailamasa.md/recipes/tocanita.html",9]};
+ const recipes={"ardei-umpluti":["https://hailamasa.md/recipes/ardei-umpluti.html",4,false],"baba-neagra":["https://hailamasa.md/recipes/baba-neagra.html",10,true],"mamaliga":["https://hailamasa.md/recipes/mamaliga.html",6,false],"salata-olivier":["https://hailamasa.md/recipes/salata-olivier.html",6,false],"sarmale":["https://hailamasa.md/recipes/sarmale.html",4,true],"tocanita-de-porc":["https://hailamasa.md/recipes/tocanita.html",9,false]};
  window.bringRecipe=(slug,servings,language,menuTitle)=>{
   const box=document.createElement('span');
   if(!Object.hasOwn(recipes,slug))return box;
