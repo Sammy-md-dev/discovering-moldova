@@ -343,3 +343,10 @@ Owner confirmed SQL 02–06: 7 sources, 41 ingredients, 8 guide paths, 1 water n
 - scripts/bring-sync.mjs runs isolated fixtures, then the publisher reads two matching public snapshots with pagination. A failed read aborts before publication. Changes only are committed and deployed using the Pages builds API. Manual diagnostics from the repository root with Node 22+ use node scripts/bring-test.mjs and node scripts/bring.mjs.
 - Keep the six existing recipe URLs including tocanita.html. Active published editor recipes receive static shopping pages under recipes/bring/ with links back to recipe.html?dish=... . Removing publication removes the export and the button on sync, while the independent hand-written original pages remain. Only public recipes with a serving count and ingredients are exported. No pre-existing shopping lists on user devices are modified.
 - Recipes and Ingredients show current vs pending Bring! catalog data in the admin editor using public read access. This check compares the served catalog with current source data. It does not check the installed app. Workflow run 52251590091 wrote cec418d and Pages run 52251634337 successfully published the six-recipe catalog. Test data covered updates, removing publication and new editor pages.
+
+
+### Einkaufsliste und Listonic (71)
+
+Rezeptseiten und Menüplaner verwenden die skalierten Zutaten aus kitchen-data.js. Gleiche Zutaten mit gleicher Einheit werden addiert. Der Menüplaner berücksichtigt gewählte Beilagen und die Option für optionale Zutaten. Bei Spannen gilt die Obergrenze. Die Einkaufssprache DE, RO, EN oder RU wird lokal gespeichert. Fehlende Übersetzungen fallen zunächst auf Englisch zurück. Auf den vier älteren Seiten setzt der Export geladene Rezeptdaten voraus.
+
+Erst der ausdrückliche Versand lädt das externe Listonic-SDK von embed.listonic.com. Es übermittelt die Liste und aktuelle Seitenadresse zur Linkerstellung. Anschließend den erzeugten Button öffnen. Kopieren und Systemfreigabe (falls vorhanden) funktionieren unabhängig davon. Bring! bleibt unverändert. Kein SQL.

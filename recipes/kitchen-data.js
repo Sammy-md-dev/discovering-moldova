@@ -1,4 +1,4 @@
-(()=>{const root='https://deetcscjutufirrstphv.supabase.co/rest/v1/',key='sb_publishable_IdujrswrREdyfbR4OK9A0Q_nEPEQoOM';const lang=()=>['de','en','ro'].includes(localStorage.getItem('dm-language'))?localStorage.getItem('dm-language'):'en';const t=(de,en,ro)=>({de,en,ro})[lang()];const n=(tag,txt)=>{const x=document.createElement(tag);if(txt!=null)x.textContent=txt;return x};async function read(q){const r=await fetch(root+q,{headers:{apikey:key},signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}const num=x=>new Intl.NumberFormat(lang(),{maximumFractionDigits:2}).format(x);const unit=u=>({de:{pcs:'Stk.',tsp:'TL',tbsp:'EL',clove:'Zehe',bulb:'Knolle',head:'Kopf'},ro:{pcs:'buc.',tsp:'linguriță',tbsp:'lingură',clove:'cățel',bulb:'căpățână',head:'căpățână'},en:{}})[lang()][u]||u||'';const loc=(o,k)=>o?.[k+'_'+lang()]||o?.[k+'_en']||'';async function catalog(){const [recipes,rows,ingredients,sources,assign,components,links,content]=await Promise.all(['recipes?select=id,slug,title,base_servings,cooked&active=eq.true&recipe_published=eq.true','recipe_ingredients?select=*&order=sort_order','ingredients?select=*','shopping_sources?select=*','ingredient_sources?select=*&order=sort_order','recipe_components?select=*&active=eq.true','recipe_component_links?select=*','recipe_content?select=*'].map(read));return {recipes,rows,ingredients,sources,assign,components,links,content}}function stores(c,id){return c.assign.filter(a=>a.ingredient_id===id).map(a=>c.sources.find(s=>s.id===a.source_id)).filter(Boolean)}function scaled(row,servings,base){const f=row.scalable?servings/base:1;return {...row,quantity:row.quantity==null?null:Number(row.quantity)*f,quantity_max:row.quantity_max==null?null:Number(row.quantity_max)*f}}function label(c,row){const i=c.ingredients.find(i=>i.id===row.ingredient_id);return (row.quantity==null?'':num(row.quantity)+(row.quantity_max==null?'':'–'+num(row.quantity_max))+' '+unit(row.unit)+' ')+(loc(i,'name')||'#'+row.ingredient_id)+(loc(row,'note')?' — '+loc(row,'note'):'')}function shopLinks(c,id){const s=n('small');s.style.display='block';stores(c,id).forEach((x,i)=>{if(i)s.append(' · ');const a=n('a',(x.favorite?'♡ ':'')+x.name);a.href='../about/index.html#'+(x.favorite?'favorite-spices':'my-shopping');s.append(a)});return s}function check(text,checked,change){const l=n('label'),b=n('input');b.type='checkbox';b.checked=checked;b.onchange=()=>change(b.checked);l.append(b,' '+text);return l}function copyBox(text){const a=n('textarea');a.readOnly=true;a.rows=8;a.style.width='100%';a.value=text;const b=n('button',t('Einkaufsliste kopieren','Copy shopping list','Copiază lista'));b.onclick=async()=>{try{await navigator.clipboard.writeText(a.value);b.textContent=t('Kopiert','Copied','Copiat')}catch{a.focus();a.select()}};const d=n('div');d.append(a,b);return d}function aggregate(rows){const map=new Map();for(const r of rows){const k=[r.ingredient_id,r.unit,r.quantity==null?'unknown':'number'].join('|');if(!map.has(k)){map.set(k,{...r,notes:[]});}else if(r.quantity!=null){const a=map.get(k),max=(a.quantity_max??a.quantity)+(r.quantity_max??r.quantity);a.quantity+=r.quantity;a.quantity_max=max===a.quantity?null:max}const a=map.get(k);for(const l of ['de','en','ro']){const k='note_'+l;a[k]=[...new Set([a[k],r[k]].filter(Boolean))].join('; ')}}return [...map.values()]}function shopping(c,rows){const groups=new Map();for(const r of aggregate(rows)){const ss=stores(c,r.ingredient_id),key=ss[0]?.name||t('Ohne Bezugsquelle','No source assigned','Fără sursă');if(!groups.has(key))groups.set(key,[]);groups.get(key).push({r,ss})}const out=n('div'),lines=[];for(const [name,items] of groups){out.append(n('h3',name));lines.push(name);for(const {r,ss} of items){const line=label(c,r)+(ss.length>1?' ('+ss.slice(1).map(s=>s.name).join(' / ')+')':'');out.append(check(line,false,()=>{}),n('br'));lines.push('• '+line)}lines.push('')}out.append(copyBox(lines.join('\n')));return out}window.dmKitchen={read,catalog,lang,t,n,loc,label,scaled,shopLinks,shopping,aggregate};})();
+(()=>{const root='https://deetcscjutufirrstphv.supabase.co/rest/v1/',key='sb_publishable_IdujrswrREdyfbR4OK9A0Q_nEPEQoOM';const lang=()=>['de','en','ro'].includes(localStorage.getItem('dm-language'))?localStorage.getItem('dm-language'):'en';const t=(de,en,ro)=>({de,en,ro})[lang()];const n=(tag,txt)=>{const x=document.createElement(tag);if(txt!=null)x.textContent=txt;return x};async function read(q){const r=await fetch(root+q,{headers:{apikey:key},signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}const num=x=>new Intl.NumberFormat(lang(),{maximumFractionDigits:2}).format(x);const unit=u=>({de:{pcs:'Stk.',tsp:'TL',tbsp:'EL',clove:'Zehe',bulb:'Knolle',head:'Kopf'},ro:{pcs:'buc.',tsp:'linguriță',tbsp:'lingură',clove:'cățel',bulb:'căpățână',head:'căpățână'},en:{}})[lang()][u]||u||'';const loc=(o,k)=>o?.[k+'_'+lang()]||o?.[k+'_en']||'';async function catalog(){const [recipes,rows,ingredients,sources,assign,components,links,content]=await Promise.all(['recipes?select=id,slug,title,base_servings,cooked&active=eq.true&recipe_published=eq.true','recipe_ingredients?select=*&order=sort_order','ingredients?select=*','shopping_sources?select=*','ingredient_sources?select=*&order=sort_order','recipe_components?select=*&active=eq.true','recipe_component_links?select=*','recipe_content?select=*'].map(read));return {recipes,rows,ingredients,sources,assign,components,links,content}}function stores(c,id){return c.assign.filter(a=>a.ingredient_id===id).map(a=>c.sources.find(s=>s.id===a.source_id)).filter(Boolean)}function scaled(row,servings,base){const f=row.scalable?servings/base:1;return {...row,quantity:row.quantity==null?null:Number(row.quantity)*f,quantity_max:row.quantity_max==null?null:Number(row.quantity_max)*f}}function label(c,row){const i=c.ingredients.find(i=>i.id===row.ingredient_id);return (row.quantity==null?'':num(row.quantity)+(row.quantity_max==null?'':'–'+num(row.quantity_max))+' '+unit(row.unit)+' ')+(loc(i,'name')||'#'+row.ingredient_id)+(loc(row,'note')?' — '+loc(row,'note'):'')}function shopLinks(c,id){const s=n('small');s.style.display='block';stores(c,id).forEach((x,i)=>{if(i)s.append(' · ');const a=n('a',(x.favorite?'♡ ':'')+x.name);a.href='../about/index.html#'+(x.favorite?'favorite-spices':'my-shopping');s.append(a)});return s}function check(text,checked,change){const l=n('label'),b=n('input');b.type='checkbox';b.checked=checked;b.onchange=()=>change(b.checked);l.append(b,' '+text);return l}function copyBox(text){const a=n('textarea');a.readOnly=true;a.rows=8;a.style.width='100%';a.value=text;const b=n('button',t('Einkaufsliste kopieren','Copy shopping list','Copiază lista'));b.onclick=async()=>{try{await navigator.clipboard.writeText(a.value);b.textContent=t('Kopiert','Copied','Copiat')}catch{a.focus();a.select()}};const d=n('div');d.append(a,b);return d}function aggregate(rows){const map=new Map();for(const r of rows){const k=[r.ingredient_id,r.unit,r.quantity==null?'unknown':'number'].join('|');if(!map.has(k)){map.set(k,{...r,notes:[]});}else if(r.quantity!=null){const a=map.get(k),max=(a.quantity_max??a.quantity)+(r.quantity_max??r.quantity);a.quantity+=r.quantity;a.quantity_max=max===a.quantity?null:max}const a=map.get(k);for(const l of ['de','en','ro']){const k='note_'+l;a[k]=[...new Set([a[k],r[k]].filter(Boolean))].join('; ')}}return [...map.values()]}function shopping(c,rows){const groups=new Map();for(const r of aggregate(rows)){const ss=stores(c,r.ingredient_id),key=ss[0]?.name||t('Ohne Bezugsquelle','No source assigned','Fără sursă');if(!groups.has(key))groups.set(key,[]);groups.get(key).push({r,ss})}const out=n('div'),lines=[];for(const [name,items] of groups){out.append(n('h3',name));lines.push(name);for(const {r,ss} of items){const line=label(c,r)+(ss.length>1?' ('+ss.slice(1).map(s=>s.name).join(' / ')+')':'');out.append(check(line,false,()=>{}),n('br'));lines.push('• '+line)}lines.push('')}out.append(copyBox(lines.join('\n')));if(rows.length&&window.hlmExport)out.append(window.hlmExport(c,rows));return out}window.dmKitchen={read,catalog,lang,t,n,loc,label,scaled,shopLinks,shopping,aggregate};})();
 ;(()=>{
  const file=location.pathname.split('/').pop().replace(/\.html$/,'');
  if(!location.pathname.includes('/recipes/')||!file||file==='index')return;
@@ -19,4 +19,105 @@
   paint();if(box.children.length===1)return;
   document.querySelector('main')?.after(box);document.addEventListener('click',e=>{if(e.target.closest('[data-lang]'))setTimeout(paint,0)})
  }).catch(()=>{})
+})();
+
+// Shared shopping export. No Listonic request until the visitor chooses it.
+;(()=>{
+ const {n,t,lang,scaled,aggregate}=window.dmKitchen;
+ const units={
+  de:['Stk.','TL','EL','Zehe(n)','Knolle(n)','Kopf'],
+  en:['pcs','tsp','tbsp','clove(s)','bulb(s)','head(s)'],
+  ro:['buc.','lingurițe','linguri','căței','căpățâni','căpățâni'],
+  ru:['шт.','ч. л.','ст. л.','зубч.','гол.','коч.','г','мл','кг','л']
+ };
+ let sdk;
+ function loadSDK(){
+  if(window.ListonicButton)return Promise.resolve(window.ListonicButton);
+  if(!sdk)sdk=new Promise((resolve,reject)=>{
+   const s=n('script');
+   s.src='https://embed.listonic.com/v1/listonic-button.min.js';
+   s.referrerPolicy='no-referrer';
+   s.onload=()=>window.ListonicButton?resolve(window.ListonicButton):reject();
+   s.onerror=reject;
+   document.head.append(s);
+  }).catch(e=>{sdk=null;throw e});
+  return sdk;
+ }
+ function panel(c,rows){
+  const box=n('details'), select=n('select'),list=n('textarea'),controls=n('div');
+  box.className='hlm-export';
+  box.style.cssText='margin:1rem 0;padding:12px;border:1px solid #aa9562;border-radius:10px;clear:both';
+  const heading=n('summary',t('Einkaufsliste teilen · Listonic','Share shopping list · Listonic','Distribuie lista · Listonic'));
+  heading.style.cssText='cursor:pointer;font-weight:bold';
+  const title=t('Einkaufssprache','Shopping language','Limba listei');
+  select.setAttribute('aria-label',title);
+  for(const [code,label] of Object.entries({de:'Deutsch',ro:'Română',en:'English',ru:'Русский'}))select.add(new Option(label,code));
+  const saved=localStorage.getItem('hlm-shopping-locale');
+  select.value=Object.hasOwn(units,saved)?saved:lang();
+  const label=n('label',title+' ');label.append(select);
+  label.style.cssText='display:block;margin:12px 0';
+  list.readOnly=true;
+  list.setAttribute('aria-label',heading.textContent);
+  list.style.cssText='display:block;width:100%;box-sizing:border-box;font:inherit;padding:8px;margin-bottom:10px';
+  controls.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center';
+  const note=n('small',t('Bei Mengenbereichen gilt die größere Menge. Erst beim Senden erhält Listonic die Liste und die Seitenadresse.','Ranges use the higher amount. Only sending to Listonic shares the list and page URL with them.','Pentru intervale se folosește cantitatea maximă. Listonic primește lista și adresa paginii doar la trimitere.'));
+  box.append(heading,label,list,controls,note);
+  function paint(){
+   const l=select.value;
+   const items=aggregate(rows).map(r=>{
+    const i=c.ingredients.find(x=>x.id===r.ingredient_id);
+    const name=i?.['name_'+l]||i?.name_en||i?.name_ro||i?.name_de;
+    if(!name)return '';
+    const q=r.quantity_max??r.quantity;
+    const singular={de:["Stk.","TL","EL","Zehe","Knolle","Kopf"],ro:["buc.","linguriță","lingură","cățel","căpățână","căpățână"],en:["pc","tsp","tbsp","clove","bulb","head"]};
+    const u=(q===1&&singular[l]||units[l])[['pcs','tsp','tbsp','clove','bulb','head','g','ml','kg','l'].indexOf(r.unit)]||r.unit||'';
+    return [q==null?'':Number(q.toFixed(3)),q==null?'':u,name].filter(x=>x!=='').join(' ');
+   });
+   controls.replaceChildren();
+   if(!items.length||items.includes('')){
+    list.value=t('Liste unvollständig','Incomplete list','Listă incompletă');return;
+   }
+   list.value=items.join('\n');list.rows=Math.min(8,items.length);
+   const button=(title,fn)=>{
+    const b=n('button',title);b.type='button';b.onclick=fn;
+    b.style.cssText='background:#203d32;color:#fff4d8;border:1px solid #cbb579;border-radius:7px;min-height:44px;padding:8px 14px;font:inherit;cursor:pointer';
+    controls.append(b);return b;
+   };
+   const send=button(t('An Listonic senden','Send to Listonic','Trimite la Listonic'),async()=>{
+    send.disabled=true;send.textContent='Listonic …';
+    try{
+     if(/access_token|refresh_token|[?&#](code|token|password)=/i.test(location.href))throw Error();
+     const timeout=new Promise((_,fail)=>setTimeout(fail,15000));
+     const api=await Promise.race([loadSDK(),timeout]);
+     if(!send.isConnected)return;
+     const el=n('div');
+     el.className='listonic-button';
+     el.dataset.name='Hai la masă!';
+     el.dataset.items=items.map(x=>x.replace(/[<>,%\r\n]/g,' ')).join(', ');
+     el.dataset.style=JSON.stringify({buttonText:t('Listonic öffnen','Open Listonic','Deschide Listonic'),primaryColor:'#203d32',fontFamily:'system-ui'});
+     await Promise.race([api.initButton(el),timeout]);
+     send.replaceWith(el);
+    }catch{send.textContent=t('Listonic nicht verfügbar','Listonic unavailable','Listonic indisponibil')}
+   });
+
+   button(t('Kopieren','Copy','Copiază'),async e=>{
+    const b=e.currentTarget;
+    try{await navigator.clipboard.writeText(list.value);b.textContent=t('Kopiert','Copied','Copiat')}
+    catch{list.focus();list.select()}
+   });
+   if(navigator.share)button(t('Teilen …','Share …','Distribuie …'),async()=>{
+    try{await navigator.share({text:list.value})}catch(e){if(e.name!=='AbortError'){list.focus();list.select()}}
+   });
+  }
+  select.onchange=()=>{localStorage.setItem('hlm-shopping-locale',select.value);paint()};
+  paint();return box;
+ }
+ window.hlmExport=panel;
+ window.hlmLiveExport=(article,data,count,base)=>{
+  article.querySelector('.hlm-export')?.remove();
+  if(!data)return;
+  const ingredients=data.rows.map(r=>({...r.ingredients,id:r.ingredients.slug}));
+  const rows=data.rows.map(r=>({...scaled(r,count,base),ingredient_id:r.ingredients.slug}));
+  article.querySelector('#copy-list').after(panel({ingredients},rows));
+ };
 })();
