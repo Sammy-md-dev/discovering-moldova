@@ -15,7 +15,7 @@
   if(!menuTitle){
    const note=document.createElement('small');note.style.cssText='display:block;margin-top:5px;font:14px/1.4 system-ui';
    note.textContent=({de:'Alle Rezeptzutaten auf Deutsch, ohne zusätzliche Beilagen.',en:'All recipe ingredients in German, excluding extra sides.',ro:'Toate ingredientele rețetei în germană, fără garnituri suplimentare.'})[language];
-   if(['sarmale','baba-neagra'].includes(slug))note.textContent+=' '+({de:'Bei Mengenangaben mit Spanne gilt der höhere Wert.',en:'Quantity ranges use the higher amount.',ro:'Pentru intervale se folosește valoarea mai mare.'})[language];box.append(note)
+   if(recipes[slug][2]??['sarmale','baba-neagra'].includes(slug))note.textContent+=' '+({de:'Bei Mengenangaben mit Spanne gilt der höhere Wert.',en:'Quantity ranges use the higher amount.',ro:'Pentru intervale se folosește valoarea mai mare.'})[language];box.append(note)
   }
   return box
  };

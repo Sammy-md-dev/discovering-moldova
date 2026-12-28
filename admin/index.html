@@ -1123,6 +1123,23 @@ async function browse(kind,notice='',wineOnly=false){
  }}
  list.className='ed-list';q.oninput=filter;filter();
  root.replaceChildren(msg,q,list);
+ if(kind==='recipes'||kind==='ingredients'){
+  const status=N('p'),box=N('details'),head=N('summary','Bring!'),check=button(tr('Status prüfen','Check status','Verifică starea'),compare);
+  box.append(head,status,check);msg.after(box);box.open=!!notice;status.role='status';
+  const label=tr('Automatischer Abgleich alle 15 Minuten, zuzüglich Veröffentlichungszeit.','Automatic sync every 15 minutes, plus deployment time.','Sincronizare automată la fiecare 15 minute, plus timpul de publicare.');
+  async function compare(){
+   check.disabled=true;head.textContent='Bring! · …';status.textContent=label;
+   try{
+    const {published}=await import('../recipes/bring-data.mjs?v=70');
+    const [source,live]=await Promise.all([published(base+'/rest/v1/',key),fetch('../recipes/bring/catalog.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()})]);
+    const diff=[...new Set([...Object.keys(source),...Object.keys(live)])].filter(k=>JSON.stringify(source[k])!==JSON.stringify(live[k]));
+    head.textContent='Bring! · '+(diff.length?tr('Abgleich ausstehend','Sync pending','Sincronizare în așteptare')+' ('+diff.length+')':tr('Aktuell','Up to date','La zi')+' ('+Object.keys(live).length+')');
+    if(diff.length)status.textContent=diff.map(k=>(source[k]||live[k]).name).join(' · ')+' — '+label
+   }catch{head.textContent='Bring! · '+tr('Status nicht verfügbar','Status unavailable','Stare indisponibilă')}
+   finally{check.disabled=false}
+  }
+  compare()
+ }
  if(!wineOnly)msg.before(button('+ '+tr('Neu','New','Nou'),()=>open('new')));
  else if(!catalog.bottles)msg.textContent='SQL 058';
  if(kind==='taste'&&catalog.places)msg.before(button('+ '+tr('Wein','Wine','Vin'),()=>open('new',true)));

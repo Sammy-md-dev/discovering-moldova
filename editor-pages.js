@@ -79,7 +79,7 @@ async function load(){
  function scale(){
  const scaled=items.map(x=>k.scaled(x,portions,dish.base_servings));ingredients.replaceChildren();
  for(const x of scaled){const row=node('p',k.label(c,x)+(x.optional||x.is_optional?t(' (optional)',' (optional)',' (opțional)'):''));row.append(k.shopLinks(c,x.ingredient_id));ingredients.append(row)}
- const shop=node('details');shop.append(node('summary',t('Einkaufsliste','Shopping list','Lista de cumpărături')),k.shopping(c,scaled));ingredients.append(shop)
+ const shop=node('details');shop.append(node('summary',t('Einkaufsliste','Shopping list','Lista de cumpărături')),k.shopping(c,scaled));ingredients.append(shop);if(window.bringRecipe)ingredients.append(bringRecipe(dish.slug,portions,k.lang()))
  }
  p.onchange=()=>{portions=Math.min(100,Math.max(1,Math.round(Number(p.value)||dish.base_servings)));p.value=portions;scale()};scale();
  const ol=node('ol');for(const s of steps)ol.append(node('li',loc(s,'instruction')+(s.duration_minutes?' · '+s.duration_minutes+' min':'')));
