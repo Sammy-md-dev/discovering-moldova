@@ -10,6 +10,10 @@ function line(row,names){
 }
 export function compile(recipes,rows,ingredients){
  const names=new Map(ingredients.map(i=>[i.id,i.name_de])),catalog=Object.create(null);
+ const pairs=['ro','ru'].map(l=>new Map(ingredients.map(i=>{
+  const second=i['name_'+l]?.trim(),de=i.name_de?.trim();
+  return [i.id,second&&second!==de?de+' / '+second:de]
+ })));
  for(const r of recipes){
   if(!r.active||!r.recipe_published)continue;
   const slug=r.slug;
@@ -17,7 +21,7 @@ export function compile(recipes,rows,ingredients){
   if(!pages.has(slug)&&!r.editor_page)continue;
   const items=rows.filter(x=>x.recipe_id===r.id).sort((a,b)=>a.sort_order-b.sort_order||a.id-b.id);
   if(!items.length||!(r.base_servings>0)){console.warn('Incomplete recipe',slug);continue}
-  catalog[slug]={name:r.title,base:Number(r.base_servings),ingredients:items.map(x=>line(x,names)),range:items.some(x=>x.quantity_max!=null)};
+  catalog[slug]={name:r.title,base:Number(r.base_servings),ingredients:items.map(x=>line(x,names)),pairs:pairs.map(names=>items.map(x=>line(x,names))),range:items.some(x=>x.quantity_max!=null)};
  }
  return catalog
 }
@@ -40,7 +44,7 @@ export async function published(root,key){
  const recipes=await list();
  const [rows,ingredients]=await Promise.all([
   all('recipe_ingredients?select=id,recipe_id,ingredient_id,quantity,quantity_max,unit,optional,note_de,sort_order&recipe_id=not.is.null&order=id'),
-  all('ingredients?select=id,name_de&order=id')
+  all('ingredients?select=id,name_de,name_ro,name_ru&order=id')
  ]);
  if(JSON.stringify(recipes)!==JSON.stringify(await list()))throw Error('Publication changed during sync');
  if(recipes.length&&!rows.length)throw Error('Missing ingredient feed');

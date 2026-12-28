@@ -23,12 +23,17 @@ export function generate(catalog){
    author:{'@type':'Organization',name:'Hai la masă!',url:web},image:new URL(image||'/recipe-placeholder.webp',url).href,
    recipeYield:String(r.base),recipeCuisine:'Moldovan',recipeIngredient:r.ingredients};
   files.set(path,html.replace('</title>',()=>'</title><script id="bring-recipe" type="application/ld+json">'+json(schema)+'</script>'));
+  for(const [index,lang] of ['ro','ru'].entries()){
+   const variant=folder+'de--'+lang+'--'+slug+'.html';
+   const translated={...schema,url:web+variant,recipeIngredient:r.pairs[index]};
+   files.set(variant,'<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escape(r.name)+'</title><script id="bring-recipe" type="application/ld+json">'+json(translated)+'</script></head><body><main><h1><a href="'+url+'">'+escape(r.name)+'</a></h1><ul>'+translated.recipeIngredient.map(i=>'<li>'+escape(i)+'</li>').join('')+'</ul></main></body></html>\n');
+  }
   manifest[slug]=[url,r.base,r.range]
  }
  const js=read('recipes/bring.js','utf8');
  if(!/const recipes=.*?;\n/.test(js))throw Error('Manifest marker missing');
  files.set('recipes/bring.js',js.replace(/const recipes=.*?;\n/,()=> 'const recipes='+json(manifest)+';\n'));
- files.set(folder+'catalog.json',json(catalog)+'\n');
+ files.set(folder+'catalog.json',json(Object.fromEntries(Object.entries(catalog).map(([key,{pairs,...value}])=>[key,value])))+'\n');
  mkdirSync(folder,{recursive:true});
  for(const [path,content] of files)if(!existsSync(path)||read(path,'utf8')!==content)write(path,content);
  for(const name of readdirSync(folder)){

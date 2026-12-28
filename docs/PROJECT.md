@@ -350,3 +350,7 @@ Owner confirmed SQL 02–06: 7 sources, 41 ingredients, 8 guide paths, 1 water n
 Rezeptseiten und Menüplaner verwenden die skalierten Zutaten aus kitchen-data.js. Gleiche Zutaten mit gleicher Einheit werden addiert. Der Menüplaner berücksichtigt gewählte Beilagen und die Option für optionale Zutaten. Bei Spannen gilt die Obergrenze. Die Einkaufssprache DE, RO, EN oder RU wird lokal gespeichert. Fehlende Übersetzungen fallen zunächst auf Englisch zurück. Auf den vier älteren Seiten setzt der Export geladene Rezeptdaten voraus.
 
 Erst der ausdrückliche Versand lädt das externe Listonic-SDK von embed.listonic.com. Es übermittelt die Liste und aktuelle Seitenadresse zur Linkerstellung. Anschließend den erzeugten Button öffnen. Kopieren und Systemfreigabe (falls vorhanden) funktionieren unabhängig davon. Bring! bleibt unverändert. Kein SQL.
+
+### Zweisprachige Einkaufslisten (72)
+
+Deutsch / Română ist voreingestellt. Deutsch / Русский ist die zweite Option. Die Auswahl gilt für Kopieren, Teilen, Listonic und Bring! und wird lokal gespeichert. Die bisherigen deutschen Rezeptdaten bleiben erhalten. Die Synchronisation erzeugt zwei zusätzliche öffentliche noindex-Importseiten pro Rezept unter recipes/bring/de--{ro,ru}--{slug}.html. Bring! importiert einzelne Rezepte. Listonic übernimmt auch das kombinierte Menü. Die goldenen Symbole basieren auf dem Bring!-Logo von getbring.com und dem Listonic-Button-SDK.

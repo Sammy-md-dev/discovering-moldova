@@ -12,10 +12,12 @@ try{
  writeFileSync('recipes/bring.js','const recipes={};\n');
  const recipe={id:1,title:'New </script> recipe',slug:'test-70',active:true,editor_page:true,recipe_published:true,base_servings:4};
  const all=[recipe,{...recipe,slug:'sarmale',editor_page:false,id:2},{...recipe,slug:'draft',recipe_published:false}];
- const ingredients=[{id:11,name_de:'Reis'}];
+ const ingredients=[{id:11,name_de:'Reis',name_ro:'Orez',name_ru:'Рис'}];
  const rows=[1,2].map(recipe_id=>({recipe_id,ingredient_id:11,quantity:100,quantity_max:150,unit:'g'}));
  const update=()=>generate(compile(all,rows,ingredients));
  update();
+ assert(read('recipes/bring/de--ro--test-70.html').includes('150 g Reis / Orez'));
+ assert(read('recipes/bring/de--ru--sarmale.html').includes('150 g Reis / Рис'));
  const file='recipes/bring/test-70.html',fixed='recipes/sarmale.html';
  assert(read(file).includes('150 g Reis'));assert(!read(file).includes('New </script>'));
  assert(!read('recipes/bring.js').includes('draft'));assert(read(fixed).includes('150 g Reis'));
