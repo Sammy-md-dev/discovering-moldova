@@ -112,6 +112,7 @@ async function logout(){
  proof=null;
  const uid=owner(),root=scope();if(!uid)return;
  if((JSON.parse(get("hlm-basket-v1:"+uid)||"null")?._sync?.pending||keys(root).some(k=>JSON.parse(get(k))?.pending)||await window.hlmJournal?.pending(uid).catch(()=>true))&&!confirm(t('Noch nicht synchronisierte Änderungen beim Abmelden verwerfen?','Discard unsynced changes on sign out?','Renunți la modificările nesincronizate la deconectare?')))return;
+ try{await window.offPush112?.(uid)}catch{}
  try{await (await auth()).signOut({scope:'local'})}catch{}
  if(uid&&uid===owner())localStorage.removeItem(storageKey);
  if(uid)localStorage.removeItem("hlm-basket-v1:"+uid);

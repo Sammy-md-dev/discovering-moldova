@@ -110,6 +110,76 @@ function attach110(base,picker,fit){
   badge.textContent=count?String(count):'';
   bell.setAttribute('aria-label',t('title')+' · '+count);box.setAttribute('aria-label',t('title'))
  }
+ const pushText={
+ enable:['Push auf diesem Gerät aktivieren','Enable push on this device','Activează notificările push pe acest dispozitiv'],
+ disable:['Push auf diesem Gerät ausschalten','Disable push on this device','Dezactivează notificările push pe acest dispozitiv'],
+ note:['Kategorien gelten für alle Geräte. Nach dem Einschalten kommt eine Testmeldung.','Categories apply to all devices. A test notification follows activation.','Categoriile se aplică pe toate dispozitivele. După activare primești o notificare de test.'],
+ install:['Am iPhone oder iPad über Teilen zum Home-Bildschirm hinzufügen und von dort öffnen.','On iPhone or iPad, use Share to add this app to your Home Screen, then open it there.','Pe iPhone sau iPad, adaugă aplicația pe ecranul principal din meniul de partajare și deschide-o de acolo.'],
+ unsupported:['Dieser Browser unterstützt kein Web Push.','This browser does not support web push.','Acest browser nu acceptă notificări push.'],
+ denied:['Mitteilungen in den Geräteeinstellungen erlauben.','Allow notifications in device settings.','Permite notificările în setările dispozitivului.'],
+ setup:['Push wird eingerichtet. Bitte später erneut öffnen.','Push setup in progress. Try again later.','Notificările push sunt în curs de configurare. Revino mai târziu.'],
+ restart:['Bitte alle App-Fenster schließen und die App erneut öffnen.','Close all app windows and reopen the app.','Închide toate ferestrele aplicației și redeschide-o.'],
+ ready:['Push ist aktiv. Die gewählten Kategorien gelten auf allen Geräten.','Push is on. Selected categories apply to all devices.','Notificările push sunt active. Categoriile selectate se aplică pe toate dispozitivele.']
+ };
+ Object.assign(labels,pushText);
+ const pushKey='hlm-push112';
+ const savedPush=()=>JSON.parse(localStorage.getItem(pushKey)||'null');
+ async function callPush(action,payload,uid){
+  const s=session();if(!uid||uid!==s?.user?.id)throw Error();
+  const r=await fetch('https://deetcscjutufirrstphv.supabase.co/rest/v1/rpc/push112',{method:'POST',cache:'no-store',signal:AbortSignal.timeout(7000),headers:{apikey:'sb_publishable_IdujrswrREdyfbR4OK9A0Q_nEPEQoOM',Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({action,payload})});
+  if(!r.ok||uid!==session()?.user?.id)throw Error();
+  return r.json()
+ }
+ async function dropPush(uid){
+  const saved=savedPush();
+  if(!saved||saved.uid!==uid)return;
+  const reg=await navigator.serviceWorker.getRegistration('/');
+  const sub=await reg?.pushManager?.getSubscription();
+  if(sub)await sub.unsubscribe();
+  localStorage.removeItem(pushKey);
+  await callPush('off',{device:saved.device},uid)
+ }
+ window.offPush112=dropPush;
+ async function renderPush(panel){
+  const uid=user;
+  const info=el('small','…'),btn=el('button');btn.type='button';btn.hidden=true;
+  panel.replaceChildren(el('strong','Push'),info,btn);
+  const say=k=>{info.textContent=t(k)};
+  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(apple&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)return say('install');
+  if(!navigator.serviceWorker||!window.PushManager||!window.Notification)return say('unsupported');
+  try{
+   const reg=await navigator.serviceWorker.getRegistration('/');
+   if(!reg?.active||!reg.pushManager)return say('restart');
+   const sub=await reg.pushManager.getSubscription();
+   const {key,device}=await callPush('status',{sub:sub?.toJSON()},uid);
+   if(!panel.isConnected||uid!==user)return;
+   if(device)localStorage.setItem(pushKey,JSON.stringify({uid,device}));
+   if(!device&&!key)return say('setup');
+   if(!device&&Notification.permission==='denied')return say('denied');
+   say(device?'ready':'note');
+   btn.textContent=t(device?'disable':'enable');btn.hidden=false;
+   btn.onclick=async()=>{
+    btn.disabled=true;
+    try{
+     if(device)await dropPush(uid);
+     else{
+      const permission=await Notification.requestPermission();
+      if(permission!=='granted'){btn.disabled=false;return say('denied')}
+      if(uid!==session()?.user?.id)throw Error();
+      if(sub)await sub.unsubscribe();
+      const raw=atob(key.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(key.length/4)*4,'='));
+      const current=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(raw,c=>c.charCodeAt(0))});
+      try{
+       const resp=await callPush('on',{sub:current.toJSON(),key,lang:language()},uid);
+       localStorage.setItem(pushKey,JSON.stringify({uid,device:resp.device}))
+      }catch(e){await current.unsubscribe();throw e}
+     }
+     await renderPush(panel)
+    }catch{say('error');btn.disabled=false}
+   }
+  }catch{say('error');btn.hidden=false;btn.textContent='↻';btn.onclick=()=>renderPush(panel)}
+ }
  function draw(){
   const expanded=box.querySelector('details')?.open,focus=document.activeElement?.dataset?.pref;
   const top=el('div'),close=el('button','×');close.setAttribute('aria-label',t('close'));close.onclick=()=>box.close();top.append(el('strong',t('title')),close);box.replaceChildren(top);
@@ -131,11 +201,19 @@ function attach110(base,picker,fit){
    c.onchange=()=>sync('prefs',{muted:[...settings.querySelectorAll('input:not(:checked)')].map(i=>i.dataset.pref)});
    label.append(c);settings.append(label)
   }
-  box.append(settings);if(focus)settings.querySelector('[data-pref="'+focus+'"]')?.focus()
+  const panel=el('section');panel.style.cssText='display:grid;gap:6px;padding:12px 0;border-top:1px solid #53675c';
+  settings.append(panel);box.append(settings);
+  const initPush=()=>{if(settings.open&&!panel.childNodes.length)renderPush(panel)};
+  settings.ontoggle=initPush;initPush();if(focus)settings.querySelector('[data-pref="'+focus+'"]')?.focus()
  }
  async function sync(action='list',payload={}){
   const s=session(),uid=s?.user?.id||'';
-  if(uid!==user){user=uid;data=null;failed=false;busy++;box.close();box.replaceChildren();bell.remove();if(uid&&!s.user.is_anonymous)picker.prepend(bell);update();fit()}
+  if(uid!==user||(!uid&&localStorage.getItem(pushKey))){
+   try{const saved=savedPush();if(saved&&saved.uid!==uid){
+    localStorage.removeItem(pushKey);
+    navigator.serviceWorker?.getRegistration('/').then(reg=>reg?.pushManager?.getSubscription()).then(sub=>sub?.unsubscribe()).catch(()=>{})
+   }}catch{}
+   user=uid;data=null;failed=false;busy++;box.close();box.replaceChildren();bell.remove();if(uid&&!s.user.is_anonymous)picker.prepend(bell);update();fit()}
   if(!bell.isConnected||!s?.access_token)return;
   const seq=++busy;
   if(action!=='list')box.querySelectorAll('input,button:not([aria-label])').forEach(n=>n.disabled=true);
@@ -144,14 +222,19 @@ function attach110(base,picker,fit){
    const result=await r.json();if(!r.ok||!Array.isArray(result?.items))throw Error();
    if(seq!==busy||uid!==session()?.user?.id)return;data=result;failed=false
   }catch{if(seq!==busy)return;failed=true;if(uid!==session()?.user?.id)return}
-  update();if(box.open)draw()
+  update();
+  if(location.hash==='#alerts112'&&bell.isConnected){
+   history.replaceState(null,'',location.pathname+location.search);
+   if(!box.open)box.showModal()
+  }
+  if(box.open)draw()
  }
  bell.onclick=()=>{update();draw();box.showModal();sync()};
  window.addEventListener('masa88',()=>{if((session()?.user?.id||'')!==user)sync()});
  window.addEventListener('storage',e=>{if(!e.key||e.key==='masa-session89')sync()});
  picker.addEventListener('click',e=>{if(e.target.closest('[data-lang]'))setTimeout(update,100)});
  const poll=()=>{if(!document.hidden&&!box.open)sync()};
- window.addEventListener('pageshow',poll);document.addEventListener('visibilitychange',poll);setInterval(poll,60000);sync()
+ window.addEventListener('hashchange',()=>{if(location.hash==='#alerts112')sync()});window.addEventListener('pageshow',poll);document.addEventListener('visibilitychange',poll);setInterval(poll,60000);sync()
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',nav);else nav()})();
 ;(()=>{function init(){const footer=document.querySelector('footer');if(!footer||document.getElementById('dm-legal-link'))return;const p=document.createElement('p');p.id='dm-legal-link';const a=document.createElement('a');a.href=new URL('legal/index.html',new URL((location.hostname==='sammy-md-dev.github.io'?'/discovering-moldova/':'/'),location.origin)).href;const guide=document.createElement('a');guide.href=new URL('../features/index.html',a.href).href;
