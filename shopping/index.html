@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hai la masă! · Einkaufsliste</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f5efe5;background:#171c22;font:17px/1.5 system-ui}
+header{text-align:center;background:linear-gradient(115deg,#113e38,#171c22 60%,#57223e);padding:22px 10px 24px}
+h1,h2{font:normal clamp(1.65rem,5vw,2.4rem) Georgia;margin:10px 0}
+h2{font-size:1.35rem;color:#e3c88e}main#basket{max-width:760px!important;width:100%;padding:12px!important;margin:18px auto 80px}
+button,select,textarea,.action{font:inherit;border:1px solid #bcaa77;color:#fff4db;background:#203d32;border-radius:8px;min-height:44px;padding:8px 12px;cursor:pointer}
+a{color:#e6bcce}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #efaccc}
+section{padding:16px;background:#232b31;border:1px solid #465052;border-radius:12px;margin:12px 0}
+.item{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 0;cursor:pointer;overflow-wrap:anywhere}
+.item+.item{border-top:1px solid #435058}.item input{accent-color:#96ab6c;width:23px;height:23px;flex:none;margin:0}
+.item:has(:checked) span{text-decoration:line-through;color:#b1bbb8}
+small,footer{display:block;color:#c4c9c4;font-size:14px}footer{text-align:center;padding:18px}
+progress{width:100%;height:13px;accent-color:#9cba83}
+summary{cursor:pointer;color:#e6cb8d}#tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#tools a{margin-right:auto}.action{text-decoration:none;display:inline-block}#clear{background:transparent;color:#e6bcce;border-color:#80536a}
+#status{color:#ffb4bc}#intro{max-width:660px;margin:auto;color:#e7c4d2}
+</style></head>
+<body><header><nav><button data-lang="de">DE</button><button data-lang="en">EN</button><button data-lang="ro">RO</button></nav>
+<h1></h1><p id="intro"></p></header>
+<main id="basket"><div id="tools"></div><p role="alert" id="status"></p><div id="counter" aria-live="polite"></div><div id="groups"></div><div id="exports"></div></main>
+<footer>Culture grows when we share it.</footer>
+<script src="../recipes/bring.js?v=72"></script><script src="../recipes/kitchen-data.js?v=75"></script>
+<script>
+(()=>{
+ const {n,t,lang}=dmKitchen,$=s=>document.querySelector(s),key='hlm-basket-v1';
+ let data,raw;
+ function fail(){$('#status').textContent=t('Liste konnte nicht gespeichert werden. Bitte Gerätespeicher prüfen.','Could not save your list. Check device storage.','Lista nu a putut fi salvată. Verifică spațiul disponibil.')}
+ function commit(value){
+  try{
+   if(localStorage.getItem(key)!==raw){load();return false}
+   if(value)localStorage.setItem(key,JSON.stringify(value));else localStorage.removeItem(key);
+   raw=localStorage.getItem(key);$('#status').textContent='';window.dispatchEvent(new Event('hlm-basket'));return true
+  }catch{fail();return false}
+ }
+ function quantities(r){
+  const q=r.quantity_max??r.quantity;
+  const u=({pcs:'Stk.',tsp:'TL',tbsp:'EL',clove:'Zehe(n)',head:'Kopf',bulb:'Knolle(n)'})[r.unit]||r.unit||'';
+  return q==null?'':Number(q.toFixed(3))+' '+u+' '
+ }
+ function exports(){
+  const open=data.items.filter(r=>!r.done),out=$('#exports'),counter=$('#counter');
+  const progress=n('progress');progress.max=data.items.length;progress.value=data.items.length-open.length;
+  const title=open.length+' / '+data.items.length+' '+t('offen','remaining','de cumpărat');
+  progress.setAttribute('aria-label',title);
+  counter.replaceChildren(n('strong',title),progress);
+  out.replaceChildren();
+  if(!open.length){out.append(n('h2',t('Alles eingekauft!','All done!','Ai cumpărat tot!')));return}
+  const section=n('section');
+  section.append(n('h2',t('Offene Zutaten exportieren','Export remaining items','Exportă ce mai ai de cumpărat')));
+  const panel=hlmExport({ingredients:open.map(x=>x.ingredient)},open,null,null);
+  const preview=panel.querySelector('textarea');
+  const tools=n('div');
+  tools.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
+  const copy=n('button',t('Liste kopieren','Copy list','Copiază lista'));
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(preview.value);copy.textContent=t('Kopiert','Copied','Copiat')}catch{panel.querySelector('details').open=true;preview.focus();preview.select()}};
+  tools.append(copy);
+  if(navigator.share){
+   const share=n('button',t('Teilen …','Share …','Distribuie …'));
+   share.onclick=async()=>{try{await navigator.share({text:preview.value})}catch(e){if(e.name!=='AbortError')copy.click()}};
+   tools.append(share)
+  }
+  section.append(tools,panel);
+  const bring=n('details'),head=n('summary');hlmAppButton(head,'bring');head.append(t('Bring! · je Rezept','Bring! · per recipe','Bring! · per rețetă'));bring.append(head);
+  bring.append(n('p',t('Bring! importiert jeweils das ganze Rezept, auch abgehakte und optionale Zutaten. Extra-Beilagen sind nicht enthalten.','Bring! imports each full recipe, including checked and optional ingredients. Extra sides are excluded.','Bring! importă rețeta completă cu ingrediente bifate și opționale, fără garniturile suplimentare.')));
+  for(const dish of data.dishes){const link=bringRecipe(dish.slug,dish.count,lang(),dish.title);if(link.childElementCount)bring.append(link)}
+  if(bring.children.length>2)section.append(bring);
+  out.append(section)
+ }
+ function render(){
+  document.documentElement.lang=lang();document.title=$('h1').textContent=t('Meine Einkaufsliste','My shopping list','Lista mea de cumpărături');
+  const tools=$('#tools'),groups=$('#groups'),link=n('a',t('Zum Menüplaner','Menu planner','Planificator de meniu'));
+  link.href='../menu/index.html';link.className='action';tools.replaceChildren(link);groups.replaceChildren();$('#counter').replaceChildren();$('#exports').replaceChildren();
+  if(!data?.items?.length){
+   $('#intro').textContent=t('Wähle im Menüplaner Rezepte und Beilagen aus und speichere die gemeinsame Liste.','Choose recipes and sides in the menu planner and save your combined list.','Alege rețetele și garniturile în planificator și salvează lista comună.');return
+  }
+  $('#intro').textContent=data.dishes.map(d=>d.title+' × '+d.count).join(' · ');
+  const languages=n('select');languages.setAttribute('aria-label',t('Einkaufssprachen','Shopping languages','Limbile listei'));
+  languages.add(new Option('Deutsch / Română','ro'));languages.add(new Option('Deutsch / Русский','ru'));languages.value=hlmPair();
+  languages.onchange=()=>{localStorage.setItem('hlm-shopping-locale',languages.value);render()};tools.append(languages);
+  const places=new Map();
+  for(const r of data.items){
+   const name=r.shops[0]||t('Ohne Bezugsquelle','No shop assigned','Fără magazin');
+   if(!places.has(name)){const box=n('section');box.append(n('h2',name));places.set(name,box);groups.append(box)}
+   const line=n('label'),check=n('input'),body=n('div'),i=r.ingredient;
+   check.type='checkbox';check.checked=r.done;line.className='item';
+   check.onchange=()=>{const before=r.done;r.done=check.checked;if(commit(data))exports();else check.checked=r.done=before};
+   const names=[...new Set([i.name_de,i['name_'+languages.value]||i.name_en].filter(Boolean))].join(' / ');
+   body.append(n('span',quantities(r)+names));
+   if(r.shops.length>1)body.append(n('small',t('Auch bei ','Also at ','Și la ')+r.shops.slice(1).join(' · ')));
+   line.append(check,body);places.get(name).append(line)
+  }
+  const clear=n('button',t('Liste leeren','Clear list','Golește lista'));clear.id='clear';
+  clear.onclick=()=>{if(confirm(t('Gespeicherte Einkaufsliste leeren?','Clear the saved shopping list?','Golești lista salvată?'))&&commit(null))load()};
+  groups.append(clear);exports()
+ }
+ function load(){try{raw=localStorage.getItem(key);data=JSON.parse(raw);render()}catch{fail()}}
+ document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{localStorage.setItem('dm-language',b.dataset.lang);render()});
+ window.addEventListener('storage',load);window.addEventListener('pageshow',load);load()
+})();
+</script><script defer src="../community-read.js?v=75"></script></body></html>
