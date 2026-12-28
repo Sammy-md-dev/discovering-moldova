@@ -194,7 +194,7 @@ function team(steps,room){
  }
  dlg.id='duo';head.className='dt';grid.className='grid';tools.className='tools';
  head.append(btn('×',()=>dlg.close()),el('strong','Hai să gătim împreună!'),forecast,status);
- dlg.append(head,tools,grid);document.body.append(dlg);dlg.showModal();
+ dlg.append(head,tools,grid);document.body.append(dlg);dlg.showModal();window.hlmVoice?.(dlg,tools,true);
  const refresh=setInterval(tick,1000),heartbeat=setInterval(()=>{if(!guest&&socket)publish();if(guest&&!connected)socket?.post({kind:'hello'})},7500);
  dlg.onclose=()=>{clearInterval(refresh);clearInterval(heartbeat);socket?.close();dlg.remove()};
  if(guest){status.textContent=t('Warte auf das erste Gerät …','Waiting for host …','Aștept primul dispozitiv …');link(room);return}

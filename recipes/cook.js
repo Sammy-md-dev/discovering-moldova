@@ -406,6 +406,7 @@ function openCook(steps){
   }
   forward.className='next';bar.replaceChildren(back,forward);live?.refresh(true)
  }
+ const voice=n('div');voice.style.cssText='max-height:28dvh;overflow:auto;flex:none';timers.before(voice);window.hlmVoice?.(dialog,voice);
  paint();paintTimers();dialog.showModal();wake()
 }
 })();
