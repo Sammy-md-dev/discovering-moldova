@@ -165,7 +165,7 @@ function guestPage(){
 const sessionKey='masa-session89';
 function account(){try{return JSON.parse(localStorage.getItem(sessionKey))?.user?.id||''}catch{return ''}}
 const uid=account();
-let authClient,version=0,mode=new URLSearchParams(location.search).get('view')==='received'?'received':'upcoming',inbox={received:[],sent:[],mail:false},setup=false;
+let authClient,version=0,mode=['past','received'].find(tab=>tab===new URLSearchParams(location.search).get('view'))||'upcoming',inbox={received:[],sent:[],mail:false},setup=false;
 const past=d=>Date.parse(d)<=Date.now();
 const texts={
  upcoming:()=>t('Kommend','Upcoming','Urmează'),received:()=>t('Erhalten','Received','Primite'),

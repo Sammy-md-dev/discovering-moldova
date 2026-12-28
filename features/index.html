@@ -15,13 +15,24 @@ main details[open] summary:after{content:'−'}
 main b{color:#ddc186;font:20px Georgia}
 main p{margin:0 0 16px}main a,main button{display:inline-block;background:#702044;color:#fff4db;border:1px solid #d5bc83;border-radius:8px;padding:10px 14px;text-decoration:none;font:600 16px system-ui;cursor:pointer}
 footer{text-align:center;background:#123c38;padding:24px 12px}a{color:#f3b4d2}
-</style></head>
+main h2{color:#e5ca86;font:600 23px/1.3 Georgia;margin:28px 0 12px}main summary{overflow-wrap:anywhere}main a,main button{box-sizing:border-box;max-width:100%}</style></head>
 <body><header><button data-lang="de">DE</button><button data-lang="en">EN</button><button data-lang="ro">RO</button><span aria-hidden="true">◇ ◆ ◇</span><h1></h1></header>
 <main></main><footer>Culture grows when we share it.</footer>
-<script src="../share.js?v=86"></script><script src="../favourites.js?v=92"></script><script src="../recipes/journal.js?v=107"></script>
+<script src="../share.js?v=86"></script><script src="../favourites.js?v=94"></script><script src="../recipes/journal.js?v=107"></script>
 <script>
 const guideRows=[
- ["masa-mea","Masa mea · Mein Tisch","Masa mea · My table","Masa mea · Preferate","Tippe beim Rezept, Wein oder Ort auf den Stern. Im Menü unter Masa mea findest du deine Favoriten, das Kochtagebuch, deine Dinner und die Einkaufsliste. Unter „Meine Menüs“ kannst du gespeicherte Pläne erneut öffnen, anpassen und als Kopie speichern. Unter „Meine Dinner“ siehst du erhaltene Einladungen und die Antworten deiner Gäste. Im Menüplaner erstellst du pro Gast einen persönlichen Link. Antworten geht ohne Konto. Gastfavoriten bleiben lokal. Melde dich zuerst per E-Mail an. Im Profil kannst du anschließend ein Passwort festlegen. Der E-Mail-Code bleibt verfügbar.","Tap the star on a recipe, wine or place. Open Masa mea from the menu to find your favourites, journal, dinners and shopping list. Open a saved menu in My menus, adjust it and save a copy. My dinners shows invitations and guest replies. Create one link per guest in the menu planner. Guests can reply without signing in. Guest favourites stay local. Sign in by email first. You can then set a password in your profile. Email codes remain available.","Apasă pe steaua unei rețete, a unui vin sau a unui loc. În Masa mea găsești favoritele, jurnalul, cinele și lista de cumpărături. În „Meniurile mele” poți redeschide, modifica și copia planurile salvate. În „Cinele mele” vezi invitațiile și răspunsurile. Creează în planificator un link pentru fiecare invitat. Poți răspunde fără cont. Fără cont, favoritele rămân aici. Autentifică-te mai întâi prin e-mail. Apoi poți seta o parolă în profil. Codul prin e-mail rămâne disponibil.","Mein Tisch","My table","Masa mea"],
+ [
+  "masa-mea",
+  "Masa mea · Mein Tisch",
+  "Masa mea · My table",
+  "Masa mea · Preferate",
+  "Mit dem Stern merkst du dir Rezepte, Weine und Orte. Ohne Anmeldung bleiben Favoriten auf diesem Gerät. Melde dich per E-Mail an, um sie abzugleichen. Im Profil kannst du zusätzlich ein Passwort festlegen.",
+  "Star recipes, wines and places to save them on this device. Sign in by email to sync your favourites. You can also set a password in your profile.",
+  "Apasă pe stea pentru a salva rețete, vinuri și locuri pe acest dispozitiv. Autentifică-te prin e-mail pentru a sincroniza favoritele. Poți adăuga și o parolă în profil.",
+  "Mein Tisch",
+  "My table",
+  "Masa mea"
+ ],
  [
   "recipes",
   "Rezepte & Warenkunde",
@@ -39,48 +50,84 @@ const guideRows=[
   "Ein Menü planen",
   "Plan a menu",
   "Planifică meniul",
-  "Wähle Gerichte und Beilagen, Personenanzahl und Servierzeit. Der Zeitplan ordnet die Schritte. Mit „Schritt erledigt“ meldest du, wenn du früher fertig bist.",
-  "Choose dishes, sides, servings and a serving time. Follow the timeline and tap “Step done” when you finish early.",
-  "Alege preparatele, garniturile, porțiile și ora mesei. Urmează programul și apasă „Pas gata” dacă termini mai devreme.",
+  "Wähle Gerichte, Beilagen, Portionen und Servierzeit. Der Zeitplan zeigt dir, wann du beginnen solltest. Gespeicherte Pläne kannst du unter „Meine Menüs“ anpassen oder als Kopie speichern.",
+  "Choose dishes, sides, servings and a serving time. The schedule shows when to start. Open saved plans under My menus to edit them or save a copy.",
+  "Alege preparatele, garniturile, porțiile și ora servirii. Programul îți arată când să începi. În „Meniurile mele” poți modifica planurile salvate sau crea o copie.",
   "Menü planen",
   "Plan a menu",
   "Planifică meniul"
- ],
- [
-  "shopping",
-  "Hai la piață! · Einkaufen",
-  "Hai la piață! · Shopping",
-  "Hai la piață! · Cumpărături",
-  "Speichere deine Einkaufsliste im Menüplaner. Mit Konto wird sie beim Öffnen synchronisiert. Wähle dein Dinner und übernimm offene Zutaten, um mit deinem Co-Host einzukaufen. Weise offene Artikel pro Geschäft oder einzeln zu. „Mein Einkauf“ zeigt deinen Teil. Wähle Deutsch mit Rumänisch oder Russisch. Im Planer findest du auch Listonic und Apple Erinnerungen. Bring! importiert die Rezepte einzeln.",
-  "Save your list in the planner. Sign in to sync it when opened. Select your dinner and add remaining items to shop with your co-host. Assign items by shop or individually. Select “My items” for your share. Pair German with Romanian or Russian. The planner also offers Listonic and Apple Reminders. Bring! imports one recipe at a time.",
-  "Salvează lista în planificator. Dacă ești conectat, lista se sincronizează la deschidere. Alege cina și adaugă ingredientele rămase pentru a face cumpărături împreună cu cealaltă gazdă. Atribuie articolele pe magazine sau individual. Alege „Ale mele” pentru partea ta. Combină germana cu româna sau rusa. Ai și opțiuni pentru Listonic și Mementouri Apple. Bring! importă separat fiecare rețetă.",
-  "Einkaufsliste ansehen",
-  "View shopping list",
-  "Vezi lista"
  ],
  [
   "menu",
   "Gäste einladen",
   "Invite guests",
   "Invită oaspeți",
-  "Wähle im Planer einen zukünftigen Termin und „Gäste einladen“. Die Vorschau zeigt dein Menü. Persönliche Links und Antworten erfordern den aktivierten Einladungsdienst.",
-  "Choose a future date and “Invite guests” in the planner to preview your menu. Personal links and replies require the invitation service to be enabled.",
-  "Alege o dată viitoare și „Invită oaspeți” în planificator pentru a vedea meniul. Linkurile personale și răspunsurile necesită activarea serviciului de invitații.",
+  "Wähle im Menüplaner einen zukünftigen Termin und „Gäste einladen“. Ergänze Ort und Wein. Teile pro Gast einen eigenen Link, etwa per WhatsApp. Gäste können ohne Konto zusagen, absagen oder anbieten, beim Kochen zu helfen.",
+  "Choose a future date in the planner and select “Invite guests”. Add a place and wine. Send each guest a separate link, for example via WhatsApp. Guests can accept, decline or offer to cook without an account.",
+  "Alege o dată viitoare în planificator și apasă „Invită oaspeți”. Adaugă locul și vinul. Trimite fiecărui invitat un link separat, de exemplu prin WhatsApp. Invitații pot confirma, refuza sau oferi ajutor la gătit fără cont.",
   "Einladung vorbereiten",
   "Prepare invitation",
   "Pregătește invitația"
  ],
  [
-  "menu",
+  "dinner",
+  "Antworten & Co-Host",
+  "Replies & co-host",
+  "Răspunsuri și co-gazdă",
+  "Unter „Meine Dinner“ siehst du Zusagen und Kochhilfe. Dort kannst du das Menü ändern und eine zweite Person mit Konto einladen. Nach der Annahme sieht sie auch Gastlinks, E-Mail-Adressen und freiwillige Allergiehinweise.",
+  "Open My dinners to see who is coming and helping cook. Edit the menu or invite a co-host with an account. Once they accept, they can see guest links, email addresses and optional allergy notes.",
+  "În „Cinele mele” vezi cine participă și cine gătește. Poți modifica meniul sau invita o co-gazdă care are cont. După acceptare, co-gazda vede linkurile invitaților, adresele de e-mail și informațiile opționale despre alergii.",
+  "Meine Dinner",
+  "My dinners",
+  "Cinele mele"
+ ],
+ [
+  "shopping",
+  "Hai la piață! · Einkaufen",
+  "Hai la piață! · Shopping",
+  "Hai la piață! · Cumpărături",
+  "Speichere die Zutaten mehrerer Rezepte als private Liste. Mit Konto gleicht sie sich beim Öffnen ab. Wähle Deutsch mit Rumänisch oder Russisch. Du kannst offene Artikel kopieren oder an Listonic und Apple Erinnerungen übergeben. Bring! importiert ganze Rezepte einzeln.",
+  "Save ingredients from several recipes in a private list. Sign in to sync it when opened. Pair German with Romanian or Russian. Copy remaining items or export to Listonic or Apple Reminders. Bring! imports whole recipes one at a time.",
+  "Salvează ingredientele mai multor rețete într-o listă privată. Cu un cont, lista se sincronizează la deschidere. Combină germana cu româna sau rusa. Copiază articolele rămase sau exportă-le în Listonic ori Mementouri Apple. Bring! importă separat fiecare rețetă completă.",
+  "Einkaufsliste ansehen",
+  "View shopping list",
+  "Vezi lista"
+ ],
+ [
+  "shopping",
+  "Gemeinsam einkaufen",
+  "Shop together",
+  "Cumpărăm împreună",
+  "Wähle ein Dinner und bestätige, welche offenen Zutaten ihr teilt. Weise ein ganzes Geschäft oder einzelne Artikel zu. „Mein Einkauf“ zeigt deinen Teil. Unterscheide „Schon zu Hause“ und „im Wagen“. Die offene Liste aktualisiert sich online alle vier Sekunden.",
+  "Select a dinner and confirm the remaining ingredients to share. Assign a shop or individual items. “My items” shows your share. Mark what is already at home separately from what is in the cart. The open list syncs every four seconds online.",
+  "Alege o cină și confirmă ingredientele rămase pe care le distribui. Atribuie un magazin întreg sau articole individuale. „Ale mele” arată partea ta. Marchează separat ce ai acasă și ce ai în coș. Lista deschisă se sincronizează online la patru secunde.",
+  "Liste wählen",
+  "Choose a list",
+  "Alege lista"
+ ],
+ [
+  "dinner",
   "Zu zweit kochen",
   "Cook together",
   "Gătiți împreună",
-  "Als Gastgeber und bestätigter Co-Host öffnet ihr jeweils „Menü übernehmen & kochen“ beim Dinner. Prüft die Zutaten und wählt „Zu zweit kochen“. Der gemeinsame Stand wird automatisch geladen. Ohne Dinner öffnet ihr „Zu zweit kochen“ beim Rezept oder Menü. Unter „Namen & zweites Gerät“ erstellst du einen QR-Code. Scannt ihn mit dem zweiten Gerät. Wählt jeweils eure Person und Sprache. Lasst das erste Gerät geöffnet. Beide brauchen Internet.",
-  "Both hosts can select “Use menu & cook” in their dinner, check ingredients and choose “Cook together” to sync automatically. Without a dinner, choose “Cook together” in a recipe or menu. Create a QR code under “Names & second device” and scan it on the other device. Pick your name and language on each screen. Keep the first device open. Both need internet.",
-  "Ambele gazde aleg „Preia meniul și gătește” la cină, verifică ingredientele și aleg „Gătim împreună” pentru sincronizare automată. Fără cină, alege „Gătim împreună” la o rețetă sau în meniu. Generează codul QR la „Nume și al doilea dispozitiv” și scanează-l pe celălalt dispozitiv. Alegeți fiecare numele și limba. Primul dispozitiv trebuie să rămână deschis. Ambele au nevoie de internet.",
-  "Zum Menüplaner",
-  "Open planner",
-  "Deschide planificatorul"
+  "Öffnet beide dasselbe Dinner über „Menü übernehmen & kochen“. Prüft offene Zutaten und unklare Mengen. Mit „Zu zweit kochen“ seht ihr als Gastgeber und bestätigter Co-Host die Aufgaben, Timer und Fortschritte. Unter „Wer macht was?“ könnt ihr noch nicht begonnene Schritte tauschen. Jeder wählt seine Sprache.",
+  "Both hosts open the same dinner with “Use menu & cook”. Check missing ingredients and uncertain quantities. Choose “Cook together” to sync tasks, timers and progress. Swap unstarted steps in “Team schedule”. Each person can choose their own language.",
+  "Ambele gazde deschid aceeași cină prin „Preia meniul și gătește”. Verificați ingredientele lipsă și cantitățile neclare. „Gătim împreună” sincronizează sarcinile, cronometrele și progresul. În „Cine ce face?” puteți schimba pașii neîncepuți. Fiecare își alege limba.",
+  "Meine Dinner",
+  "My dinners",
+  "Cinele mele"
+ ],
+ [
+  "recipes",
+  "Zu zweit per QR-Code",
+  "Cook together by QR code",
+  "Gătiți împreună prin cod QR",
+  "Auch für ein einzelnes Rezept kannst du „Zu zweit kochen“ wählen. Öffne „Namen & zweites Gerät“, erstelle den QR-Code und scanne ihn am zweiten Gerät. Beide brauchen Internet. Lass das erste Gerät geöffnet.",
+  "For a single recipe, choose “Cook together”. Create a QR code under “Names & second device” and scan it on the other device. Both need internet. Keep the first device open.",
+  "Poți alege „Gătim împreună” și pentru o singură rețetă. Creează un cod QR la „Nume și al doilea dispozitiv” și scanează-l pe celălalt dispozitiv. Ambele au nevoie de internet. Lasă primul dispozitiv deschis.",
+  "Rezept wählen",
+  "Choose a recipe",
+  "Alege rețeta"
  ],
  [
   "recipes",
@@ -95,14 +142,50 @@ const guideRows=[
   "Alege o rețetă"
  ],
  [
+  "archive",
+  "Als Gast Gerichte bewerten",
+  "Rate dishes as a guest",
+  "Evaluează preparatele ca invitat",
+  "Wenn du zugesagt hast, öffne nach dem Essen deinen persönlichen Einladungslink. Du hast ab dem Termin 14 Tage Zeit für ein Feedback und freiwillig ein bis fünf Sterne je Gericht. Beide Gastgeber können deine Bewertung sehen. Gespeicherte Einladungen findest du im Archiv.",
+  "If you accepted, reopen your personal invitation link after dinner. For 14 days after the event you can leave feedback and optionally give each dish one to five stars. Both hosts can see your ratings. Saved invitations appear in the archive.",
+  "Dacă ai confirmat, redeschide linkul personal după cină. Ai 14 zile de la data cinei pentru a lăsa impresii și, opțional, între una și cinci stele pentru fiecare preparat. Ambele gazde văd evaluările tale. Invitațiile salvate apar în arhivă.",
+  "Zum Archiv",
+  "Open archive",
+  "Deschide arhiva"
+ ],
+ [
+  "archive",
+  "Dinner-Erinnerungen & Foto",
+  "Dinner memories & photo",
+  "Amintiri și fotografia cinei",
+  "Öffne im Archiv innerhalb von 14 Tagen „Erinnerungen & Bewertungen“. Foto und tatsächlich getrunkener Wein sind für beide Gastgeber sichtbar. Deine Notizen bleiben privat. Beim Speichern landen Foto, Wein, Notizen und Durchschnittsbewertungen in deinem Kochtagebuch. Speichere erneut, wenn später Stimmen dazukommen.",
+  "Within 14 days, open “Memories & ratings” in the archive. Both hosts see the photo and wine served. Your notes stay private. Saving copies the photo, wine, notes and average ratings into your journal. Save again to include later ratings.",
+  "În 14 zile de la cină, deschide „Amintiri și evaluări” în arhivă. Ambele gazde văd fotografia și vinul servit. Notițele tale rămân private. Salvarea copiază fotografia, vinul, notițele și mediile în jurnalul tău. Salvează din nou pentru evaluările ulterioare.",
+  "Dinner auswählen",
+  "Choose a dinner",
+  "Alege cina"
+ ],
+ [
   "journal",
   "Mein Kochtagebuch",
   "My cooking journal",
   "Jurnalul meu culinar",
-  "Speichere nach dem Kochen Fotos, Wein und was du nächstes Mal ändern möchtest. Der Hinweis erscheint wieder beim Rezept. Mit Konto synchronisierst du auch Fotos. Als Gast speicherst du lokal. Unter „Meine Dinner → Archiv“ kannst du 14 Tage lang deinen Rückblick mit Foto, Wein und Gästebewertungen speichern. Im Kochtagebuch kannst du das Dinner wiederholen.",
-  "Save photos, wine and ideas for next time after cooking. Your reminder appears with the recipe. Sign in to sync entries and photos. Guest entries stay local. For 14 days, open My dinners → Archive to save a photo, wine and ratings in your journal. Choose Repeat dinner to reuse the menu.",
-  "După gătit, salvează fotografii, vinul și ce ai schimba data viitoare. Nota reapare la rețetă. În cont sincronizezi însemnările și fotografiile. Fără cont, jurnalul rămâne local. Timp de 14 zile, în Cinele mele → Arhivă, poți salva fotografia, vinul și evaluările în jurnal. Alege Repetă cina pentru a refolosi meniul.",
+  "Halte nach dem Kochen Fotos, Wein und Ideen fürs nächste Mal fest. Deine Notizen zum Rezept erscheinen beim nächsten Kochen. Mit Konto werden Einträge und Fotos synchronisiert. Ohne Anmeldung bleiben sie auf diesem Gerät.",
+  "Save photos, wine and ideas for next time. Your recipe notes appear when you cook again. Sign in to sync entries and photos. Otherwise they stay on this device.",
+  "Salvează fotografii, vinul și ideile pentru data viitoare. Notițele despre rețetă reapar când gătești din nou. Cu un cont sincronizezi însemnările și fotografiile. Fără cont, ele rămân pe dispozitiv.",
   "Tagebuch öffnen",
+  "Open journal",
+  "Deschide jurnalul"
+ ],
+ [
+  "journal",
+  "Dinner wiederholen",
+  "Repeat a dinner",
+  "Repetă cina",
+  "Wähle „Dinner wiederholen“ im Archiv oder im gespeicherten Rückblick. Der Menüplaner übernimmt Gerichte, Beilagen und Personenzahl. Passe den neuen Termin an. Alte Gastlinks bleiben außen vor und es werden keine Einladungen verschickt.",
+  "Choose “Repeat dinner” in the archive or a saved memory. The planner loads the dishes, sides and headcount. Adjust the new date. Guest links are not copied and no invitations are sent.",
+  "Alege „Repetă cina” în arhivă sau în amintirea salvată. Planificatorul preia preparatele, garniturile și numărul de persoane. Ajustează data. Linkurile vechi nu sunt copiate și nu se trimit invitații.",
+  "Kochtagebuch öffnen",
   "Open journal",
   "Deschide jurnalul"
  ],
@@ -119,18 +202,6 @@ const guideRows=[
   "Descoperă locuri"
  ],
  [
-  "recipes",
-  "Gerichte und Einträge teilen",
-  "Share dishes and entries",
-  "Distribuie preparate și însemnări",
-  "Tippe in der Rezeptliste rechts unten auf das Teilen-Symbol oder beim Eintrag auf „Teilen“. Im Tagebuch wählst du ein Gericht und optional ein Foto. Teile den Link oder speichere die Bildkarte für Instagram, Facebook, WhatsApp, Viber und Telegram.",
-  "Tap the share icon at the bottom right of a recipe card or on an entry. In your journal choose one dish and an optional photo. Share the link or save the image card for Instagram, Facebook, WhatsApp, Viber or Telegram.",
-  "Apasă pictograma din dreapta jos a rețetei sau la o însemnare. În jurnal alege un preparat și opțional o fotografie. Distribuie linkul sau salvează imaginea pentru Instagram, WhatsApp ori Facebook.",
-  "Rezepte ansehen",
-  "Browse recipes",
-  "Vezi rețetele"
- ],
- [
   "wine",
   "Weine & Weingüter",
   "Wines & wineries",
@@ -141,6 +212,18 @@ const guideRows=[
   "Zur Weinwelt",
   "Explore wines",
   "Descoperă vinuri"
+ ],
+ [
+  "recipes",
+  "Gerichte und Einträge teilen",
+  "Share dishes and entries",
+  "Distribuie preparate și însemnări",
+  "Tippe in der Rezeptliste rechts unten auf das Teilen-Symbol oder beim Eintrag auf „Teilen“. Im Tagebuch wählst du ein Gericht und optional ein Foto. Teile den Link oder speichere die Bildkarte für Instagram, Facebook, WhatsApp, Viber und Telegram.",
+  "Tap the share icon at the bottom right of a recipe card or on an entry. In your journal choose one dish and an optional photo. Share the link or save the image card for Instagram, Facebook, WhatsApp, Viber or Telegram.",
+  "Apasă pictograma din dreapta jos a rețetei sau la o însemnare. În jurnal alege un preparat și opțional o fotografie. Distribuie linkul sau salvează imaginea pentru Instagram, WhatsApp ori Facebook.",
+  "Rezepte ansehen",
+  "Browse recipes",
+  "Vezi rețetele"
  ],
  [
   "community",
@@ -155,18 +238,20 @@ const guideRows=[
   "Vezi comunitatea"
  ]
 ];
+const sections={0:['Mein Tisch & Menü','My table & menu','Masa și meniul meu'],3:['Einladen & einkaufen','Inviting & shopping','Invitații și cumpărături'],7:['Kochen','Cooking','Gătit'],10:['Nach dem Dinner','After dinner','După cină'],14:['Entdecken & teilen','Discover & share','Descoperă și distribuie']};
 function showGuide(){
  const l=localStorage.getItem('dm-language'),i=({de:1,en:2,ro:3})[l]||2;
  const heading=['','Funktionsübersicht','Features','Funcționalități'][i];
  document.documentElement.lang=['','de','en','ro'][i];document.title='Hai la masă! · '+heading;
  document.querySelector('h1').textContent=heading;
- const main=document.querySelector('main'),expanded=[...main.children].map(d=>d.open);main.replaceChildren();
+ const main=document.querySelector('main'),expanded=[...main.querySelectorAll("details")].map(d=>d.open);main.replaceChildren();
  guideRows.forEach((row,j)=>{
+  if(sections[j]){const h=document.createElement('h2');h.textContent=sections[j][i-1];main.append(h)}
   const d=document.createElement('details'),s=document.createElement('summary'),num=document.createElement('b'),p=document.createElement('p');
   num.textContent=String(j+1).padStart(2,'0');num.setAttribute('aria-hidden','true');s.append(num,row[i]);p.textContent=row[i+3];
   const journal=row[0]==='journal'&&window.hlmJournal;
   const a=document.createElement(journal?'button':'a');
-  if(journal)a.onclick=()=>hlmJournal.access().click();else a.href='../'+(row[0]==='journal'?'recipes':row[0])+'/index.html';
+  if(journal)a.onclick=()=>hlmJournal.access().click();else if(row[0]==='archive'||row[0]==='dinner')a.href='../menu/dinner.html'+(row[0]==='archive'?'?view=past':'');else a.href='../'+(row[0]==='journal'?'recipes':row[0])+'/index.html';
   a.textContent=row[i+6];d.open=expanded[j]??(j===0);d.append(s,p,a);main.append(d)
  })
 }

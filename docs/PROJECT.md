@@ -594,3 +594,7 @@ Nach 091 und 106 einmal docs/sql/107-dinner-memories.sql in Supabase ausführen.
 - Nach 14 Tagen endet der Zugriff auf den Rückblick. Die gemeinsame Datei entfällt mit der normalen Bereinigung des Dinners. Bereits gesicherte private Einträge sind davon unabhängig. Die letzte Momentaufnahme kann aus dem Tagebuch bearbeitet oder gelöscht werden. Bitte vor Ablauf bei späterem Feedback erneut speichern.
 - Dinner wiederholen lädt Rezept- und Beilagen-IDs, optionale Zutaten und die Anzahl der zugesagten Personen einschließlich Gastgebern in den Planer. Vorschlag morgen 19 Uhr Ortszeit, veränderbar. Keine automatische Einladung oder Weitergabe.
 - Tests mit getrennter Gast-, Gastgeber-, Co-Host- und Drittrolle. Bewertung ändern und vergessen, privaten Text abgrenzen, Fotos und Wein speichern, Konflikt bei veralteter Version abweisen, Einladung löschen und private Kopien prüfen. Mobiler Test mit Wiederholung aus beiden Ansichten.
+
+## 108 · Funktionsübersicht
+
+SQL 107 wurde am 28.12.2026 laut Rückmeldung von Matthias ausgeführt. Die aktuelle Änderung benötigt kein weiteres SQL. Die Funktionsübersicht unter /features/index.html enthält 18 Einträge in fünf Gruppen auf Deutsch, Englisch und Rumänisch. /menu/dinner.html?view=past öffnet das Archiv direkt. Bewertungen ohne Konto erfolgen weiter über den persönlichen Gastlink. Die private Tagebuchkopie entsteht beim Speichern des Rückblicks.
