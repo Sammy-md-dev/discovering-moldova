@@ -647,7 +647,11 @@ const discard=()=>!dirty||confirm(tr('Ungespeicherte Änderungen verwerfen?','Di
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 async function rpc(kind,id,changes,version){
  const request=v=>authorized(base+'/rest/v1/rpc/admin_editor'+v,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_kind:kind,p_id:id,p_changes:changes,p_version:version})});
- let res=await request(kind==='taste'?54:47);
+ let res=await request(kind==='taste'?58:47);
+ if(kind==='taste'&&res.status===404){
+  if(changes?.guide)throw Error('SQL 058');
+  res=await request(54)
+ }
  if(kind==='taste'&&res.status===404){
   if(changes?.wine||version?.includes(':'))throw Error('SQL 054');
   res=await request(47)
@@ -961,7 +965,7 @@ function edit(root,kind,id,catalog,payload,back){
   for(const [name,input] of [[tr('Weingut','Winery','Cramă'),producer],[tr('Jahrgang','Vintage','Anul recoltei'),vintage],[tr('Rebsorten','Grapes','Soiuri de struguri'),grapes]]){
    const l=N('label',name);l.append(input);grid.append(l)
   }
-  box.append(N('p',tr('Fehlt ein Ort? Lege ihn zuerst als Ort an. Für das Weingut wähle die Kategorie Weingut. Deine Verkostungsnotiz gehört in „Meine Erfahrung“. Für die Lieblingsweine zusätzlich „Empfohlen“ markieren.','Create missing places first. Give the producer the Winery category. Add tasting notes under My experience and mark recommended for favourites.','Adaugă mai întâi locurile lipsă. Alege categoria Cramă pentru producător. Scrie notele în Experiența mea și bifează recomandarea pentru favorite.')));
+  box.append(N('p',tr('Fehlt ein Ort? Lege ihn zuerst als Ort an. Für das Weingut wähle die Kategorie Weingut. Deine eigene Empfehlung gehört in „Meine Erfahrung“. Für die Lieblingsweine zusätzlich „Empfohlen“ markieren.','Create missing places first. Give the producer the Winery category. Add your recommendation under My experience and mark recommended for favourites.','Adaugă mai întâi locurile lipsă. Alege categoria Cramă pentru producător. Scrie recomandarea în Experiența mea și bifează recomandarea pentru favorite.')));
   const picks=[];
   for(const [purpose,name] of [['buy',tr('Wo kaufen?','Where to buy','De unde cumpăr?')],['drink',tr('Wo trinken?','Where to drink','Unde pot degusta?')],['seen',tr('Hier gesehen','Spotted at','Văzut la')]]){
    const d=N('details'),head=N('summary'),q=N('input'),list=N('div');
@@ -982,6 +986,49 @@ function edit(root,kind,id,catalog,payload,back){
  }
  const main=group(parent,before,form);
  if(payload.wine)form.elements.namedItem('entry_type').disabled=true;
+ if(payload.guide){
+  const g=payload.guide,section=N('section'),grid=()=>{const x=N('div');x.className='ed-grid';return x};
+  form.append(section);
+  function field(box,caption,v='',type='text'){
+   const l=N('label',caption),i=N(type==='area'?'textarea':type==='select'?'select':'input');
+   if(i.tagName==='INPUT')i.type=type;if(type==='area'){l.className='wide';i.rows=3}
+   i.value=v||'';l.append(i);box.append(l);return i
+  }
+  const texts=(box,o,label)=>['de','en','ro'].map(k=>[k,field(box,label+' · '+k.toUpperCase(),o[k],'area')]);
+  const values=arr=>Object.fromEntries(arr.map(([k,i])=>[k,i.value.trim()]));
+  if(payload.wine){
+   const note=g.tasting||{},box=grid();section.append(N('h3',tr('Verkostungsnotiz des Weinguts · Kurzfassung','Winery tasting note · summary','Nota cramei · rezumat')),box);
+   const yr=field(box,tr('Bezugsjahrgang oder NV','Source vintage or NV','Anul sursei sau NV'),note.year),url=field(box,tr('Originalquelle (HTTPS)','Source (HTTPS)','Sursa (HTTPS)'),note.source,'url');
+   const notes=texts(box,note,tr('Zusammenfassung','Summary','Rezumat'));
+   section.append(N('small',tr('Bei abweichendem Flaschenjahrgang wird die Notiz ausgeblendet.','Hidden if the bottle vintage differs.','Ascunsă dacă anul vinului diferă.')));
+   tasks.push(out=>{const n={year:yr.value.trim(),source:url.value.trim(),...values(notes)};out.guide={dishes:[],tasting:Object.values(n).some(Boolean)?n:null}})
+  }else{
+   const list=N('div'),type=form.elements.namedItem('entry_type');
+   const toggle=()=>section.hidden=type?.value!=='place'&&!list.children.length;
+   type?.addEventListener('change',toggle);
+   function add(o={}){
+    const row=N('fieldset'),box=grid();row.style.cssText='min-width:0;margin:12px 0;border:1px solid #87934e;border-radius:8px';row.append(box);list.append(row);
+    const name=field(box,tr('Name auf der Karte','Menu name','Denumirea din meniu'),o.name);
+    const recipe=field(box,tr('Rezept','Recipe','Rețetă'),'','select');option(recipe,'','—');
+    for(const r of catalog.recipes)option(recipe,r.id,r.title);recipe.value=o.recipe||'';
+    const requireName=()=>name.required=!recipe.value;recipe.onchange=requireName;requireName();
+    const date=field(box,tr('Besuch','Visit','Vizită'),o.date,'date'),price=field(box,tr('Preis · MDL','Price · MDL','Preț · MDL'),o.price,'number');price.min=0;price.step='0.01';
+    const desc=texts(box,o,tr('Was mir daran gefällt','Why I like it','Ce îmi place'));
+    const photo=field(box,tr('Foto','Photo','Foto'),o.photo);photo.readOnly=true;photoField(photo.parentElement,photo,'image_url',save,form);
+    row.append(N('h4',tr('Meine Weinempfehlung','My wine pairing','Vinuri recomandate de mine')));
+    const wines=(catalog.bottles||[]).map(w=>{
+     const i=field(row,w.title+(w.published?'':' · '+tr('Entwurf','Draft','Ciornă')),'','checkbox');i.checked=o.wines?.includes(w.id)||false;return [w.id,i]
+    });
+    row.append(button(tr('Gericht entfernen','Remove dish','Șterge preparatul'),()=>{if(confirm(tr('Gericht entfernen?','Remove dish?','Ștergi preparatul?'))){row.remove();dirty=true;toggle()}}));
+    row.read=()=>({name:name.value.trim()||recipe.selectedOptions[0].textContent,recipe:recipe.value,date:date.value,price:price.value,photo:photo.value,...values(desc),wines:wines.filter(x=>x[1].checked).map(x=>x[0])});
+    return name
+   }
+   section.append(N('h3',tr('Was ich hier gerne esse','What I love to eat here','Ce îmi place să mănânc aici')),list,button(tr('+ Gericht','+ Dish','+ Preparat'),()=>{dirty=true;add().focus()}));
+   g.dishes.forEach(add);toggle();
+   tasks.push(out=>{out.guide={dishes:Array.from(list.children,r=>r.read()),tasting:null}})
+  }
+ }
+
  for(const tbl of Object.keys(fields).filter(x=>x!==parent).sort((a,b)=>['recipe_ingredients','recipe_steps','recipe_content'].indexOf(a)-['recipe_ingredients','recipe_steps','recipe_content'].indexOf(b))){
   const section=N('section');form.append(section);section.append(N('h3',title(tbl)));
   const rows=data[tbl]||[];
