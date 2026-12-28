@@ -36,14 +36,19 @@ footer{text-align:center;background:#123c38;padding:24px 12px}
 #account89 button{margin:5px 8px 0 0}
 #account89 button[type=submit]{background:#722244}
 #account89 [role=status]{color:#e5ca86}
+#profile91 summary img{vertical-align:middle;border-radius:50%;object-fit:cover;width:56px;height:56px;margin-right:12px}
+#profile91 summary span{overflow-wrap:anywhere}
+#profile91 button{margin:4px 8px 4px 0}
+#profile91 button[type=submit]{background:#722244}
+#profile91 form{padding-bottom:10px}
 </style></head>
 <body><header><button data-lang="de">DE</button><button data-lang="en">EN</button><button data-lang="ro">RO</button><span aria-hidden="true">◇ ◆ ◇</span><h1>Masa mea</h1><p id="sub"></p></header>
-<main id="masa88"><section id="account89"></section>
+<main id="masa88"><section id="account89"></section><section id="profile91"></section>
 <h2 id="favTitle"></h2><div id="filters"></div><div id="saved"></div><a id="browse"></a>
 <h2 id="toolsTitle"></h2><div class="links" id="tools"></div>
 <details><summary id="opts"></summary><div id="settings"></div></details><p id="privacy"></p>
 </main><footer>Culture grows when we share it.</footer>
-<script src="../favourites.js?v=89"></script><script src="../share.js?v=86"></script><script src="../recipes/journal.js?v=85"></script>
+<script src="../favourites.js?v=91"></script><script src="../share.js?v=86"></script><script src="../recipes/journal.js?v=91"></script>
 <script>
 (()=>{
  const {button,all,url,t}=hlmFavourites,$=id=>document.getElementById(id);
@@ -81,7 +86,7 @@ footer{text-align:center;background:#123c38;padding:24px 12px}
   $('favTitle').textContent=t('Meine Favoriten','My favourites','Preferatele mele');
   $('toolsTitle').textContent=t('Meine Küche','My kitchen','Bucătăria mea');
   $('opts').textContent=t('Einstellungen','Settings','Setări');
-  $('privacy').textContent=t('Ohne Anmeldung bleiben Favoriten in diesem Browser. Deine Einstellungen bleiben immer lokal.','Guest favourites stay in this browser. Settings always stay local.','Fără autentificare, favoritele rămân în acest browser. Setările rămân întotdeauna locale.');
+  $('privacy').textContent=t('Ohne Anmeldung bleiben Favoriten in diesem Browser. Mit Konto werden Profil und Kochtagebuch samt Fotos abgeglichen. Kücheneinstellungen bleiben lokal.','Guest favourites stay in this browser. Sign in to sync your profile and journal including photos. Kitchen settings stay local.','Fără autentificare, favoritele rămân în acest browser. Profilul și jurnalul cu poze se sincronizează în cont. Setările de gătit rămân locale.');
   const settings=$('settings');settings.replaceChildren();
   function field(text,key,def,values){
    const label=n('label',text),x=n(values?'select':'input');label.append(x);settings.append(label);

@@ -48,6 +48,7 @@ async function reconcile(){
   if(remote.has(k))set(k,remote.get(k));else localStorage.removeItem(k)
  }
  refresh();say(()=>t('Favoriten synchronisiert','Favourites synced','Favorite sincronizate'))
+ if(window.hlmJournal){try{await hlmJournal.reconcile91(uid,token,rest);say(()=>t('Favoriten, Profil und Tagebuch synchronisiert','Favourites, profile and journal synced','Favorite, profil și jurnal sincronizate'))}catch{say(()=>t('Favoriten synchronisiert. Profil und Tagebuch warten auf den Abgleich.','Favourites synced. Profile and journal sync pending.','Favorite sincronizate. Profilul și jurnalul așteaptă sincronizarea.'))}}
 }
 async function sync(){
  if(!owner())return;
@@ -70,9 +71,10 @@ function importGuest(){
 }
 async function logout(){
  const uid=owner(),root=scope();if(!uid)return;
- if(keys(root).some(k=>JSON.parse(get(k))?.pending)&&!confirm(t('Noch nicht synchronisierte Änderungen beim Abmelden verwerfen?','Discard unsynced changes on sign out?','Renunți la modificările nesincronizate la deconectare?')))return;
+ if((keys(root).some(k=>JSON.parse(get(k))?.pending)||await window.hlmJournal?.pending(uid).catch(()=>true))&&!confirm(t('Noch nicht synchronisierte Änderungen beim Abmelden verwerfen?','Discard unsynced changes on sign out?','Renunți la modificările nesincronizate la deconectare?')))return;
  try{await (await auth()).signOut({scope:'local'})}catch{}
  if(uid&&uid===owner())localStorage.removeItem(storageKey);
+ if(uid)await window.hlmJournal?.clear91(uid).catch(()=>{});
  if(uid)keys(root).forEach(k=>localStorage.removeItem(k));
  notice=()=>'';render();refresh()
 }
@@ -120,7 +122,9 @@ async function send(form,email,btn){
  finally{busy=btn.disabled=false}
 }
 function render(){
+ window.hlmJournal?.invalidate91();
  if(!box)return;
+ window.hlmJournal?.profile91(owner()).catch(()=>{});
  box.replaceChildren();
  if(owner()){
   box.append(node('strong',JSON.parse(get(storageKey)).user.email));
@@ -131,7 +135,7 @@ function render(){
   email.type='email';email.autocomplete='email';email.required=true;label.append(email);
   const btn=node('button',t('Anmeldelink senden','Send sign-in link','Trimite linkul'));btn.type='submit';
   form.append(label,btn);form.onsubmit=e=>{e.preventDefault();send(form,email.value.trim(),btn)};
-  d.append(node('summary',t('Anmelden & Favoriten synchronisieren','Sign in & sync favourites','Autentificare și sincronizare')),node('p',t('Freiwillig und ohne Passwort. Beim ersten Anmelden entsteht dein Konto. Deine lokalen Sterne werden übernommen. Öffne den Link im selben Browser. In der installierten App den E-Mail-Code verwenden, falls vorhanden.','Optional and passwordless. First sign-in creates an account and imports local stars. Open the link in the same browser. In the installed app use the email code if available.','Opțional, fără parolă. Prima autentificare creează contul și importă favoritele locale. Deschide linkul în același browser. În aplicația instalată folosește codul dacă este disponibil.')),form);box.append(d)
+  d.append(node('summary',t('Anmelden & Favoriten synchronisieren','Sign in & sync favourites','Autentificare și sincronizare')),node('p',t('Freiwillig und ohne Passwort. Beim ersten Anmelden entsteht dein Konto. Deine lokalen Sterne werden übernommen. Neue Tagebucheinträge und Fotos werden in deinem Konto gespeichert. Öffne den Link im selben Browser. In der installierten App den E-Mail-Code verwenden, falls vorhanden.','Optional and passwordless. First sign-in creates an account and imports local stars. New journal entries and photos are stored in your account. Open the link in the same browser. In the installed app use the email code if available.','Opțional, fără parolă. Prima autentificare creează contul și importă favoritele locale. Însemnările și pozele noi sunt salvate în cont. Deschide linkul în același browser. În aplicația instalată folosește codul dacă este disponibil.')),form);box.append(d)
  }
  const p=node('p',notice());p.setAttribute('role','status');box.append(p)
 }
@@ -153,5 +157,5 @@ window.addEventListener('online',sync);
 window.addEventListener('storage',e=>{if(e.key===storageKey){notice=()=>'';render();refresh();sync()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 document.querySelectorAll('[data-lang]').forEach(x=>x.addEventListener('click',()=>setTimeout(render,0)));
-start()
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()
 })();

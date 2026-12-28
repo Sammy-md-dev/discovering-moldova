@@ -6,19 +6,21 @@ const lang=()=>localStorage.getItem('dm-language')||'en';
 const tr=l=>(de,en,ro)=>({de,en,ro})[l]||en;
 const title=t=>t('Mein Kochtagebuch','My cooking journal','Jurnalul meu culinar');
 const day=(d,l)=>new Date(d).toLocaleDateString(l,{day:'numeric',month:'long',year:'numeric'});
-const privacy=t=>t('Nur in diesem Browser auf diesem Gerät. Wer ihn nutzt, kann Einträge lesen. Beim Löschen der Websitedaten gehen sie verloren.','Stored only in this browser on this device. Anyone using it can read entries. Clearing site data removes them.','Doar în acest browser pe acest dispozitiv. Oricine îl folosește poate citi jurnalul. Ștergerea datelor site-ului elimină jurnalul.');
+const privacy=t=>owner()?t('Du speicherst Einträge und Fotos privat in deinem Konto. Den Abgleich siehst du unter Masa mea.','Private journal including photos. Check sync in Masa mea.','Jurnal privat cu fotografii. Verifică sincronizarea în Masa mea.'):t('Nur in diesem Browser auf diesem Gerät. Wer ihn nutzt, kann Einträge lesen. Beim Löschen der Websitedaten gehen sie verloren.','Stored only in this browser on this device. Anyone using it can read entries. Clearing site data removes them.','Doar în acest browser pe acest dispozitiv. Oricine îl folosește poate citi jurnalul. Ștergerea datelor site-ului elimină jurnalul.');
 const failure=t=>t('Speicher nicht verfügbar. Freien Platz und Browser-Einstellungen prüfen.','Storage unavailable. Check free space and browser settings.','Stocare indisponibilă. Verifică spațiul liber și setările browserului.');
-let db;
-function open(){
- if(!db)db=new Promise((ok,no)=>{
-  const req=indexedDB.open('hlm-kitchen-journal',1);
+// Guest entries stay in the original database. Signed-in data is partitioned by uid.
+const owner=()=>window.hlmFavourites?.owner()||'';
+const dbs=new Map();
+function open(uid=owner()){
+ if(!dbs.has(uid))dbs.set(uid,new Promise((ok,no)=>{
+  const req=indexedDB.open('hlm-kitchen-journal'+(uid?'-'+uid:''),1);
   req.onupgradeneeded=()=>{req.result.createObjectStore('entries',{keyPath:'id'});req.result.createObjectStore('photos')};
   req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)
- }).catch(e=>{db=null;throw e});
- return db
+ }).catch(e=>{dbs.delete(uid);throw e}));
+ return dbs.get(uid)
 }
-async function run(fn,write=false){
- const connection=await open();
+async function run(fn,write=false,uid=owner()){
+ const connection=await open(uid);
  return new Promise((ok,no)=>{
   const tx=connection.transaction(['entries','photos'],write?'readwrite':'readonly');
   tx.onabort=()=>no(tx.error);let req;
@@ -26,8 +28,137 @@ async function run(fn,write=false){
   tx.oncomplete=()=>ok(req?.result)
  })
 }
-const entries=async()=> (await run(a=>a.getAll())).sort((a,b)=>b.date-a.date);
-const pictures=id=>run((a,p)=>p.get(id)).then(x=>x||[]);
+const records=uid=>run(a=>a.getAll(),false,uid);
+const entries=async(uid=owner())=>(await records(uid)).filter(r=>r.id!=='@profile'&&!r.removed).sort((a,b)=>b.date-a.date);
+const pictures=(id,uid=owner())=>run((a,p)=>p.get(id),false,uid).then(x=>x||[]);
+const changed=()=>window.dispatchEvent(new Event('masa-change'));
+async function saveRow(data,photos,uid){
+ if(uid!==owner())throw Error('account changed');
+ if(uid&&photos.reduce((sum,b)=>sum+b.size,0)>8500000)throw Error('size');
+ const row=uid?{...data,revision:crypto.randomUUID(),pending:true}:data;
+ await run((a,p)=>{a.put(row);p.put(photos,row.id)},true,uid);
+ if(uid)changed()
+}
+const asURL=blob=>new Promise((resolve,reject)=>{
+ const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob)
+});
+const fromURL=s=>{
+ if(typeof s!=='string'||!s.startsWith('data:image/jpeg;base64,'))throw Error('image');
+ return new Blob([Uint8Array.from(atob(s.split(',')[1]),x=>x.charCodeAt(0))],{type:'image/jpeg'})
+};
+const item=id=>id==='@profile'?'profile':'journal:'+id;
+function apply(uid,id,revision,row,images){
+ return run((a,p)=>{
+  const req=a.get(id);
+  req.onsuccess=()=>{
+   if(uid!==owner()||req.result?.revision!==revision)return;
+   if(row){a.put(row);if(images)p.put(images,id)}
+   else{a.delete(id);p.delete(id)}
+  }
+ },true,uid)
+}
+async function reconcile91(uid,token,rest){
+ const table='masa_private91',query=table+'?owner_id=eq.'+uid;
+ const guard=()=>{if(!uid||uid!==owner())throw Error('account changed')};
+ const local=new Map((await records(uid)).map(r=>[item(r.id),r]));
+ const remote=new Map();
+ for(let offset=0;;){
+  guard();const rows=await rest(query+'&select=item,revision&order=item.asc&limit=100&offset='+offset,token);
+  for(const r of rows)remote.set(r.item,r.revision);
+  offset+=rows.length;if(rows.length<100)break
+ }
+ for(const key of new Set([...local.keys(),...remote.keys()])){
+  guard();
+  const old=local.get(key),rev=remote.get(key),id=key==='profile'?'@profile':key.slice(8);
+  const url=query+'&item=eq.'+encodeURIComponent(key);
+  if(old?.pending){
+   if(old.removed){
+    await rest(url,token,'DELETE');await apply(uid,id,old.revision);continue
+   }
+   const {pending,revision,...data}=old;
+   const photos=await Promise.all((await pictures(id,uid)).map(asURL));guard();
+   if((await run(a=>a.get(id),false,uid))?.revision!==revision)continue;
+   await rest(table+'?on_conflict=owner_id,item',token,'POST',{owner_id:uid,item:key,revision,payload:{data,photos}});
+   await apply(uid,id,revision,{...data,revision});continue
+  }
+  if(!rev){await apply(uid,id,old.revision);continue}
+  if(old?.revision===rev)continue;
+  const [rec]=await rest(url+'&select=revision,payload',token);guard();
+  if(!rec)continue;
+  const {data,photos}=rec.payload;
+  if(data.id!==id||(!Array.isArray(data.dishes)&&key!=='profile')||!Array.isArray(photos)||photos.length>3)throw Error('record');
+  await apply(uid,id,old?.revision,{...data,pending:false,removed:false,revision:rec.revision},photos.map(fromURL))
+ }
+ guard();
+ document.querySelectorAll('dialog.j83[open]').forEach(d=>d.dispatchEvent(new Event('synced91')));
+ await profile91(uid)
+}
+async function clear91(uid){
+ if(uid)await run((a,p)=>{a.clear();p.clear()},true,uid)
+}
+async function profile91(uid,force=false){
+ const host=document.getElementById('profile91');if(!host)return;
+ if(!uid||owner()!==uid){if(!owner())host.replaceChildren();return}
+ const [current,guest]=await Promise.all([run(a=>a.get('@profile'),false,uid),entries('')]);
+ if(owner()!==uid||(!force&&host.querySelector('details[open]')))return;
+ const t=tr(lang()),data=current&&!current.removed?current:{};
+ const section=n('details'),head=n('summary'),form=n('form'),name=n('input'),locale=n('select'),file=n('input'),avatar=n('img'),status=n('p');
+ head.append(n('span',data.name||t('Mein Profil','My profile','Profilul meu')));
+ let photo=data.photo||'';
+ function display(){avatar.hidden=!photo;if(photo)avatar.src=photo;else avatar.removeAttribute('src')}
+ avatar.alt='';display();head.prepend(avatar);
+ function field(txt,x){const label=n('label',txt);label.append(x);form.append(label)}
+ name.maxLength=70;name.autocomplete='nickname';name.value=data.name||'';
+ field(t('Anzeigename','Display name','Nume afișat'),name);
+ for(const [key,value] of [['de','Deutsch'],['en','English'],['ro','Română']])locale.add(new Option(value,key));
+ locale.value=data.language||lang();field(t('Bevorzugte Sprache','Preferred language','Limba preferată'),locale);
+ file.type='file';file.accept='image/*';field(t('Profilbild','Profile photo','Fotografie de profil'),file);
+ const submit=n('button',t('Profil speichern','Save profile','Salvează profilul'));
+ submit.type='submit';file.onchange=async()=>{
+  if(!file.files[0])return;
+  submit.disabled=true;
+  try{photo=await asURL(await compress(file.files[0],320));display()}
+  catch{status.textContent=failure(t)}finally{submit.disabled=false;file.value=''}
+ };
+ form.append(button(t('Foto entfernen','Remove photo','Elimină fotografia'),()=>{photo='';display()}),submit);
+ form.onsubmit=async e=>{
+  e.preventDefault();submit.disabled=true;
+  try{
+   await saveRow({id:'@profile',name:name.value.trim(),language:locale.value,photo},[],uid);
+   if(locale.value!==lang())document.querySelector('[data-lang="'+locale.value+'"]')?.click();
+   await profile91(uid,true)
+  }catch{submit.disabled=false;status.textContent=failure(t)}
+ };
+ section.append(head,n('p',t('Nur für dich sichtbar.','Only visible to you.','Vizibil doar pentru tine.')),form,status);
+ const imported=new Set((await records(uid)).map(r=>r.id));
+ if(owner()!==uid)return;
+ const remaining=guest.filter(r=>!imported.has(r.id));
+ if(remaining.length){
+  const copy=button(t('Gasttagebuch kopieren','Copy guest journal','Copiază jurnalul local')+' · '+remaining.length,async()=>{
+   if(!confirm(t('Lokale Einträge mit Fotos in dein Konto kopieren? Das Original bleibt auf diesem Gerät.','Copy guest entries and photos to your account? Originals stay on this device.','Copiezi în cont însemnările locale și pozele? Originalele rămân aici.')))return;
+   copy.disabled=true;
+   try{
+    for(const entry of remaining){
+     if(await run(a=>a.get(entry.id),false,uid))continue;
+     await saveRow(entry,await pictures(entry.id,''),uid)
+    }
+    copy.remove();status.textContent=t('Kopiert.','Copied.','Copiat.')
+   }catch{status.textContent=failure(t);copy.disabled=false}
+  });
+  section.append(copy)
+ }
+ if(!force&&data.language&&['de','en','ro'].includes(data.language)&&localStorage.getItem('pref91:'+uid)!==data.language){
+  localStorage.setItem('pref91:'+uid,data.language);
+  if(lang()!==data.language)document.querySelector('[data-lang="'+data.language+'"]')?.click()
+ }
+ host.dataset.uid=uid;host.replaceChildren(section)
+}
+window.addEventListener('storage',e=>{if(e.key==='masa-session89'||!e.key)invalidate91()});
+function invalidate91(){
+ document.querySelectorAll('dialog.j83').forEach(d=>{if(d.dataset.uid!==owner())d.close()});
+ document.querySelectorAll('.hint83').forEach(x=>x.remove());
+ const host=document.getElementById('profile91');if(host&&host.dataset.uid!==owner())host.replaceChildren()
+}
 function dishes(steps){
  const map=new Map();
  for(const s of steps)if(!map.has(s.slug))map.set(s.slug,{slug:s.slug,title:s.title,count:s.count,notes:'',next:'',taste:''});
@@ -54,7 +185,7 @@ dialog.j83{box-sizing:border-box;width:min(630px,96vw);max-width:96vw;max-height
 `);document.head.append(css);
 function modal(t,heading){
  const d=n('dialog'),head=n('div'),body=n('div'),urls=[];
- d.className='j83';head.className='head';body.className='pad';d.setAttribute('aria-label',heading);
+ d.dataset.uid=owner();d.className='j83';head.className='head';body.className='pad';d.setAttribute('aria-label',heading);
  const close=button('×',()=>d.close());close.setAttribute('aria-label',t('Schließen','Close','Închide'));
  head.append(n('h2',heading),close);d.append(head,body);document.body.append(d);
  const clear=()=>{urls.splice(0).forEach(u=>URL.revokeObjectURL(u))};
@@ -62,11 +193,11 @@ function modal(t,heading){
  d.showModal();
  return {d,body,clear,image(blob){const img=n('img');img.alt=t('Mein Gericht','My dish','Preparatul meu');img.src=URL.createObjectURL(blob);urls.push(img.src);return img}}
 }
-async function compress(file){
+async function compress(file,size=1440){
  const img=new Image(),url=URL.createObjectURL(file);
  try{
   img.src=url;await img.decode();
-  const c=n('canvas'),s=Math.min(1,1440/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=n('canvas'),s=Math.min(1,size/Math.max(img.naturalWidth,img.naturalHeight));
   c.width=Math.max(1,Math.round(img.naturalWidth*s));c.height=Math.max(1,Math.round(img.naturalHeight*s));
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   return await new Promise((ok,no)=>c.toBlob(blob=>blob?ok(blob):no(Error()),'image/jpeg',.84))
@@ -123,7 +254,7 @@ function edit(entry,l,photos=[],saved){
  form.onsubmit=async e=>{
   e.preventDefault();if(save.disabled)return;save.disabled=true;
   const data={...entry,dishes:dishFields.map(get=>get()),people:people.value.trim(),wine:wine.value.trim(),plan:plan.value,actual:actual.value,images:photos.length};
-  try{await run((a,p)=>{a.put(data);p.put(photos,data.id)},true)}
+  try{await saveRow(data,photos,d.dataset.uid)}
   catch{message.textContent=failure(t);save.disabled=false;return}
   d.close();if(saved)saved();else historyView(l,data.id)
  }
@@ -165,11 +296,12 @@ function historyView(l=lang(),highlight){
     card.append(button(t('Bearbeiten','Edit','Editează'),async()=>{try{edit(r,l,await pictures(r.id),render)}catch{status.textContent=failure(t)}}),
      button(t('Löschen','Delete','Șterge'),async()=>{
       if(!confirm(t('Eintrag samt Fotos löschen?','Delete entry and photos?','Ștergi însemnarea și fotografiile?')))return;
-      try{await run((a,p)=>{a.delete(r.id);p.delete(r.id)},true);render()}catch{status.textContent=failure(t)}
+      try{if(d.dataset.uid!==owner())return;if(owner())await saveRow({id:r.id,removed:true},[],owner());else await run((a,p)=>{a.delete(r.id);p.delete(r.id)},true);render()}catch{status.textContent=failure(t)}
      }))
    }
   }catch{status.textContent=failure(t)}
  }
+ d.addEventListener('synced91',()=>{if(d.open&&d.dataset.uid===owner()&&!d.querySelector('details[open]'))render()});
  render()
 }
 function access(l=lang()){
@@ -197,11 +329,11 @@ async function remind(host,steps,l=lang()){
 async function finish(entry,l=lang()){
  try{
   const old=await run(a=>a.get(entry.id));
-  if(old){edit(old,l,await pictures(old.id));return}
+  if(old&&!old.removed){edit(old,l,await pictures(old.id));return}
  }catch{}
  edit(entry,l)
 }
-window.hlmJournal={draft,finish,remind,access};
+window.hlmJournal={draft,finish,remind,access,reconcile91,profile91,clear91,invalidate91,pending:async uid=>(await records(uid)).some(r=>r.pending)};
 const holder=document.getElementById('journal83');
 if(holder){
  const render=()=>holder.replaceChildren(access());

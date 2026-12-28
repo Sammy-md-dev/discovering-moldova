@@ -469,3 +469,13 @@ Technik: auth-sdk.js aus @supabase/auth-js 2.121.0 mit esbuild 0.28.2, Einstieg 
 Unter https://hailamasa.md/docs/email/index.html die Vorlage „Confirm sign up“ oder „Magic link or OTP“ auswählen. Betreff und HTML getrennt in die entsprechende Supabase-Vorlage übernehmen. Die Vorschau zeigt einen Beispielcode und inaktive Links. Der Kopierbutton verwendet die Originalvorlagen in docs/email/*.html.txt mit {{ .ConfirmationURL }} und {{ .Token }}. Die Vorlagen enthalten alle drei Sprachen. Nur die erste Mail enthält die Kurzbiografie. Die goldene Traube stammt aus der Wein-Navigation. Das App-Icon und die Traube werden per HTTPS geladen. Der Code bleibt auch bei blockierten Bildern lesbar.
 
 Versand über Resend laut Betreiber eingerichtet. Vorlagen direkt in Supabase speichern und separat mit einer neuen und einer bestehenden Adresse prüfen. Für die installierte PWA den Code verwenden. Ein Versandtest ist noch ausständig.
+
+## 91 · Rezeptkacheln und privates Kochtagebuch
+
+Rezeptliste mit vollflächigem Link, normalem Titel und getrennten Symbolen für Favorit und Teilen in einer festen unteren Zeile. Die Suche und die Beschriftung für Screenreader nutzen den Titel.
+
+Einrichtung über docs/sql/091-masa-private.sql. Erwartet werden private_rls=true, public_read=false, policies=1. SQL 089 bleibt unverändert. Ohne Migration können Kontoänderungen nur lokal vorgemerkt werden. Den erfolgreichen Abgleich unter Masa mea kontrollieren.
+
+Das Profil speichert Anzeigename, kleines Profilbild und Sprache. Die private Tabelle speichert pro Nutzer eine Profilzeile und je Kochvorgang eine Zeile mit Notizen und bis zu drei komprimierten Bildern. Keine öffentlichen Foto-URLs. Bis zu 8,5 MB Bilddaten je Eintrag vor Kodierung. IndexedDB trennt Gast und Konten. Im Profil können Gastdaten mit Bestätigung kopiert werden. Bestehende IDs werden übersprungen. Die Gastkopie bleibt erhalten. Manuelle Abmeldung entfernt den lokalen Kontocache. Bei ausstehenden Änderungen erfolgt eine Warnung. Keine Übertragung an Kochpartner.
+
+Der Abgleich erfolgt beim Öffnen, bei Änderungen, erneuter Verbindung, Rückkehr zur Seite und über „Jetzt abgleichen“. Ein Revisionsvergleich vermeidet erneutes Laden unveränderter Bilder. Bei gleichzeitiger Bearbeitung desselben Eintrags gilt die zuletzt übermittelte Änderung. Offline-Löschungen werden vorgemerkt. Test mit zwei Browserprofilen, jeweils derselben Anmeldung und einem Gastprofil durchführen.

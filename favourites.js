@@ -72,7 +72,7 @@ window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(scope())||e.ke
 window.addEventListener('pageshow',refresh);
 window.hlmFavourites={button,all,recipe,url,t,scope,owner,refresh};
 if(owner()||document.getElementById('masa88')){
- const s=n('script');s.src=new URL('masa-mea/account.js?v=89',base);document.head.append(s)
+ const s=n('script');s.src=new URL('masa-mea/account.js?v=91',base);document.head.append(s)
 }
 function start(){
  document.querySelectorAll('[data-lang]').forEach(x=>x.addEventListener('click',()=>setTimeout(refresh,0)));
