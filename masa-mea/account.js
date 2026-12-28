@@ -193,9 +193,9 @@ window.hlmPass93=uid=>{
   }
   help.textContent=t('Freiwillig. Das Passwort gilt für alle Zugänge mit dieser E-Mail-Adresse, auch für das Admincenter. Die Anmeldung per E-Mail bleibt möglich.','Optional. This password also applies to admin access with this address. Email sign-in stays available.','Opțional. Parola se aplică și accesului administrativ cu aceeași adresă. Autentificarea prin e-mail rămâne disponibilă.');
   const user=node('input');user.autocomplete='username';user.type='email';user.value=email;user.readOnly=true;form.append(user);
-  const a=input93(form,t('Neues Passwort · mindestens 12 Zeichen','New password · 12 characters minimum','Parolă nouă · minimum 12 caractere'),'password','new-password');
+  const a=input93(form,t('Neues Passwort · mindestens 8 Zeichen','New password · 8 characters minimum','Parolă nouă · minimum 8 caractere'),'password','new-password');
   const b=input93(form,t('Passwort wiederholen','Repeat password','Repetă parola'),'password','new-password');
-  a.minLength=b.minLength=12;
+  a.minLength=b.minLength=8;
   submit.textContent=t('Passwort speichern','Save password','Salvează parola');form.append(submit);
   form.onsubmit=async e=>{
    e.preventDefault();if(busy||!valid())return;
