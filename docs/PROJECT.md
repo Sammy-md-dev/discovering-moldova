@@ -537,3 +537,13 @@ Nur der Eigentümer kann löschen und Freigaben widerrufen. Co-Hosts können aus
 ## 101 · Rezeptauswahl in Einladungen
 
 Im Entwurf und bei künftigen eigenen oder mitverwalteten Dinnern unter „Dinner & Menü bearbeiten“ Rezepte direkt austauschen, ergänzen und entfernen. Die Auswahl folgt dem Menüplaner. Nach Änderungen bleiben passende Beilagen erhalten, entfallende Beilagen werden vor dem Speichern angekündigt. „Dinner speichern“ aktualisiert das bestehende Dinner über SQL 100. Gastlinks und Antworten bleiben erhalten. Die gemeinsame Einkaufsliste und Aufgaben werden nicht automatisch überschrieben. Gäste über Änderungen separat informieren.
+
+## 102 · Änderungen, erneute Zusagen und Absagen
+
+Nach SQL 100 docs/sql/102-dinner-updates.sql einmal ausführen. Erwartet dinner_changes=true, reconfirm=true, anonymous_management=false. Die neuen Bedienelemente erscheinen erst nach der Migration. Sie versendet bei der Installation keine E-Mails. Frühere Dinner-Skripte anschließend nicht erneut installieren.
+
+Bei „Dinner & Menü bearbeiten“ ist „Nur speichern“ voreingestellt. Auf den bestehenden persönlichen Links werden die aktuellen Werte und die zuletzt geänderten Felder angezeigt. Bei „Gäste über Änderungen informieren“ und „Erneute Zusage anfordern“ erfolgt vor dem Speichern eine Bestätigung. Erneute Zusage setzt ausschließlich bisherige Zusagen auf offen und lässt Absagen bestehen. Bereits geöffnete veraltete Antworten müssen neu geprüft werden. Der Gast kann eigene Angaben weiterhin löschen.
+
+Nur der Hauptgastgeber darf ein bevorstehendes Dinner endgültig absagen. Es wechselt ins Archiv und bleibt gemäß der bisherigen Frist bis 14 Tage nach dem geplanten Termin zugänglich. Kein Rückgängigmachen. Löschen bleibt ein separater Vorgang ohne Benachrichtigung.
+
+Der Versand nutzt die beim Einladen hinterlegten Empfängeradressen, das bestehende Versandlimit und den Schlüssel aus Vault. Der Resend-Status belegt keine Zustellung. Kontakt über private Links bleibt für Gäste ohne Adresse und bei Mailfehlern nötig. Die App sendet keine WhatsApp-Nachrichten automatisch. Kein Zugriff auf das persönliche Adressbuch. Die gemeinsame Liste wird nicht verändert. Tests mit simuliertem Mailversand, kein produktiver Nachrichtentest.

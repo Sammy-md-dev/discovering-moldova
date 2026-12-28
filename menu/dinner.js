@@ -36,9 +36,26 @@ function calendar(info){
 async function reply(payload){
  guest=await api('/rest/v1/rpc/dinner_reply81','POST',{ticket,payload});show()
 }
+const cancelled=e=>e.notice?.kind==='cancel';
+const cancelTitle=()=>t('Dinner abgesagt','Dinner cancelled','Cină anulată');
+const againTitle=()=>t('Bitte erneut zusagen oder absagen','Please RSVP again','Confirmă din nou sau refuză');
+function notice102(notice,again=false){
+ const box=node('div');box.className='notice102';
+ const labels={date:t('Termin','Date and time','Data și ora'),place:t('Treffpunkt','Meeting place','Locul întâlnirii'),wine:t('Wein','Wine','Vin'),menu:t('Menü','Menu','Meniu'),message:t('Nachricht','Message','Mesaj')};
+ if(notice?.kind==='cancel'){box.classList.add('stop102');box.append(node('strong',cancelTitle()));return box}
+ if(again)box.append(node('strong',againTitle()));
+ if(notice?.fields?.length)box.append(node('div',t('Geändert','Updated','Actualizat')+' · '+notice.fields.map(k=>labels[k]).join(' · ')));
+ return box
+}
 function guestPage(){
  if(!guest){root.append(node('p',t('Link ungültig oder abgelaufen.','Invalid or expired link.','Link invalid sau expirat.')));return}
  const {info,mine,past}=guest,a=node('article');
+ if(cancelled(guest)){
+  root.append(notice102(guest.notice),node('h2',format(info.date)),node('p',info.host),back());
+  if(mine.display_name)root.append(button(t('Meine Antwort löschen','Delete my reply','Șterge răspunsul'),()=>{if(confirm(t('Antwort löschen?','Delete reply?','Ștergi răspunsul?')))return reply({action:'forget'})}));
+  return
+ }
+ if(guest.notice?.fields?.length||mine.again102)root.append(notice102(guest.notice,mine.again102));
  root.append(card(info),button(t('Im Kalender speichern','Add to calendar','Adaugă în calendar'),()=>calendar(info)),a);
  a.append(node('small',t('Persönlicher Link. Wer ihn hat, kann deine Antwort lesen und ändern. Bitte nicht weitergeben.','Anyone with this link can see and edit your reply. Keep it private.','Oricine are linkul poate vedea și modifica răspunsul. Nu îl distribui.')));
  a.append(node('h2',answer(mine.answer)),back());
@@ -51,7 +68,7 @@ function guestPage(){
   async function send(answer){
    if(!name.value.trim()){name.focus();throw Error(t('Bitte Namen eintragen.','Enter your name.','Scrie numele.'))}
    if(answer==='yes'&&dietary.value.trim()&&!consent.checked)throw Error(t('Hinweis entfernen oder Zustimmung auswählen.','Remove the note or give consent.','Șterge nota sau confirmă acordul.'));
-   await reply({action:'reply',name:name.value,answer,partner:answer==='yes'&&partner.checked,dietary:answer==='yes'?dietary.value:'',consent:consent.checked});
+   await reply({action:'reply',notice:guest.notice?.id,name:name.value,answer,partner:answer==='yes'&&partner.checked,dietary:answer==='yes'?dietary.value:'',consent:consent.checked});
    msg.textContent=t('Antwort gespeichert','Reply saved','Răspuns salvat')
   }
   a.append(button(t('Zusagen','Accept','Particip'),()=>send('yes'),true),button(t('Absagen','Decline','Nu particip'),()=>send('no')))
@@ -59,7 +76,7 @@ function guestPage(){
   const feedback=field(a,t('Wie war der Abend?','How was the evening?','Cum a fost seara?'),mine.feedback,'textarea',600);
   a.append(button(t('Feedback speichern','Save feedback','Salvează impresiile'),async()=>{await reply({action:'feedback',feedback:feedback.value});msg.textContent='✓'},true))
  }
- if(mine.answer)a.append(button(t('Meine Antwort löschen','Delete my reply','Șterge răspunsul'),()=>{if(confirm(t('Antwort löschen?','Delete reply?','Ștergi răspunsul?')))return reply({action:'forget'})}));
+ if(mine.answer||mine.again102)a.append(button(t('Meine Antwort löschen','Delete my reply','Șterge răspunsul'),()=>{if(confirm(t('Antwort löschen?','Delete reply?','Ștergi răspunsul?')))return reply({action:'forget'})}));
  a.append(node('small',t('Link bis 14 Tage nach dem Termin gültig.','Link valid for 14 days after the event.','Link valabil 14 zile după eveniment.')))
 }
 const sessionKey='masa-session89';
@@ -69,7 +86,7 @@ let authClient,version=0,mode=new URLSearchParams(location.search).get('view')==
 const past=d=>Date.parse(d)<=Date.now();
 const texts={
  upcoming:()=>t('Kommend','Upcoming','Urmează'),received:()=>t('Erhalten','Received','Primite'),
- sent:()=>t('Verschickt','Sent','Trimise'),past:()=>t('Vergangen','Past','Trecute')
+ sent:()=>t('Verschickt','Sent','Trimise'),past:()=>t('Archiv','Archive','Arhivă')
 };
 async function rpc(name,args,visitor=false){
  let access;
@@ -85,7 +102,7 @@ async function rpc(name,args,visitor=false){
  if(account()!==uid)throw Error('Masa mea');
  const data=await res.json();
  if(!res.ok){
-  const errors={STALE:t('Der Plan wurde geändert. Bitte Eingaben sichern und aktualisieren.','Plan changed. Copy your edits and refresh.','Plan modificat. Copiază modificările și actualizează.'),LIMIT:t('Versandlimit erreicht. Bitte später erneut versuchen.','Sending limit reached. Try later.','Limită atinsă. Încearcă mai târziu.'),RENEW:t('Für eine andere Person bitte einen neuen Link erstellen.','Renew the link for another person.','Reînnoiește linkul pentru alt invitat.'),MAIL_SETUP:'Resend · Supabase Vault',MAIL_PERMISSIONS:'Supabase · Vault / pg_net',INVALID_EMAIL:t('E-Mail prüfen','Check email','Verifică adresa')};
+  const errors={UNCHANGED:t('Keine Änderungen zum Versenden.','No changes to send.','Nu sunt modificări de trimis.'),STALE:t('Der Plan wurde geändert. Bitte Eingaben sichern und aktualisieren.','Plan changed. Copy your edits and refresh.','Plan modificat. Copiază modificările și actualizează.'),LIMIT:t('Versandlimit erreicht. Bitte später erneut versuchen.','Sending limit reached. Try later.','Limită atinsă. Încearcă mai târziu.'),RENEW:t('Für eine andere Person bitte einen neuen Link erstellen.','Renew the link for another person.','Reînnoiește linkul pentru alt invitat.'),MAIL_SETUP:'Resend · Supabase Vault',MAIL_PERMISSIONS:'Supabase · Vault / pg_net',INVALID_EMAIL:t('E-Mail prüfen','Check email','Verifică adresa')};
   throw Error(errors[data.message]||t('Anfrage fehlgeschlagen.','Request failed.','Cererea a eșuat.'))
  }
  return data
@@ -127,10 +144,13 @@ function mail95(row,g,sent){
 }
 const teamCall=(action,event_id,payload={})=>rpc('dinner_team100_rpc',{action,event_id,payload});
 async function change100(action,id,data){
- await teamCall(action,id,data);
+ const result=await teamCall(action,id,data);
+ if(action==='cancel')mode='past';
  if(action==='accept')mode='upcoming';
  if(action==='edit')sessionStorage.removeItem('menu100');
- await host();msg.textContent=t('Gespeichert','Saved','Salvat')
+ await host();msg.textContent=t('Gespeichert','Saved','Salvat');
+ if(result&&typeof result.queued==='number')msg.textContent+=' · '+result.queued+' '+t('E-Mails angefordert','emails requested','e-mailuri solicitate')+' · '+result.manual+' '+t('manuell informieren','to contact manually','de anunțat manual');
+ return result
 }
 function pending100(mount,r){
  const a=node('article');a.className='request100';a.append(node('small',t('Einladung als Co-Host','Co-host invitation','Invitație de co-gazdă')),node('h2',r.host+' · '+format(r.date)),node('p',t('Dein Name erscheint auf der Einladung. Du kannst Gäste, Menü und Einkauf verwalten.','Your name appears on the invitation. You can manage guests, menu and shopping.','Numele tău apare pe invitație. Poți gestiona invitații, meniul și cumpărăturile.')));
@@ -194,12 +214,13 @@ function recipes101(parent,initial){
  parent.addEventListener('toggle',start);start();
  return ()=>patch
 }
-function manage100(a,id,team,info,people,opened){
+function manage100(a,id,team,info,people,opened,notice,guests){
  const panel=node('div');panel.className='team100';a.append(panel);
  const section=(title,key)=>{
   const d=node('details');d.append(node('summary',title));d.dataset.key=id+key;d.open=opened.has(d.dataset.key);panel.append(d);return d
  };
  const change=(action,body={})=>change100(action,id,{...body,revision:team.revision});
+ if(notice?.kind==='cancel'&&!team.name&&!team.address){panel.remove();return}
  const share=section(team.name?'Co-Host · '+team.name:team.address?t('Co-Host · Offen','Co-host · Pending','Co-gazdă · În așteptare'):t('Co-Host einladen','Invite a co-host','Invită o co-gazdă'),'share');
  if(team.owner&&!team.address){
   share.append(node('small',t('Nur für bestehende Konten. Nach Annahme sind auch Gastlinks, E-Mail-Adressen und Allergiehinweise sichtbar.','Existing accounts only. After acceptance, guest links, email addresses and dietary notes are visible too.','Doar conturi existente. După acceptare sunt vizibile și linkurile, adresele de e-mail și alergiile invitaților.')));
@@ -212,7 +233,7 @@ function manage100(a,id,team,info,people,opened){
   if(team.address)share.append(node('p',team.address));
   share.append(button(team.owner?t('Freigabe zurücknehmen','Revoke access','Revocă accesul'):t('Als Co-Host aussteigen','Leave as co-host','Renunță la rol'),()=>{if(confirm(t('Zugriff beenden? Bereits geteilte Gastlinks bleiben gültig.','End access? Previously shared guest links remain valid.','Închei accesul? Linkurile deja distribuite rămân valabile.')))return change(team.owner?'revoke':'leave')}))
  }
- if(past(info.date))return;
+ if(past(info.date)||notice?.kind==='cancel')return;
  const edit=section(t('Dinner & Menü bearbeiten','Edit dinner & menu','Editează cina și meniul'),'edit');
  let saved;try{saved=JSON.parse(sessionStorage.getItem('menu100'))}catch{}
  if(saved?.id===id&&saved.uid===uid&&saved.revision!==team.revision){edit.open=true;edit.append(node('p',t('Der Plan wurde inzwischen geändert. Bitte Menü erneut wählen.','The plan has changed. Please select the menu again.','Planul s-a schimbat. Alege din nou meniul.')));sessionStorage.removeItem('menu100')}
@@ -227,14 +248,32 @@ function manage100(a,id,team,info,people,opened){
  let wineLoaded=false;
  const loadWines=()=>{if(edit.open&&!wineLoaded){wineLoaded=true;wines96(wine)}};
  edit.addEventListener('toggle',loadWines);loadWines();
+ const delivery=node('select');
+ for(const [key,label] of [['save',t('Nur speichern','Save only','Doar salvează')],['notify',t('Gäste über Änderungen informieren','Notify guests of changes','Anunță modificările')],['again',t('Erneute Zusage anfordern','Request a new RSVP','Cere o nouă confirmare')]])delivery.add(new Option(label,key));
+ const channels=node('small');
+ const emailCount=guests.filter(g=>inbox.sent.some(s=>s.ticket===g.token)).length;
+ const countText=emailCount+' '+t('per E-Mail','by email','prin e-mail')+' · '+(guests.length-emailCount)+' '+t('manuell informieren','to contact manually','de anunțat manual');
+ const explain=()=>channels.textContent=delivery.value==='save'?t('Bestehende Links zeigen das neue Menü. Keine E-Mail.','Existing links show the updated invitation. No email.','Linkurile arată invitația actualizată. Fără e-mail.'):countText+(delivery.value==='again'?t(' · Zusagen werden wieder offen. Absagen bleiben bestehen.',' · Accepted replies reset to pending. Declines stay unchanged.',' · Confirmările redevin în așteptare. Refuzurile rămân.'):'');
+ delivery.onchange=explain;explain();
  edit.append(button(t('Menü im Planer ändern','Change menu in planner','Modifică meniul în planificator'),()=>{
   if(!confirm(t('Lokalen Menüplan ersetzen? Ungespeicherte Eingaben gehen verloren.','Replace local menu plan? Unsaved edits will be lost.','Înlocuiești meniul local? Modificările nesalvate se pierd.')))return;
   const {ids,sides,optional,date}={...info,...(update||{}),...selection()};sessionStorage.setItem('hlm-apply81',JSON.stringify({ids,sides,optional,date,people,edit100:{id,uid,revision:team.revision}}));location.href='./index.html?dinner=1'
- }),button(t('Dinner speichern','Save dinner','Salvează cina'),async()=>{
+ }));
+ if(notice!==undefined){
+  const label=node('label',t('Beim Speichern','When saving','La salvare'));label.append(delivery);edit.append(label,channels)
+ }
+ edit.append(button(t('Dinner speichern','Save dinner','Salvează cina'),async()=>{
   if(!(new Date(date.value)>Date.now()))return date.focus();
-  await change('edit',{date:new Date(date.value).toISOString(),place:place.value,message:message.value,wine:wine.value,...(update?{ids:update.ids,menu:update.menu,sides:update.sides,optional:update.optional}:{}),...selection()});
-  msg.textContent=t('Geändert. Bitte Gäste über Änderungen informieren.','Updated. Please inform your guests.','Modificat. Anunță invitații.')
+  if(delivery.value!=='save'&&!confirm(delivery.selectedOptions[0].text+'?\n'+channels.textContent))return;
+  await change('edit',{mode:delivery.value,date:new Date(date.value).toISOString(),place:place.value,message:message.value,wine:wine.value,...(update?{ids:update.ids,menu:update.menu,sides:update.sides,optional:update.optional}:{}),...selection()});
+  if(delivery.value==='save')msg.textContent=t('Geändert. Bitte Gäste über Änderungen informieren.','Updated. Please inform your guests.','Modificat. Anunță invitații.')
  },true));
+ if(team.owner&&notice!==undefined){
+  const stop=button(t('Dinner absagen','Cancel dinner','Anulează cina'),async()=>{
+   if(!confirm(t('Dinner endgültig absagen und Gäste informieren? Die Einladung bleibt im Archiv.','Cancel dinner permanently and notify guests? It stays in the archive.','Anulezi definitiv și anunți invitații? Cina rămâne în arhivă.')+'\n'+countText))return;
+   await change('cancel')
+  });stop.className='cancel102';a.append(stop)
+ }
  const plan=section(t('Einkauf & Küchenaufgaben','Shopping & kitchen tasks','Cumpărături și sarcini'),'plan');
  plan.append(node('small',t('Nur für die Gastgeber. Eine Zeile pro Aufgabe.','Hosts only. One item per line.','Doar pentru gazde. Un rând pentru fiecare sarcină.')));
  const shop=field(plan,t('Gemeinsame Einkaufsliste','Shared shopping list','Lista comună de cumpărături'),team.shopping,'textarea',12000);
@@ -268,8 +307,8 @@ function panels(){
  mount.replaceChildren();
  const requests=inbox.pending||[];
  const own=events.slice().sort((a,b)=>Date.parse(a.info.date)-Date.parse(b.info.date));
- const upcoming=own.filter(e=>!past(e.info.date)),received=inbox.received.filter(r=>!past(r.date)),prior=inbox.received.filter(r=>past(r.date));
- const old=own.filter(e=>past(e.info.date)).reverse();
+ const upcoming=own.filter(e=>!cancelled(e)&&!past(e.info.date)),received=inbox.received.filter(r=>!cancelled(r)&&!past(r.date)),prior=inbox.received.filter(r=>cancelled(r)||past(r.date));
+ const old=own.filter(e=>cancelled(e)||past(e.info.date)).reverse();
  const counts={upcoming:upcoming.length+received.length+requests.length,received:inbox.received.length+requests.length,sent:own.length,past:prior.length+old.length};
  const tabs=node('div');tabs.className='tabs95';mount.append(tabs);
  for(const k of Object.keys(texts)){
@@ -286,10 +325,11 @@ function panels(){
  for(const r of incoming){
   const a=node('article'),link=node('a',t('Einladung öffnen','Open invitation','Deschide invitația')+' →');
   link.href='./dinner.html#'+r.ticket;
-  a.append(node('small',texts.received()+' · '+r.host),node('h2',format(r.date)),node('p',r.menu.join(' · ')),node('strong',answer(r.answer)),node('p'),link);mount.append(a)
+  a.append(node('small',texts.received()+' · '+r.host),node('h2',format(r.date)),node('p',r.menu.join(' · ')),node('strong',cancelled(r)?cancelTitle():r.again?againTitle():answer(r.answer)),node('p'),link);mount.append(a)
  }
  const selected=mode==='sent'?own:mode==='past'?old:mode==='upcoming'?upcoming:[];
- for(const {id,info,guests,team} of selected){
+ for(const {id,info,guests,team,notice} of selected){
+  const stopped=notice?.kind==='cancel',broadcast=notice&&notice.kind!=='save';
   const people=guests.filter(g=>g.answer==='yes').length+(team?.name?2:1);
   const a=node('article'),yes=guests.filter(g=>g.answer==='yes').length,no=guests.filter(g=>g.answer==='no').length;
   const cooks=guests.filter(g=>g.answer==='yes'&&g.partner===true).length;
@@ -306,15 +346,16 @@ function panels(){
   for(const [n,label] of [[yes,t('Zusagen','Attending','Confirmări')],[no,t('Absagen','Declined','Refuzuri')],[guests.length-yes-no,answer(null)],[cooks,t('Kochen mit','Helping cook','Ajută la gătit')]]){
    const cell=node('div');cell.append(node('strong',n),node('small',label));stats.append(cell)
   }
-  a.append(menu,stats);
-  if(team&&uid&&(!past(info.date)||team.name||team.address))manage100(a,id,team,info,people,opened);
+  if(stopped||notice?.fields?.length)a.append(notice102(notice));
+  a.append(menu);if(!stopped)a.append(stats);
+  if(team&&uid&&(!past(info.date)||team.name||team.address))manage100(a,id,team,info,people,opened,notice,guests);
   a.append(node('h3',t('Gästeliste','Guest list','Invitați')+' · '+guests.length));
   for(const g of guests){
    const sent=inbox.sent.find(m=>m.ticket===g.token);
    const row=node('div'),url=location.origin+location.pathname+'#'+g.token;row.className='answer';a.append(row);
    const head=node('div');head.className='guestHead';
-   head.append(node('strong','#'+g.slot+' '+(g.display_name||'')+' · '+answer(g.answer)));
-   if(g.answer==='yes'){
+   head.append(node('strong','#'+g.slot+' '+(g.display_name||'')+(stopped?'':' · '+(g.again102?t('Neue Antwort offen','Awaiting new RSVP','Se așteaptă reconfirmarea'):answer(g.answer)))));
+   if(!stopped&&g.answer==='yes'){
     const badge=node('span',g.partner===true?t('✓ Kocht mit','✓ Helping cook','✓ Ajută la gătit'):t('Nur zum Essen','Dining only','Doar la masă'));
     badge.className=g.partner===true?'cookBadge active':'cookBadge';head.append(badge)
    }
@@ -323,24 +364,28 @@ function panels(){
     if(!value?.trim())continue;
     const note=node('div');note.className='guestNote';note.append(node('small',label),node('p',value));row.append(note)
    }
-   if(sent)row.append(node('small',sent.email+' · '+({pending:t('Wartet','Pending','În așteptare'),accepted:t('Von Resend angenommen','Accepted by Resend','Acceptat de Resend'),error:t('Versandfehler','Sending failed','Eroare de trimitere'),unknown:t('Versand angefordert','Requested','Solicitat')})[sent.state]));
+   const manual=broadcast&&(sent?.noticeId!==notice.id||sent?.state==='error'||sent?.state==='unknown');
+   if(manual)row.append(node('small',t('Bitte persönlich informieren','Please contact directly','Anunță personal')));
+   if(sent&&(!broadcast||sent.noticeId===notice.id))row.append(node('small',sent.email+' · '+({pending:t('Wartet','Pending','În așteptare'),accepted:t('Von Resend angenommen','Accepted by Resend','Acceptat de Resend'),error:t('Versandfehler','Sending failed','Eroare de trimitere'),unknown:t('Versand angefordert','Requested','Solicitat')})[sent.state]));
    const actions=node('details');actions.className='links99';actions.dataset.key=g.token;actions.open=opened.has(g.token);
-   actions.append(node('summary',g.answer?t('Einladungslink verwalten','Manage invitation link','Gestionează linkul'):t('Einladung senden','Send invitation','Trimite invitația')),node('small',t('Diesen Link nur mit einer Person teilen.','Share this link with one person only.','Trimite linkul unei singure persoane.')));row.append(actions);
-   if(!past(info.date)&&!g.answer&&inbox.mail){
+   actions.append(node('summary',manual||stopped?t('Hinweis teilen','Share notice','Distribuie anunțul'):g.answer?t('Einladungslink verwalten','Manage invitation link','Gestionează linkul'):t('Einladung senden','Send invitation','Trimite invitația')),node('small',t('Diesen Link nur mit einer Person teilen.','Share this link with one person only.','Trimite linkul unei singure persoane.')));row.append(actions);
+   if(!stopped&&!past(info.date)&&!g.answer&&inbox.mail){
     mail95(actions,g,sent);const field=row.querySelector('input');field.dataset.slot=g.token;
     if(!sent&&entered.has(g.token))field.value=entered.get(g.token)
    }
 
    actions.append(button(t('Link kopieren','Copy link','Copiază linkul'),async()=>{try{await navigator.clipboard.writeText(url);msg.textContent='✓ #'+g.slot}catch{prompt('Link',url)}}));
-   actions.append(button('WhatsApp',()=>{if(confirm(t('Diesen privaten Link an WhatsApp übergeben? Nur an einen Gast senden.','Open this private link in WhatsApp? Send to one guest only.','Deschizi linkul privat în WhatsApp? Trimite-l unei singure persoane.')))window.open('https://wa.me/?text='+encodeURIComponent('Hai la masă! 🍽️ '+url),'_blank','noopener,noreferrer')}));
-   if(navigator.share)actions.append(button(t('Teilen','Share','Distribuie'),()=>navigator.share({title:'Hai la masă!',url}).catch(e=>{if(e.name!=='AbortError')throw e})));
-   actions.append(button(t('Link erneuern','Renew link','Reînnoiește linkul'),()=>{if(confirm(t('Link sperren und Antwort löschen?','Revoke link and delete reply?','Revoci linkul și ștergi răspunsul?')))return host('renew',id,{slot:g.slot})}))
+   const title=stopped?cancelTitle():g.again102?againTitle():broadcast?t('Aktualisierte Einladung','Updated invitation','Invitație actualizată'):'Hai la masă! 🍽️';
+   actions.append(button('WhatsApp',()=>{if(confirm(t('Diesen privaten Link an WhatsApp übergeben? Nur an einen Gast senden.','Open this private link in WhatsApp? Send to one guest only.','Deschizi linkul privat în WhatsApp? Trimite-l unei singure persoane.')))window.open('https://wa.me/?text='+encodeURIComponent(title+' '+url),'_blank','noopener,noreferrer')}));
+   if(navigator.share)actions.append(button(t('Teilen','Share','Distribuie'),()=>navigator.share({title,text:title,url}).catch(e=>{if(e.name!=='AbortError')throw e})));
+   if(!stopped)actions.append(button(t('Link erneuern','Renew link','Reînnoiește linkul'),()=>{if(confirm(t('Link sperren und Antwort löschen?','Revoke link and delete reply?','Revoci linkul și ștergi răspunsul?')))return host('renew',id,{slot:g.slot})}))
   }
   const footer=node('div');footer.className='actions99';a.append(footer);
-  footer.append(button(t('Menü übernehmen','Use menu','Preia meniul')+' · '+people+' '+t('inkl. dir','incl. you','inclusiv tu'),()=>{
+  if(!stopped)footer.append(button(t('Menü übernehmen','Use menu','Preia meniul')+' · '+people+' '+t('inkl. dir','incl. you','inclusiv tu'),()=>{
    if(!confirm(t('Aktuellen Plan durch dieses Menü ersetzen?','Replace your current menu?','Înlocuiești meniul actual?')))return;
    const {ids,sides,optional,date}=info;sessionStorage.setItem('hlm-apply81',JSON.stringify({ids,sides,optional,date,people}));location.href='./index.html?dinner=1'
   },true));
+  const cancel=a.querySelector('.cancel102');if(cancel)footer.append(cancel);
   if(team?.owner!==false)footer.append(button(t('Dinner löschen','Delete dinner','Șterge cina'),()=>{if(confirm(t('Alle Links und Antworten löschen?','Delete all links and replies?','Ștergi toate linkurile și răspunsurile?')))return host('remove',id)}))
  }
 }
