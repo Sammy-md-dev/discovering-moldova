@@ -515,3 +515,7 @@ Die neuen Lesefunktionen verwenden die bisherigen öffentlichen Ergebnisse. Kein
 ## 097 · Standardbild
 
 Profil, Gästebuch, Rezeptfeedback und Ortstipps zeigen bei fehlendem, privatem oder unlesbarem Profilfoto den goldenen Rebstock mit roter Traube aus /rebstock.svg. Die PWA hält die Grafik offline vor. Sie wird nie als persönliches Foto gespeichert. Keine SQL-Änderung. SQL 095 laut Betreiber installiert, Schlüssel im Vault, echter Mailversand noch zu testen. SQL 096 bestätigt mit guestbook96, tips96 und public_read=false.
+
+## 098 · Dinnerantworten
+
+In der Gastgeberansicht steht die Kochhilfe bei jeder Zusage neben dem Gastnamen. Die Übersicht zählt mitkochende Gäste unter allen Zusagen ohne Gastgeber. Unverträglichkeiten und Feedback haben eigene beschriftete Bereiche. Kein SQL erforderlich.

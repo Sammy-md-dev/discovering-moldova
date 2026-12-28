@@ -152,11 +152,23 @@ function panels(){
  const selected=mode==='sent'?own:mode==='past'?old:mode==='upcoming'?upcoming:[];
  for(const {id,info,guests} of selected){
   const a=node('article'),yes=guests.filter(g=>g.answer==='yes').length,no=guests.filter(g=>g.answer==='no').length;
-  mount.append(a);a.append(node('small',t('Du bist Gastgeber','You are hosting','Ești gazdă')+' · '+info.host),node('h2',format(info.date)),node('p',info.menu.join(' · ')),node('strong',yes+' '+answer('yes')+' · '+no+' '+answer('no')+' · '+(guests.length-yes-no)+' '+answer(null)),node('small',t('Für jede Person einen eigenen Link verwenden.','Use one private link per person.','Folosește câte un link privat pentru fiecare invitat.')));
+  const cooks=guests.filter(g=>g.answer==='yes'&&g.partner===true).length;
+  const total=node('div',t('Kochhilfe','Helping cook','Ajutor la gătit')+' · '+cooks+' '+t('von','of','din')+' '+yes+' '+t('zugesagten Gästen','confirmed guests','invitați confirmați'));total.className='cookTotal';
+  mount.append(a);a.append(node('small',t('Du bist Gastgeber','You are hosting','Ești gazdă')+' · '+info.host),node('h2',format(info.date)),node('p',info.menu.join(' · ')),node('strong',yes+' '+answer('yes')+' · '+no+' '+answer('no')+' · '+(guests.length-yes-no)+' '+answer(null)),total,node('small',t('Für jede Person einen eigenen Link verwenden.','Use one private link per person.','Folosește câte un link privat pentru fiecare invitat.')));
   for(const g of guests){
    const sent=inbox.sent.find(m=>m.ticket===g.token);
    const row=node('div'),url=location.origin+location.pathname+'#'+g.token;row.className='answer';a.append(row);
-   row.append(node('strong','#'+g.slot+' '+(g.display_name||'')+' · '+answer(g.answer)),node('p',[g.partner?t('Kocht mit','Cooking along','Gătește împreună'):null,g.dietary,g.feedback].filter(Boolean).join('\n')));
+   const head=node('div');head.className='guestHead';
+   head.append(node('strong','#'+g.slot+' '+(g.display_name||'')+' · '+answer(g.answer)));
+   if(g.answer==='yes'){
+    const badge=node('span',g.partner===true?t('✓ Kocht mit','✓ Helping cook','✓ Ajută la gătit'):t('Nur zum Essen','Dining only','Doar la masă'));
+    badge.className=g.partner===true?'cookBadge active':'cookBadge';head.append(badge)
+   }
+   row.append(head);
+   for(const [label,value] of [[t('Allergien & Unverträglichkeiten','Allergies & intolerances','Alergii și intoleranțe'),g.dietary],[t('Rückmeldung zum Abend','Dinner feedback','Impresii după cină'),g.feedback]]){
+    if(!value?.trim())continue;
+    const note=node('div');note.className='guestNote';note.append(node('small',label),node('p',value));row.append(note)
+   }
    if(sent)row.append(node('small',sent.email+' · '+({pending:t('Wartet','Pending','În așteptare'),accepted:t('Von Resend angenommen','Accepted by Resend','Acceptat de Resend'),error:t('Versandfehler','Sending failed','Eroare de trimitere'),unknown:t('Versand angefordert','Requested','Solicitat')})[sent.state]));
    if(!past(info.date)&&!g.answer&&inbox.mail){
     mail95(row,g,sent);const field=row.querySelector('input');field.dataset.slot=g.token;
