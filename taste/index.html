@@ -22,9 +22,9 @@ const wineLinks=(title,ids)=>{
 };
 if(wine){
  a.append(node('strong',[tr('Wine','Wein','Vin'),wine.vintage,wine.grapes].filter(Boolean).join(' · ')));
- for(const [purpose,title] of [['winery',tr('Winery','Weingut','Cramă')],['buy',tr('Where to buy','Wo kaufen?','De unde cumpăr?')],['drink',tr('Where to drink','Wo trinken?','Unde pot degusta?')]])wineLinks(title,places.filter(x=>x.purpose===purpose).map(x=>x.id))
+ for(const [purpose,title] of [['winery',tr('Winery','Weingut','Cramă')],['buy',tr('Where to buy','Wo kaufen?','De unde cumpăr?')],['drink',tr('Where to drink','Wo trinken?','Unde pot degusta?')],['seen',tr('Spotted at','Hier gesehen','Văzut la')]])wineLinks(title,places.filter(x=>x.purpose===purpose).map(x=>x.id))
 }else{
- for(const [purpose,title] of [['winery',tr('Wines from this winery','Weine dieses Weinguts','Vinurile cramei')],['buy',tr('Wines to buy here','Hier kaufen','Vinuri de cumpărat aici')],['drink',tr('Wines to drink here','Hier trinken','Vinuri de degustat aici')]])wineLinks(title,wines.filter(w=>w.places.some(x=>x.id===String(e.id)&&x.purpose===purpose)).map(w=>w.id))
+ for(const [purpose,title] of [['winery',tr('Wines from this winery','Weine dieses Weinguts','Vinurile cramei')],['buy',tr('Wines to buy here','Hier kaufen','Vinuri de cumpărat aici')],['drink',tr('Wines to drink here','Hier trinken','Vinuri de degustat aici')],['seen',tr('Wines spotted here','Hier gesehene Weine','Vinuri văzute aici')]])wineLinks(title,wines.filter(w=>w.places.some(x=>x.id===String(e.id)&&x.purpose===purpose)).map(w=>w.id))
 }if(e.address)a.append(node('p',e.address));
 for(const tip of communityTips.filter(x=>String(x.entry)===String(e.id))){
  const block=node('aside','');block.style.cssText='border-left:2px solid #d5bc83;background:#1a2224;padding:12px;margin:12px 0;overflow-wrap:anywhere';
