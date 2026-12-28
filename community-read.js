@@ -124,9 +124,9 @@ function attach110(base,picker,fit){
  Object.assign(labels,pushText);
  const pushKey='hlm-push112';
  const savedPush=()=>JSON.parse(localStorage.getItem(pushKey)||'null');
- async function callPush(action,payload,uid){
+ async function callPush(action,payload,uid,topics=false){
   const s=session();if(!uid||uid!==s?.user?.id)throw Error();
-  const r=await fetch('https://deetcscjutufirrstphv.supabase.co/rest/v1/rpc/push112',{method:'POST',cache:'no-store',signal:AbortSignal.timeout(7000),headers:{apikey:'sb_publishable_IdujrswrREdyfbR4OK9A0Q_nEPEQoOM',Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({action,payload})});
+  const r=await fetch('https://deetcscjutufirrstphv.supabase.co/rest/v1/rpc/'+(topics?'interests114':'push112'),{method:'POST',cache:'no-store',signal:AbortSignal.timeout(7000),headers:{apikey:'sb_publishable_IdujrswrREdyfbR4OK9A0Q_nEPEQoOM',Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify(topics?payload:{action,payload})});
   if(!r.ok||uid!==session()?.user?.id)throw Error();
   return r.json()
  }
@@ -140,6 +140,29 @@ function attach110(base,picker,fit){
   await callPush('off',{device:saved.device},uid)
  }
  window.offPush112=dropPush;
+ async function interests(panel){
+  const uid=user;
+  const tr=(de,en,ro)=>({de,en,ro})[language()]||en;
+  const topics={recipes:tr('Neue Rezepte','New recipes','Rețete noi'),wine:tr('Weine und Weingüter','Wines and wineries','Vinuri și crame'),places:tr('Orte und Empfehlungen','Places and tips','Locuri și recomandări'),events:tr('Veranstaltungen','Events','Evenimente'),community:tr('Community und Abstimmungen','Community and polls','Comunitate și voturi'),app:tr('App-Neuigkeiten','App news','Noutăți despre aplicație')};
+  const info=el('small',tr('Freiwillig für alle Geräte mit Push. Titel und Text können am Sperrbildschirm erscheinen.','Optional for all push devices. Titles and messages may appear on the lock screen.','Opțional pe toate dispozitivele cu push. Titlul și mesajul pot apărea pe ecranul blocat.'));
+  const call=selected=>callPush('',{selected},uid,true);
+  try{
+   const selected=await call(null);
+   if(!Array.isArray(selected)||user!==uid)return;
+   panel.append(el('strong',tr('Meine Themen','My interests','Subiectele mele')),info);
+   const fields=[];
+   for(const [key,name] of Object.entries(topics)){
+    const label=el('label',name),c=el('input');c.type='checkbox';c.value=key;c.checked=selected.includes(key);
+    fields.push(c);label.append(c);panel.append(label);
+    c.onchange=async()=>{
+     fields.forEach(x=>x.disabled=true);
+     try{const saved=await call(fields.filter(x=>x.checked).map(x=>x.value));fields.forEach(x=>x.checked=saved.includes(x.value))}
+     catch{c.checked=!c.checked;info.textContent=t('error')}
+     finally{fields.forEach(x=>x.disabled=false)}
+    }
+   }
+  }catch{panel.append(el('small',tr('Themen derzeit nicht verfügbar.','Interests currently unavailable.','Subiectele nu sunt disponibile momentan.')))}
+ }
  async function renderPush(panel){
   const uid=user;
   const info=el('small','…'),btn=el('button');btn.type='button';btn.hidden=true;
@@ -202,8 +225,8 @@ function attach110(base,picker,fit){
    label.append(c);settings.append(label)
   }
   const panel=el('section');panel.style.cssText='display:grid;gap:6px;padding:12px 0;border-top:1px solid #53675c';
-  settings.append(panel);box.append(settings);
-  const initPush=()=>{if(settings.open&&!panel.childNodes.length)renderPush(panel)};
+  const topicPanel=el('section');settings.append(panel,topicPanel);box.append(settings);
+  const initPush=()=>{if(settings.open&&!panel.childNodes.length){renderPush(panel);interests(topicPanel)}};
   settings.ontoggle=initPush;initPush();if(focus)settings.querySelector('[data-pref="'+focus+'"]')?.focus()
  }
  async function sync(action='list',payload={}){

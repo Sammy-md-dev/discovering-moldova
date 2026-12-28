@@ -7,14 +7,14 @@ async function rpc(action:string,payload:unknown){
  if(!r.ok){await r.body?.cancel();throw new Error("dispatch "+r.status)}
  return await r.json()
 }
-type Job={lease:string;sub:{endpoint:string;keys:{auth:string;p256dh:string}};lang:string;kinds:string[];snapshot:Record<string,string>};
+type Job={news?:{id:string;title:string;body:string;path:string;image:string};lease:string;sub:{endpoint:string;keys:{auth:string;p256dh:string}};lang:string;kinds:string[];snapshot:Record<string,string>};
 async function send(job:Job,keys:{publicKey:string;privateKey:string}){
  const {lease,sub,lang,kinds,snapshot}=job;
  try{
   const target=new URL(sub.endpoint);
   if(target.protocol!=="https:"||target.port||target.username||target.password||! /^(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)$/.test(target.hostname))return {lease,state:"gone"};
   const kind=kinds.length===0?"welcome":kinds.length===1?kinds[0]:"updates";
-  const request=webpush.generateRequestDetails(sub,JSON.stringify({kind,lang}),{TTL:900,vapidDetails:{...keys,subject:"https://hailamasa.md/legal/"}});
+  const request=webpush.generateRequestDetails(sub,JSON.stringify(job.news?{kind:"news",lang,news:job.news}:{kind,lang}),{TTL:900,vapidDetails:{...keys,subject:"https://hailamasa.md/legal/"}});
   const response=await fetch(target,{method:"POST",redirect:"error",headers:request.headers,body:new Uint8Array(request.body),signal:AbortSignal.timeout(7000)});
   await response.body?.cancel();
   if(response.ok)return {lease,state:"ok",snapshot};
@@ -29,7 +29,7 @@ Deno.serve(async req=>{
  const ticket=(await req.json().catch(()=>null))?.ticket;
  if(typeof ticket!=="string"||! /^[0-9a-f-]{36}$/.test(ticket))return new Response(null,{status:403});
  try{
-  const {batch,pair}=await rpc("claim",{ticket,pair:webpush.generateVAPIDKeys()});
+  const {batch,pair}=await rpc("claim",{ticket,worker:"114",pair:webpush.generateVAPIDKeys()});
   for(let i=0;i<batch.length;i+=10){
    const results=await Promise.all(batch.slice(i,i+10).map((job:Job)=>send(job,pair)));
    await rpc("finish",results)
