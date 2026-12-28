@@ -315,3 +315,9 @@ Owner confirmed SQL 02–06: 7 sources, 41 ingredients, 8 guide paths, 1 water n
 - Initially closed “Probier mal den Wein …” in Community and Wine World. Uses existing authenticated visitor flow, Turnstile and submit_taste_suggestion with wine category and [Wine] marker. No SQL migration. Only name of wine required. Optional author remains private. Filter Wine tips in Inbox. Draft button prefills wine name only. Check duplicates and enter producer, vintage and locations manually. Saving the draft, reviewing the suggestion and publishing are separate. No automatic tasting, endorsement or credit.
 - Admin tile uses the shared editor and lists wine profiles only (SQL 058); ratings use 062. Tested jsdom with public data, fixture wine, mocked submission and inbox-to-draft. No real visitor post, admin save or mobile device test.
 - GitHub Pages run 568 deployed successfully. Live /wine/ and all five changed assets verified byte-for-byte on 2026-12-28. Public read returned 11 winery entries and zero wine profiles at check time.
+
+
+## Wine publication — 2026-12-28
+- Apply docs/sql/063-publish-wines.sql in Supabase after 054–058 and 062. Includes 059 corrections. Only Bad Boys 2019 and Enigma 2012 are targeted. The script checks public producer notes and returns both publication flags. Confirm in /wine/ after execution.
+- Casa Vinicolă Luca is the canonical producer. Carpe Diem is the shop (sold out at last check). DIVUS and TIFLIS – Centru are sightings. The duplicate winery stays private. Château Cojușna remains linked to Enigma. Ratings are left untouched.
+- Three approved public photos in /wine/images/ verified byte-for-byte on the live site. Two covers and one Bad Boys back label for the gallery. SQL tested twice in a local PostgreSQL fixture. Production execution pending.
