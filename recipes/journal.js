@@ -29,7 +29,7 @@ async function run(fn,write=false,uid=owner()){
  })
 }
 const records=uid=>run(a=>a.getAll(),false,uid);
-const entries=async(uid=owner())=>(await records(uid)).filter(r=>r.id!=='@profile'&&!r.wine92&&!r.removed).sort((a,b)=>b.date-a.date);
+const entries=async(uid=owner())=>(await records(uid)).filter(r=>r.id!=='@profile'&&!r.wine92&&!r.menu103&&!r.removed).sort((a,b)=>b.date-a.date);
 const pictures=(id,uid=owner())=>run((a,p)=>p.get(id),false,uid).then(x=>x||[]);
 const changed=()=>window.dispatchEvent(new Event('masa-change'));
 async function saveRow(data,photos,uid){
@@ -138,7 +138,7 @@ async function profile91(uid,force=false){
  const remaining=guest.filter(r=>r.id!=='@profile'&&!r.removed&&!imported.has(r.id));
  if(remaining.length){
   const copy=button(t('Gastdaten kopieren','Copy guest data','Copiază datele locale')+' · '+remaining.length,async()=>{
-   if(!confirm(t('Lokale Tagebucheinträge, Fotos und Weinbewertungen in dein Konto kopieren? Das Original bleibt auf diesem Gerät.','Copy guest journal entries, photos and wine ratings to your account? Originals stay on this device.','Copiezi în cont însemnările locale, pozele și evaluările de vin? Originalele rămân aici.')))return;
+   if(!confirm(t('Lokale Menüs, Tagebucheinträge, Fotos und Weinbewertungen in dein Konto kopieren? Das Original bleibt auf diesem Gerät.','Copy guest menus, journal entries, photos and wine ratings to your account? Originals stay on this device.','Copiezi în cont meniurile, însemnările locale, pozele și evaluările de vin? Originalele rămân aici.')))return;
    copy.disabled=true;
    try{
     for(const entry of remaining){
@@ -345,7 +345,17 @@ const wines={
   else await saveRow(remove?{id:row.id,removed:true}:row,[],uid)
  }
 };
-window.hlmJournal={wines,draft,finish,remind,access,reconcile91,profile91,clear91,invalidate91,pending:async uid=>(await records(uid)).some(r=>r.pending)};
+const menus={
+ owner,
+ list:async(uid=owner())=>(await records(uid)).filter(r=>r.menu103&&r.id.startsWith('menu103-')&&!r.removed).sort((a,b)=>b.date-a.date),
+ save:async(row,uid,remove=false)=>{
+  if(owner()!==uid||!row.id.startsWith('menu103-')||!row.menu103)throw Error('account changed');
+  if(remove&&!uid)await run((a,p)=>{a.delete(row.id);p.delete(row.id)},true,'');
+  else await saveRow(remove?{id:row.id,removed:true}:row,[],uid);
+  window.dispatchEvent(new Event('journal91'))
+ }
+};
+window.hlmJournal={menus,wines,draft,finish,remind,access,reconcile91,profile91,clear91,invalidate91,pending:async uid=>(await records(uid)).some(r=>r.pending)};
 const holder=document.getElementById('journal83');
 if(holder){
  const render=()=>holder.replaceChildren(access());

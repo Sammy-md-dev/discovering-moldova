@@ -5,6 +5,11 @@ const key='hlm-cooking-76',minute=60000;
 function read(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
 const settings=read(key);
+window.restoreMenu103=(date,time)=>{
+ const overdue=!(new Date(date+'T'+time)>new Date());
+ settings.date=overdue?'':date;settings.time=time||'18:00';
+ return overdue
+};
 const pad=x=>String(x).padStart(2,'0');
 const dateKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const clock=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};

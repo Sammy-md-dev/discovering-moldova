@@ -547,3 +547,11 @@ Bei „Dinner & Menü bearbeiten“ ist „Nur speichern“ voreingestellt. Auf 
 Nur der Hauptgastgeber darf ein bevorstehendes Dinner endgültig absagen. Es wechselt ins Archiv und bleibt gemäß der bisherigen Frist bis 14 Tage nach dem geplanten Termin zugänglich. Kein Rückgängigmachen. Löschen bleibt ein separater Vorgang ohne Benachrichtigung.
 
 Der Versand nutzt die beim Einladen hinterlegten Empfängeradressen, das bestehende Versandlimit und den Schlüssel aus Vault. Der Resend-Status belegt keine Zustellung. Kontakt über private Links bleibt für Gäste ohne Adresse und bei Mailfehlern nötig. Die App sendet keine WhatsApp-Nachrichten automatisch. Kein Zugriff auf das persönliche Adressbuch. Die gemeinsame Liste wird nicht verändert. Tests mit simuliertem Mailversand, kein produktiver Nachrichtentest.
+
+Betreiber meldet SQL 102 als ausgeführt. Live-Versand und Rücklauf weiter offen.
+
+## 103 · Meine Menüs
+
+Menüplaner → Menü speichern → Namen eingeben. Unter Masa mea → Meine Menüs wieder öffnen, aktualisieren, als Kopie speichern oder löschen. Speichert die Personenzahl, individuelle Rezept- und Beilagenportionen, optionale Zutaten, lokalen Serviertag und Uhrzeit. Vergangene Termine schlagen morgen vor. Keine Gastlinks, Antworten, Küchenaufgaben, personenbezogenen Gastdaten oder Einkaufsmarkierungen in der Vorlage. Zeitplan und Zutaten werden aus den aktuellen Rezepten neu berechnet. Bei fehlenden Gerichten nur neue Kopie zulassen.
+
+Nutzt die vorhandene private Tabelle aus SQL 091 und die bestehende Kontotrennung. Schlüssel journal:menu103- mit UUID. Menüeinträge vom Kochtagebuch getrennt anzeigen. Gastmenüs bleiben lokal, Übernahme über „Gastdaten kopieren“. Bei parallelen Offlineänderungen entscheidet der letzte erfolgreiche Abgleich. Test mit zwei getrennten Browserprofilen und simulierter Supabase-Schnittstelle. Kein zusätzliches SQL nötig.

@@ -48,7 +48,7 @@ async function reconcile(){
   if(remote.has(k))set(k,remote.get(k));else localStorage.removeItem(k)
  }
  refresh();say(()=>t('Favoriten synchronisiert','Favourites synced','Favorite sincronizate'))
- if(window.hlmJournal){try{await hlmJournal.reconcile91(uid,token,rest);say(()=>t('Favoriten, Profil, Tagebuch und Weinbewertungen synchronisiert','Favourites, profile, journal and wine ratings synced','Favorite, profil, jurnal și evaluări de vin sincronizate'))}catch{say(()=>t('Favoriten synchronisiert. Profil, Tagebuch und Weinbewertungen warten auf den Abgleich.','Favourites synced. Profile and journal sync pending.','Favorite sincronizate. Profilul și jurnalul așteaptă sincronizarea.'))}}
+ if(window.hlmJournal){try{await hlmJournal.reconcile91(uid,token,rest);say(()=>t('Favoriten, Profil, Menüs, Tagebuch und Weinbewertungen synchronisiert','Favourites, profile, menus, journal and wine ratings synced','Favorite, profil, meniuri, jurnal și evaluări de vin sincronizate'))}catch{say(()=>t('Favoriten synchronisiert. Profil, Menüs, Tagebuch und Weinbewertungen warten auf den Abgleich.','Favourites synced. Profile, menu and journal sync pending.','Favorite sincronizate. Profilul, meniurile și jurnalul așteaptă sincronizarea.'))}}
 }
 async function sync(){
  if(!owner())return;
