@@ -294,3 +294,8 @@ Owner confirmed SQL 02–06: 7 sources, 41 ingredients, 8 guide paths, 1 water n
 - SQL 056 (927e905) confirmed by owner on 2026-12-28. Enigma 2012 (Merlot, Fetească Neagră), bottle 0267, is an unpublished draft linked to the published Château Cojușna winery. Original photo not yet attached.
 
 - Owner reported running SQL 057 on 2026-12-28. Bad Boys producer remains Carpe Diem – Casa Vinicolă Luca. Carpe Diem Wine Shop & Bar is a separate purchase location, sold out on last owner check. Tiflis Center and DIVUS are sightings only. New places default to drafts. Result rows not supplied. Verify venue matches, visibility and the four links in the live editor. Tested migration replay and simulated public links locally.
+
+## Restaurant favourites and tasting notes — 2026-12-28
+- Apply docs/sql/058-dishes-tasting.sql after 057. Installation pending. Expected admin_editor58, favourites58 and two summaries for the seeded wine drafts. No publication changes. Sources https://www.carpediem.md/our-wines/bad-boys (2019 only, user's vintage unknown) and https://cojusna.com/product/2012-enigma/ (2012). Label paraphrases with source vintage and original link, hide for mismatched vintages.
+- Place editor now accepts multiple favourite dishes, recipe or custom menu name, DE/EN/RO notes, visit date, MDL price, uploaded photo and explicit wine pairings. Dishes share place visibility. Wine sightings do not imply pairings. Published recipes using kitchen-data.js and wines link back. New data tracked by changed field name only.
+- PGlite test with representative schema and mocked 47 pass-through, Node syntax and simulated public navigation checks passed. Live editor, device layout, storage and production data still need verification.
