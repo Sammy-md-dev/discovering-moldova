@@ -71,14 +71,25 @@ footer{text-align:center;background:#123c38;padding:24px 12px}
 @media(max-width:600px){#board109 .duo109{grid-template-columns:1fr}#board109 .next109{padding:15px}main#masa88{padding:14px}}
 #board109 svg{width:20px;height:20px;vertical-align:middle;color:#e5ca86}#board109 .line109:has(svg):after{display:none}#board109 .line109:has(svg) small{margin-top:5px}#board109 .line109:hover{text-decoration:none;color:#f8bdd5}
 #board109 .next109 .cta109+.cta109{margin-left:8px;background:transparent}
+#personal115 details{scroll-margin-top:100px;border:1px solid #53675b;border-radius:12px;padding:12px 16px;margin:9px 0;background:#202d30;overflow-wrap:anywhere}
+#personal115 summary{color:#e6cc8b;cursor:pointer;font:bold 17px/1.5 system-ui;padding:9px 0}
+#personal115 label,#personal115 a{display:block;margin:10px 0}
+#personal115 a{color:#f2b6ce}
+#personal115 input[type=checkbox]{width:21px;min-height:21px;vertical-align:middle;display:inline;margin:0 10px 0 0;accent-color:#932f56}
+#personal115 button{margin:6px 6px 6px 0}
+#personal115 button[type=submit]{background:#722244}
+#personal115 article{border-top:1px solid #52615b;padding:12px 0}
+#personal115 small{display:block;color:#cad7ce}
+#personal115 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#personal115 input{min-width:0;max-width:100%}
 </style></head>
 <body><header><button data-lang="de">DE</button><button data-lang="en">EN</button><button data-lang="ro">RO</button><span aria-hidden="true">◇ ◆ ◇</span><h1>Masa mea</h1><p id="sub"></p></header>
-<main id="masa88"><div id="board109"></div><section id="account89"></section><section id="profile91"></section>
+<main id="masa88"><div id="board109"></div><section id="account89"></section><section id="profile91"></section><section id="personal115"></section>
 <h2 id="favTitle"></h2><div id="filters"></div><div id="saved"></div><a id="browse"></a>
 <section id="ratings92"></section><section id="menus103"></section><h2 id="dinner95"></h2><div class="links" id="dinnerLinks95"></div><h2 id="toolsTitle"></h2><div class="links" id="tools"></div>
 <details><summary id="opts"></summary><div id="settings"></div></details><p id="privacy"></p>
 </main><footer>Culture grows when we share it.</footer>
-<script src="../favourites.js?v=112"></script><script src="../share.js?v=86"></script><script src="../recipes/journal.js?v=109"></script><script src="../menu/saved.js?v=103"></script><script src="../wine/notes.js?v=92"></script>
+<script src="../favourites.js?v=112"></script><script src="../share.js?v=86"></script><script src="../recipes/journal.js?v=115"></script><script src="../menu/saved.js?v=103"></script><script src="../wine/notes.js?v=92"></script>
 <script>
 (()=>{
  const {button,all,url,t}=hlmFavourites,$=id=>document.getElementById(id);
@@ -135,4 +146,4 @@ footer{text-align:center;background:#123c38;padding:24px 12px}
  document.querySelectorAll('[data-lang]').forEach(x=>x.onclick=()=>{localStorage.setItem('dm-language',x.dataset.lang);render()});
  window.addEventListener('masa88',()=>{saved();tools()});render()
 })();
-</script><script src="dashboard.js?v=109"></script><script defer src="../community-read.js?v=114"></script></body></html>
+</script><script src="dashboard.js?v=109"></script><script src="personal.js?v=115"></script><script defer src="../community-read.js?v=115"></script></body></html>

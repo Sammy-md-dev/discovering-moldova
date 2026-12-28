@@ -392,7 +392,19 @@ async function overview109(uid){
  const ranked=all.filter(r=>r.wine92&&r.bottle&&Number.isInteger(r.score)&&r.score>=1&&r.score<=5).sort((a,b)=>b.score-a.score||b.date-a.date);
  return {recent,ranking:ranked.slice(0,3).map(r=>({name:r.bottle.title,slug:r.bottle.slug,score:r.score})),dishes:rows.reduce((n,r)=>n+r.dishes.length,0),dinners:rows.filter(r=>r.memory107).length,wines:ranked.length,menus:all.filter(r=>r.menu103).length}
 }
-window.hlmJournal={overview109,open109:id=>historyView(lang(),null,id),menus,wines,draft,finish,remind,access,reconcile91,profile91,clear91,invalidate91,pending:async uid=>(await records(uid)).some(r=>r.pending)};
+async function stats115(uid){
+ if(uid!==owner())throw Error();
+ const rows=(await records(uid)).filter(x=>!x.removed&&!x.wine92&&!x.menu103&&Array.isArray(x.dishes));
+ if(uid!==owner())throw Error();
+ const dishes=new Map();let total=0,paired=0,delta=0,month=0;
+ for(const r of rows){
+  if(new Date(r.date).toDateString().slice(4,7)===new Date().toDateString().slice(4,7)&&new Date(r.date).getFullYear()===new Date().getFullYear())month++;
+  for(const d of r.dishes)if(d.title)dishes.set(d.title,(dishes.get(d.title)||0)+1);
+  if(+r.actual>0){total+=+r.actual;if(+r.plan>0){paired++;delta+=r.actual-r.plan}}
+ }
+ return {count:rows.length,month,total,paired,delta,distinct:dishes.size,top:[...dishes].sort((a,b)=>b[1]-a[1]).slice(0,3)}
+}
+window.hlmJournal={stats115,overview109,open109:id=>historyView(lang(),null,id),menus,wines,draft,finish,remind,access,reconcile91,profile91,clear91,invalidate91,pending:async uid=>(await records(uid)).some(r=>r.pending)};
 const holder=document.getElementById('journal83');
 if(holder){
  const render=()=>holder.replaceChildren(access());

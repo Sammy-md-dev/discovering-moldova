@@ -1,8 +1,8 @@
 # Hai la masă! · Projektstand und Fahrplan
 
-**28. Dezember 2026** · [Website](https://hailamasa.md/) · [Funktionen für Gäste](https://hailamasa.md/features/) · [Entwicklung und Installationshinweise](PROJECT.md) · [Geprüfter Code b250743](https://github.com/Sammy-md-dev/discovering-moldova/commit/b250743a29e44d9000692ede741fa44f2406b523)
+**28. Dezember 2026** · [Website](https://hailamasa.md/) · [Funktionen für Gäste](https://hailamasa.md/features/) · [Entwicklung und Installationshinweise](PROJECT.md) · [Basis vor 115 b250743](https://github.com/Sammy-md-dev/discovering-moldova/commit/b250743a29e44d9000692ede741fa44f2406b523)
 
-Die PWA begleitet ein Dinner von der Rezeptauswahl über Einladung, Einkauf und gemeinsames Kochen bis zum persönlichen Tagebuch. Der aktuelle Schwerpunkt ist die Kommunikation mit Gästen und Abonnenten. **Als Nächstes den redaktionellen Versand mit dem eigenen Konto prüfen, dann Ruhezeiten und Wochenrückblick umsetzen.**
+Die PWA begleitet ein Dinner von der Rezeptauswahl über Einladung, Einkauf und gemeinsames Kochen bis zum persönlichen Tagebuch. Der aktuelle Schwerpunkt ist die Kommunikation mit Gästen und Abonnenten. **Priorität 1 und 2 sind im Code umgesetzt. Offen bleiben der Adminzugang, die Installation und die Abnahme auf dem Gerät.**
 
 ## Was belegt ist
 
@@ -12,7 +12,7 @@ Die PWA begleitet ein Dinner von der Rezeptauswahl über Einladung, Einkauf und 
 | Dinner-Benachrichtigungen 110 und 112 | Zusagen in der Glocke sichtbar. Empfang einer Push-Nachricht auf einem iPhone bestätigt. | Eine neue Zusage bei geschlossener PWA bis zum Öffnen des Dinners durchspielen. |
 | Dinner-Einkauf 113 | Direkter Import ist live. Lokaler Test mit Olivier für drei Personen ergab zehn Positionen. | Mit zwei Geräten, abgehakten Artikeln und geänderter Gästezahl prüfen. |
 | Redaktioneller Versand 114 | Admin-Oberfläche, Themen und Service Worker live. Die Datenbank kennt beide Funktionen und verweigert anonymen Zugriff. Lokale Tests für Auswahl, Planung, Stopp und Abmeldung bestanden. | Version der produktiven Edge Function und Zustellung eines redaktionellen Tests noch unbestätigt. |
-| Ruhezeiten und Wochenrückblick | Nächste Prioritäten festgelegt. | Konzeption unten. Noch keine aktive Automatik. |
+| Persönlicher Bereich 115 | Sechs neue Hilfethemen in DE, EN und RO. Lokale Datenbank- und Oberflächentests bestanden. | [SQL 115](sql/115-personal.sql) nach 114 einspielen und Geräte prüfen. |
 
 Die Nummern bezeichnen Entwicklungsschritte. Ein veröffentlichter GitHub-Stand, eine installierte SQL-Funktion und ein erfolgreich zugestellter Push sind drei getrennte Nachweise.
 
@@ -102,21 +102,16 @@ Die Reichweite zählt Geräte. Das Ziel muss auf hailamasa.md liegen. Bild optio
 | Diagnose | [Lesender Statuscheck](sql/112-push-check.sql) zeigt Zeitplan, Schlüsselstatus, Geräte und Wiederholungen. Bei leerem Testkonto Kontoidentität und Gerätefreigabe prüfen. Bei dauerhaft wartenden Aufträgen Worker-Version, Cron und Funktionsprotokoll prüfen. |
 | Datenschutz | Themenwahl und Lesestatus gelten pro Konto. Abos gelten pro Gerät. Keine Tokens, Abo-Endpunkte, persönlichen Gastlinks oder privaten Schlüssel in der Dokumentation speichern. |
 
-## Fahrplan
+## Fahrplan ab Version 115
 
-Die Reihenfolge ist vereinbart für Ruhezeiten und Wochenrückblick. Die folgenden Einzelheiten sind Planungsvorschläge. Es sind weder feste Termine noch automatische Sendungen eingerichtet.
-
-| Priorität | Vorhaben | Wann es fertig ist |
+| Bereich | Im Code | Noch am echten Gerät prüfen |
 | --- | --- | --- |
-| Jetzt | Version 114 abnehmen | Ein eigener redaktioneller Test kommt an, öffnet das richtige Ziel und ist im Verlauf nachvollziehbar. |
-| Danach | Ruhezeiten | Nutzer wählen Zeitfenster und Zeitzone. Über Mitternacht und bei Zeitumstellung werden Meldungen korrekt verschoben. Vor dem Nachholen werden Aktualität, Abmeldung und Stopp erneut geprüft. |
-| Anschließend | Wöchentlicher Genussrückblick | Eigene freiwillige Anmeldung, nur neu freigegebene und noch öffentliche Inhalte der gewählten Themen, Vorschau in drei Sprachen, höchstens eine Ausgabe je Zeitraum. Bei leerer Woche kein Versand. Ruhezeiten gelten auch hier. |
-| Weitere Vorschläge | Dinner-Erinnerung am Vortag, persönliches Nachrichtenarchiv | Erinnerung entfällt bei Absage. Archiv zeigt nur eigene Nachrichten mit definierter Aufbewahrung. |
-| Später entscheiden | Empfehlungen aus Favoriten, Geburtstage, native App, TestFlight, App Store, Bluetooth | Nutzen, Datenschutz, Aufwand und Gerätebedarf vor Umsetzung bewerten. Kein Termin oder Produktivbetrieb zugesagt. |
+| Zugang | Adminfreigabe getrennt von Teamrollen und Profil. Private Wiederherstellung nur im SQL Editor. | Bestätigtes Konto, Passwort, Anmeldung über Schloss, Rolle admin. Bisherige Freigabe erst nach erfolgreicher Prüfung separat beurteilen. |
+| Priorität 1 | Manueller Versand aus 114, freiwillige Ruhezeiten, Wochenrückblick, Dinner am Vortag und persönliches Archiv. | Worker 114, SQL 115, nur eigener Test, Zielseite, Ruhezeit und Archiv prüfen. |
+| Priorität 2 | Empfehlungen aus Favoriten, Themenwahl über die Glocke, private Geburtstage und Kochstatistik. | Vergleich mit eigenem Tagebuch und Favoriten, Sprache wechseln, Geburtstag entfernen und erneut laden. |
+| Pause | Keine weiteren Ausbaustufen gestartet. | Native App, TestFlight, App Store und Bluetooth bleiben Ideen. |
 
-**Offene Produktentscheidungen**
-
- Sollen zeitkritische Dinner-Änderungen während der Ruhezeit durchkommen? Soll der Rückblick Einzelmeldungen ersetzen oder ergänzen? Welcher Wochentag und welche lokale Uhrzeit sind sinnvoll? Bis zur Entscheidung keine zusätzliche Aussendung aktivieren.
+[Technik, Grenzen und Installationsfolge](PROJECT.md#version-115) · [Für mich](https://hailamasa.md/masa-mea/index.html#settings115)
 
 ### Dokumentation fortführen
 

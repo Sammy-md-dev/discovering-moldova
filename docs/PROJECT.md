@@ -7,7 +7,7 @@ Repository: Sammy-md-dev/discovering-moldova. Public site: https://hailamasa.md/
 
 [Projektübersicht, Bestand, Abnahme und Fahrplan](ROADMAP.md) · [Öffentliche Funktionsübersicht](https://hailamasa.md/features/)
 
-Der Funktionsstand reicht bis 114. Dinner-Push wurde auf einem iPhone empfangen. Beim redaktionellen Versand stehen Worker-Abgleich und Gerätetest aus. Die Datenbankfunktionen von 114 sind bereits vorhanden. Ruhezeiten und Wochenrückblick sind geplant.
+Der Code reicht bis [Version 115](#version-115). Dinner-Push wurde auf einem iPhone empfangen. Offen sind die persönliche Adminfreigabe, der Abgleich der Edge Function 114, SQL 115 und die Abnahme auf dem Gerät.
 
 Die folgenden Einträge dokumentieren die Entwicklung chronologisch. Frühere Aufgabenlisten und Installationshinweise beschreiben den jeweils damaligen Stand. Für die aktuelle Reihenfolge gilt der [Fahrplan](ROADMAP.md#fahrplan).
 
@@ -646,3 +646,33 @@ Nach Version 112 die vorhandene Supabase-Funktion dinner-push mit [index.ts](../
 - Admincenter → Push-Nachrichten. Nur Volladmins können senden. Zum Testen mit demselben Konto in Masa mea auf mindestens einem Gerät Push aktivieren. Test an eigenes Konto ist vorausgewählt und erfolgt unabhängig vom Themenabo. Für andere Empfänger gilt immer das gewählte Abo. Einzelkonto per E-Mail, alle Themenabonnenten oder bestätigte, einem Konto zugeordnete Gäste eigener Dinner. Anzahl bezieht sich auf Geräte. E-Mail-Adressen werden nicht in den Kampagnen gespeichert.
 - Titel und Text in DE, EN und RO ausfüllen. Ziel auf hailamasa.md, optional öffentlicher Bildpfad auf derselben Domain. Bildanzeige ist abhängig vom Gerät. Der Browser verwendet die Sprache bei der Push-Aktivierung. Zeitangabe in lokaler Gerätezeit, bis 90 Tage im Voraus. Leeres Datum bedeutet nächster freier Durchlauf. Vorschau und Bestätigung vor Versand. Die Checkbox im Rezept- und Beiträge-Editor öffnet nach dem Speichern veröffentlichter Inhalte die Vorschau. Links und Texte vor Versand prüfen.
 - Zielgeräte werden beim Einreihen ermittelt. Beim Versand Themen und Dinnerteilnahme erneut prüfen. Pro Gerät maximal eine Mitteilung je Durchlauf. Dinner geht vor. Bis zu vier Versuche. „Rest stoppen“ verhindert weitere noch nicht übernommene Aufträge. Bereits übernommene oder zugestellte Meldungen lassen sich nicht zurückholen. Annahme durch den Push-Dienst ist keine Lese- oder Zustellbestätigung. Verlauf zeigt die letzten 50 Aufträge. Der Worker entfernt nach 90 Tagen alte Kampagnen bei seinem nächsten Aufruf.
+
+## Version 115
+
+28.12.2026 · Prioritäten 1 und 2 · [Fahrplan](ROADMAP.md) · [Hilfe](https://hailamasa.md/features/)
+
+### Einrichtung und Wiederherstellung
+
+1. Privates Konto in Masa mea über E-Mail bestätigen. Bei Bedarf dort nach erneuter Bestätigung ein Passwort setzen. Der separate Admin-Login nutzt E-Mail, Passwort und Turnstile. Das Profil allein vergibt keine Rechte.
+2. Falls ausgesperrt, die private Wiederherstellungsdatei nur im Supabase SQL Editor des richtigen Projekts verwenden. Sie prüft das aktive, bestätigte Konto und die bestehende Funktion public.is_admin(). Bei bereits vorhandener Berechtigung bleibt die Liste unverändert. Sonst wird nur bei eindeutig erkannter UUID-Liste ergänzt und innerhalb der Transaktion erneut geprüft. Bei Abweichung abbrechen, Schema intern prüfen und keine Rollenprüfung überschreiben. Keine Adressen, Passwörter oder IDs ins Repository übernehmen. Erwartet werden admin_ok=true und access_role=admin. Einen bestehenden Zugang vorerst erhalten. Über das Schloss frisch anmelden und Zugriff auf die Benutzerverwaltung prüfen.
+3. Die bestehende Funktion [dinner-push](../supabase/functions/dinner-push/index.ts) muss beim Abruf worker 114 melden. Bei älterem Stand den Code dort aktualisieren. Die bisherige Cron-Konfiguration, Vault und Schlüssel weiterverwenden. Keine zweite Funktion und keinen zweiten Zeitplan anlegen.
+4. Nach 114 im SQL Editor [115-personal.sql](sql/115-personal.sql) ausführen. Erwartet werden personal115(text,jsonb), anonymous_access=false, direct_read=false und triggers=2. Ohne diese Migration funktionieren Empfehlungen und lokale Kochstatistik, die privaten Einstellungen und das Archiv benötigen die neue Schnittstelle.
+5. PWA neu öffnen. Mit dem freigeschalteten Konto Push auf dem eigenen Gerät aktivieren. Im Admincenter unter Push-Nachrichten den Test ans eigene Konto mit Ziel /features/ prüfen. Vorher Sprache und Gerätezahl kontrollieren. Für die Abnahme keine Gruppe auswählen. Gerät, Zeit, Ziel und Archiv mit dem Verlauf vergleichen. Die Annahme durch den Dienst belegt weder Anzeige noch Lesen.
+
+### Priorität 1
+
+- [Einstellungen](https://hailamasa.md/masa-mea/index.html#settings115) in Masa mea unter „Für mich“. Neue Erinnerungen und Ruhezeiten sind anfangs ausgeschaltet. Bestehende Geräteabos bleiben erhalten. Die Glocke bietet Themen und Gerätefreigabe. Die Ruhezeit betrifft die serverseitige Übergabe sämtlicher Push-Arten, auch Tests und Dinneränderungen. Bereits übergebene Meldungen können später eintreffen. Das Zeitfenster beginnt einschließlich und endet ausschließlich, Vorgabe 22 bis 8 Uhr. Die gespeicherte Zeitzone gilt kontoweit, auch auf Reisen. Der In-App-Posteingang bleibt verfügbar.
+- Dinner am Folgetag ab 9 Uhr in der gewählten Zone für Gastgeber, aktive Co-Hosts und zugeordnete bestätigte Gäste. Eine zusammengefasste Erinnerung pro Gerät und Tag. Abgesagte Dinner werden bei der Auswahl ausgeschlossen.
+- Der Wochenrückblick ergänzt Einzelmeldungen. Sonntags ab 10 Uhr, höchstens eine Ausgabe je Gerät und Woche, Versandfenster 24 Stunden. Bis zu vier zuletzt freigegebene, weiterhin öffentliche Inhalte aus den vorherigen sieben lokalen Tagen. Abos für Rezepte, Wein, Orte und Events gelten. Community und App bleiben redaktionell. Keine rückwirkende Befüllung bei Installation. Die Vorschau zeigt rollierend sieben Tage. Ohne Treffer fällt die Ausgabe aus. Die Sprache folgt dem Gerät beim Aktivieren, Beitragstitel dem Katalog.
+- [Archiv](https://hailamasa.md/masa-mea/index.html#archive115) je Konto ab Installation für bestätigte Push-Übergaben, ohne Begrüßung und ohne rückwirkenden Import. Bis zu 100 Meldungen der letzten 90 Tage. Gespeicherte Ausgaben sind Momentaufnahmen, spätere Änderungen können Ziele entfallen lassen. Leeren löscht die Inhalte und hält bis zur Bereinigung eine Sperre gegen erneutes Eintragen. Der bestehende Worker räumt alte Einträge beim Abruf auf.
+
+### Priorität 2
+
+- [Empfehlungen](https://hailamasa.md/masa-mea/index.html#discover115) vergleichen lokal die Zutaten-IDs gespeicherter Rezeptfavoriten oder die Kategorien von Orten und Weinen mit öffentlichen Einträgen. Pro Treffer zählt die größte Überschneidung mit einem Favoriten. Bis zu fünf Ergebnisse mit Begründung, ohne bereits markierte Favoriten. Keine Übermittlung einer persönlichen Favoritenliste an einen Empfehlungsdienst.
+- Geburtstage sind freiwillig. Bis zu 30 Namen oder Kürzel mit Tag und Monat, ohne Jahr. Änderungen einschließlich Entfernen speichern. Ein allgemeiner Hinweis ab 9 Uhr am Geburtstag, ohne Namen auf dem Sperrbildschirm. Der 29. Februar wird in gewöhnlichen Jahren am 28. Februar berücksichtigt.
+- [Kochstatistik](https://hailamasa.md/masa-mea/index.html#stats115) zählt Tagebucheinträge, aktuellen Kalendermonat, verschiedene Gerichtstitel und häufigste Gerichte. Erfasste Ist-Minuten werden addiert. Die Differenz ist die Summe von Ist minus Plan ausschließlich für Paare positiver Werte. Gelöschte Einträge, gespeicherte Menüs und Weinbewertungen bleiben außen vor.
+- personal115 bietet read, save mit Versionsprüfung, clear für das Archiv und reset für die Einstellungen. Nur bestätigte aktive Konten. Tabellen im Schema hlm112 mit RLS und ohne direkte Clientrechte. Vorhandene Themenverwaltung über interests114. Hilfe und Datenschutztexte aktualisiert.
+
+### Prüfung
+
+Lokal mit PGlite und nachgebildeten Diensten geprüft, einschließlich wiederholter Migration, Rollen, Ruhezeit über Mitternacht, Sommerzeit, freiwilliger Auswahl, leerer Woche, Absage, Schalttag und Archiv. Chromium mit simuliertem Backend bei 375 Pixel Breite prüfte Anmeldung, Speichern, Archiv leeren, Favoritenvorschläge, leere Statistik, Geräteabo und 24 Hilfethemen mit Sprachwechsel. Die private Wiederherstellung wurde zweimal gegen eine Testliste ausgeführt. Produktionsschema der Adminliste, echter Login, SQL-Ausführung, Cron und Geräteempfang sind separat zu bestätigen. Keine reale Aussendung bei der Entwicklung.

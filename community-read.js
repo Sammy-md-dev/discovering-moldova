@@ -225,7 +225,10 @@ function attach110(base,picker,fit){
    label.append(c);settings.append(label)
   }
   const panel=el('section');panel.style.cssText='display:grid;gap:6px;padding:12px 0;border-top:1px solid #53675c';
-  const topicPanel=el('section');settings.append(panel,topicPanel);box.append(settings);
+  const topicPanel=el('section');settings.append(panel,topicPanel);
+  for(const [id,de,en,ro] of [['settings115','Ruhezeiten & Erinnerungen','Quiet hours & reminders','Ore de liniște și mementouri'],['archive115','Nachrichtenarchiv','Message archive','Arhiva de mesaje']]){
+   const link=el('a',({de,en,ro})[language()]||en);link.href='/masa-mea/index.html#'+id;link.style.display='block';link.style.padding='10px';settings.append(link)
+  }box.append(settings);
   const initPush=()=>{if(settings.open&&!panel.childNodes.length){renderPush(panel);interests(topicPanel)}};
   settings.ontoggle=initPush;initPush();if(focus)settings.querySelector('[data-pref="'+focus+'"]')?.focus()
  }

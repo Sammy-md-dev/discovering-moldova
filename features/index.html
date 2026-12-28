@@ -236,9 +236,83 @@ const guideRows=[
   "Zur Community",
   "Join the community",
   "Vezi comunitatea"
+ ],
+
+ [
+  "masa-mea#settings115",
+  "Ruhezeiten",
+  "Quiet hours",
+  "Ore de liniște",
+  "Wähle Zeitzone, Beginn und Ende. In diesem Zeitraum pausiert der Versand aller Push-Nachrichten, auch bei Dinner-Änderungen. Die Glocke bleibt verfügbar.",
+  "Select your time zone and hours. All push alerts pause during this window, including dinner changes. The bell remains available.",
+  "Alege fusul orar și intervalul. Toate notificările push, inclusiv modificările cinei, sunt suspendate. Clopoțelul rămâne disponibil.",
+  "In Masa mea öffnen",
+  "Open in Masa mea",
+  "Deschide în Masa mea"
+ ],
+ [
+  "masa-mea#settings115",
+  "Mein Wochenrückblick",
+  "My weekly roundup",
+  "Rezumatul meu săptămânal",
+  "Aktiviere Push am Gerät. Wähle an der Glocke Themen und abonniere hier den Rückblick. Sonntags ab 10 Uhr gibt es bis zu vier neue Rezepte, Weine, Orte oder Events. Ohne Neuigkeiten entfällt die Nachricht.",
+  "Enable push on your device, select topics at the bell and opt in here. Sundays from 10 am, get up to four new recipes, wines, places or events. No news means no alert.",
+  "Activează notificările push, alege temele la clopoțel și abonează-te aici. Duminica de la 10 primești până la patru rețete, vinuri, locuri sau evenimente noi. Fără noutăți nu primești mesaj.",
+  "In Masa mea öffnen",
+  "Open in Masa mea",
+  "Deschide în Masa mea"
+ ],
+ [
+  "masa-mea#dates115",
+  "Dinner & Geburtstage",
+  "Dinners & birthdays",
+  "Cine și aniversări",
+  "Optional ab 9 Uhr Ortszeit an das morgige Dinner oder heutige Geburtstage erinnern lassen. Speichere Name, Tag und Monat. Namen stehen nur im Konto.",
+  "Opt in to alerts from 9 am local time for tomorrow’s dinner or today’s birthdays. Save a name, day and month. Names stay in your account.",
+  "Poți primi de la ora 9 un memento pentru cina de mâine sau aniversările de azi. Salvează numele, ziua și luna. Numele rămân în cont.",
+  "In Masa mea öffnen",
+  "Open in Masa mea",
+  "Deschide în Masa mea"
+ ],
+ [
+  "masa-mea#archive115",
+  "Mein Nachrichtenarchiv",
+  "My message archive",
+  "Arhiva mea de mesaje",
+  "Hier findest du bis zu 100 vom Push-Dienst angenommene Meldungen der letzten 90 Tage. Du kannst das Archiv leeren.",
+  "See up to 100 alerts accepted by the push service in the last 90 days. You can clear the archive.",
+  "Vezi până la 100 de notificări acceptate de serviciul push în ultimele 90 de zile. Poți goli arhiva.",
+  "In Masa mea öffnen",
+  "Open in Masa mea",
+  "Deschide în Masa mea"
+ ],
+ [
+  "masa-mea#discover115",
+  "Ideen aus Favoriten",
+  "Ideas from favourites",
+  "Idei din favorite",
+  "Markiere deine Favoriten mit dem Stern. Gemeinsame Zutaten oder Kategorien zeigen, warum ein neuer Vorschlag zu dir passt.",
+  "Star your favourites. Shared ingredients or categories explain each suggestion.",
+  "Marchează favoritele cu o stea. Ingredientele sau categoriile comune explică fiecare sugestie.",
+  "In Masa mea öffnen",
+  "Open in Masa mea",
+  "Deschide în Masa mea"
+ ],
+ [
+  "masa-mea#stats115",
+  "Meine Kochstatistik",
+  "My cooking statistics",
+  "Statisticile mele de gătit",
+  "Sieh im Tagebuch nach, was du oft kochst und wie viel Zeit du gebraucht hast. Der Zeitvergleich zählt nur Einträge mit beiden Angaben.",
+  "See what you cook most and your logged time. Only sessions with both times count towards the comparison.",
+  "Descoperă ce gătești des și cât timp ai înregistrat. Comparația include doar sesiunile cu ambele durate.",
+  "In Masa mea öffnen",
+  "Open in Masa mea",
+  "Deschide în Masa mea"
  ]
+
 ];
-const sections={0:['Mein Tisch & Menü','My table & menu','Masa și meniul meu'],3:['Einladen & einkaufen','Inviting & shopping','Invitații și cumpărături'],7:['Kochen','Cooking','Gătit'],10:['Nach dem Dinner','After dinner','După cină'],14:['Entdecken & teilen','Discover & share','Descoperă și distribuie']};
+const sections={18:['Für mich','For me','Pentru mine'],0:['Mein Tisch & Menü','My table & menu','Masa și meniul meu'],3:['Einladen & einkaufen','Inviting & shopping','Invitații și cumpărături'],7:['Kochen','Cooking','Gătit'],10:['Nach dem Dinner','After dinner','După cină'],14:['Entdecken & teilen','Discover & share','Descoperă și distribuie']};
 function showGuide(){
  const l=localStorage.getItem('dm-language'),i=({de:1,en:2,ro:3})[l]||2;
  const heading=['','Funktionsübersicht','Features','Funcționalități'][i];
@@ -251,9 +325,9 @@ function showGuide(){
   num.textContent=String(j+1).padStart(2,'0');num.setAttribute('aria-hidden','true');s.append(num,row[i]);p.textContent=row[i+3];
   const journal=row[0]==='journal'&&window.hlmJournal;
   const a=document.createElement(journal?'button':'a');
-  if(journal)a.onclick=()=>hlmJournal.access().click();else if(row[0]==='archive'||row[0]==='dinner')a.href='../menu/dinner.html'+(row[0]==='archive'?'?view=past':'');else a.href='../'+(row[0]==='journal'?'recipes':row[0])+'/index.html';
+  if(journal)a.onclick=()=>hlmJournal.access().click();else if(row[0].startsWith('masa-mea#'))a.href='../masa-mea/index.html#'+row[0].split('#')[1];else if(row[0]==='archive'||row[0]==='dinner')a.href='../menu/dinner.html'+(row[0]==='archive'?'?view=past':'');else a.href='../'+(row[0]==='journal'?'recipes':row[0])+'/index.html';
   a.textContent=row[i+6];d.open=expanded[j]??(j===0);d.append(s,p,a);main.append(d)
  })
 }
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{localStorage.setItem('dm-language',b.dataset.lang);showGuide()});showGuide();
-</script><script defer src="../community-read.js?v=114"></script></body></html>
+</script><script defer src="../community-read.js?v=115"></script></body></html>
