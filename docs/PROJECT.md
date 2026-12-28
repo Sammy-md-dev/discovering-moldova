@@ -439,3 +439,8 @@ Test auf einem Smartphone mit installierten Apps: Rezept teilen, WhatsApp-Text u
 - Instagram öffnet das Systemmenü zur Bildfreigabe. Bei fehlender Unterstützung die Karte speichern und selbst in Instagram auswählen.
 - Facebook erhält den öffentlichen Link. WhatsApp, Viber und Telegram erhalten den Text mit dem öffentlichen Link. Viber benötigt die installierte App. Als Alternative steht das Kopieren bereit.
 - Die goldenen SVG-Pfade stammen aus [Font Awesome Free 6.7.2](https://github.com/FortAwesome/Font-Awesome/tree/6.7.2/svgs/brands), © 2024 Fonticons, Inc., [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Die Icons sind lokal eingebettet und in Gold eingefärbt.
+
+
+## 87 · Rezeptübersicht
+
+Ardei umpluți und Salată Olivier stehen an erster und zweiter Stelle. Die ersten beiden Illustrationen laden sofort. Die PWA lädt die Übersicht und diese Bilder bei der Installation des Service Workers in den bestehenden Cache. Bei Bildfehlern versucht der Katalog die unversionierte Datei, dann das allgemeine Ersatzbild. Suche auch nach Oliver, Olivier, gefüllte Paprika oder ardei umpluti. Direktlinks verwenden #ardei-umpluti und #salata-olivier.
