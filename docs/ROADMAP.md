@@ -2,7 +2,7 @@
 
 **28. Dezember 2026** · [Website](https://hailamasa.md/) · [Funktionen für Gäste](https://hailamasa.md/features/) · [Entwicklung und Installationshinweise](PROJECT.md) · [Basis vor 115 b250743](https://github.com/Sammy-md-dev/discovering-moldova/commit/b250743a29e44d9000692ede741fa44f2406b523)
 
-Die PWA begleitet ein Dinner von der Rezeptauswahl über Einladung, Einkauf und gemeinsames Kochen bis zum persönlichen Tagebuch. Der aktuelle Schwerpunkt ist die Kommunikation mit Gästen und Abonnenten. **Priorität 1 und 2 sind im Code umgesetzt. Offen bleiben der Adminzugang, die Installation und die Abnahme auf dem Gerät.**
+Die PWA begleitet ein Dinner von der Rezeptauswahl über Einladung, Einkauf und gemeinsames Kochen bis zum persönlichen Tagebuch. Der aktuelle Schwerpunkt ist die Kommunikation mit Gästen und Abonnenten. **Priorität 1 und 2 sind im Code umgesetzt. Adminzugang, SQL 115 und manueller Push-Empfang sind bestätigt. Die automatischen Erinnerungen und die neue Redaktion mit einem zweiten Konto im Alltag prüfen.**
 
 ## Was belegt ist
 
@@ -11,8 +11,9 @@ Die PWA begleitet ein Dinner von der Rezeptauswahl über Einladung, Einkauf und 
 | Öffentliche PWA | Start, Funktionen, Rezepte, Menüplaner, Dinner, Einkauf, Masa mea, Genuss, Wein und Admin-Einstieg antworteten mit HTTP 200. | Geschützte Abläufe brauchen einen gesonderten Test mit Konto. |
 | Dinner-Benachrichtigungen 110 und 112 | Zusagen in der Glocke sichtbar. Empfang einer Push-Nachricht auf einem iPhone bestätigt. | Eine neue Zusage bei geschlossener PWA bis zum Öffnen des Dinners durchspielen. |
 | Dinner-Einkauf 113 | Direkter Import ist live. Lokaler Test mit Olivier für drei Personen ergab zehn Positionen. | Mit zwei Geräten, abgehakten Artikeln und geänderter Gästezahl prüfen. |
-| Redaktioneller Versand 114 | Admin-Oberfläche, Themen und Service Worker live. Die Datenbank kennt beide Funktionen und verweigert anonymen Zugriff. Lokale Tests für Auswahl, Planung, Stopp und Abmeldung bestanden. | Version der produktiven Edge Function und Zustellung eines redaktionellen Tests noch unbestätigt. |
-| Persönlicher Bereich 115 | Sechs neue Hilfethemen in DE, EN und RO. Lokale Datenbank- und Oberflächentests bestanden. | [SQL 115](sql/115-personal.sql) nach 114 einspielen und Geräte prüfen. |
+| Redaktioneller Versand 114 | Admin-Oberfläche, Themen und Service Worker live. Die Datenbank kennt beide Funktionen und verweigert anonymen Zugriff. Lokale Tests für Auswahl, Planung, Stopp und Abmeldung bestanden. | Manueller Push am 28.12. um 18:49 auf dem iPhone empfangen. Zielöffnung und Planung offen. |
+| Persönlicher Bereich 115 | Sechs neue Hilfethemen in DE, EN und RO. Lokale Datenbank- und Oberflächentests bestanden. | [SQL 115](sql/115-personal.sql) installiert. Automatik am Gerät prüfen. |
+| Meine Redaktion 116 | Rollenspezifische Kachel in Masa mea und dreisprachige Hilfe. | Weinrolle mit zweitem Konto prüfen. [Anleitung](PROJECT.md#version-116) |
 
 Die Nummern bezeichnen Entwicklungsschritte. Ein veröffentlichter GitHub-Stand, eine installierte SQL-Funktion und ein erfolgreich zugestellter Push sind drei getrennte Nachweise.
 
@@ -106,8 +107,8 @@ Die Reichweite zählt Geräte. Das Ziel muss auf hailamasa.md liegen. Bild optio
 
 | Bereich | Im Code | Noch am echten Gerät prüfen |
 | --- | --- | --- |
-| Zugang | Adminfreigabe getrennt von Teamrollen und Profil. Private Wiederherstellung nur im SQL Editor. | Bestätigtes Konto, Passwort, Anmeldung über Schloss, Rolle admin. Bisherige Freigabe erst nach erfolgreicher Prüfung separat beurteilen. |
-| Priorität 1 | Manueller Versand aus 114, freiwillige Ruhezeiten, Wochenrückblick, Dinner am Vortag und persönliches Archiv. | Worker 114, SQL 115, nur eigener Test, Zielseite, Ruhezeit und Archiv prüfen. |
+| Zugang | Adminfreigabe getrennt von Teamrollen und Profil. Private Wiederherstellung nur im SQL Editor. | Anmeldung wiederhergestellt. Beide bisherigen Adminfreigaben bleiben unverändert. |
+| Priorität 1 | Manueller Versand aus 114, freiwillige Ruhezeiten, Wochenrückblick, Dinner am Vortag und persönliches Archiv. | Zielseite, Ruhezeit, Planung und Archiv prüfen. |
 | Priorität 2 | Empfehlungen aus Favoriten, Themenwahl über die Glocke, private Geburtstage und Kochstatistik. | Vergleich mit eigenem Tagebuch und Favoriten, Sprache wechseln, Geburtstag entfernen und erneut laden. |
 | Pause | Keine weiteren Ausbaustufen gestartet. | Native App, TestFlight, App Store und Bluetooth bleiben Ideen. |
 

@@ -255,7 +255,45 @@ window.hlmPass93=uid=>{
  }
  d.ontoggle=()=>{if(d.open)draw();else form.replaceChildren()};return d
 };
+// The link is a shortcut only. The admin page authenticates and checks the role independently.
+const desk=document.getElementById('desk116');
+let check116=0;
+async function editorial(){
+ if(!desk)return;
+ const seq=++check116,uid=owner();
+ if(!uid||desk.dataset.uid!==uid)desk.replaceChildren();
+ if(!uid)return;
+ try{
+  const {data:{session}}=await (await auth()).getSession();
+  if(seq!==check116||uid!==owner())return;
+  if(session?.user?.id!==uid||!session.user.email)throw Error();
+  const res=await fetch(base+'/rest/v1/rpc/hlm_role52',{method:'POST',body:'{}',headers:{apikey,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});
+  if(!res.ok)throw Error();
+  const role=await res.json();
+  if(seq!==check116||uid!==owner())return;
+  const labels={
+   wine:t('Weinredaktion','Wine editor','Redacția de vinuri'),
+   moderator:t('Moderation','Moderation','Moderare'),
+   author:t('Kulturgeschichte · Entwürfe','Cultural history · Drafts','Istorie culturală · Ciorne'),
+   editor:t('Kulturgeschichte · Redaktion','Cultural history · Editor','Istorie culturală · Redactare'),
+   admin:t('Admincenter','Admin Center','Administrare')
+  };
+  if(!Object.hasOwn(labels,role))throw Error();
+  const icon={wine:'<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#203d32" stroke="#87934e" stroke-width=".6"/><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="2" stroke="#d5bc83" stroke-width=".25"/><g transform="translate(5 5) scale(.5833)"><path d="M12 9Q13 4 18 2M12 7Q5 9 4 2Q11 1 12 7M14 6Q21 3 21 9Q16 10 14 6M5 11a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M10 11a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M15 11a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M7.5 15.5a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M12.5 15.5a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M10 20a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0"/></g><path d="M12 1l2 2-2 2-2-2z M12 19l2 2-2 2-2-2z" fill="#a72d69" stroke="#d5bc83" stroke-width=".5"/></svg>',admin:'<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#203d32" stroke="#87934e" stroke-width=".6"/><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="2" stroke="#d5bc83" stroke-width=".25"/><g transform="translate(5 5) scale(.5833)"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></g><path d="M12 1l2 2-2 2-2-2z M12 19l2 2-2 2-2-2z" fill="#a72d69" stroke="#d5bc83" stroke-width=".5"/></svg>',moderator:'<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#203d32" stroke="#87934e" stroke-width=".6"/><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="2" stroke="#d5bc83" stroke-width=".25"/><g transform="translate(5 5) scale(.5833)"><path d="M3 4h18v12H9l-6 5z M7 8h10 M7 12h7"/></g><path d="M12 1l2 2-2 2-2-2z M12 19l2 2-2 2-2-2z" fill="#a72d69" stroke="#d5bc83" stroke-width=".5"/></svg>',history:'<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#203d32" stroke="#87934e" stroke-width=".6"/><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="2" stroke="#d5bc83" stroke-width=".25"/><g transform="translate(5 5) scale(.5833)"><path d="M12 5Q7 2 3 4v15q5-2 9 1q4-3 9-1V4q-4-2-9 1v15"/></g><path d="M12 1l2 2-2 2-2-2z M12 19l2 2-2 2-2-2z" fill="#a72d69" stroke="#d5bc83" stroke-width=".5"/></svg>'};
+  const a=node('a'),caption=node('span');
+  a.href='../admin/index.html#redaktion';a.innerHTML=icon[role]||icon.history;
+  caption.append(node('strong',t('Meine Redaktion','My editorial desk','Redacția mea')),node('small',labels[role]));
+  a.append(caption);desk.dataset.uid=uid;
+  if(desk.firstChild?.textContent!==a.textContent)desk.replaceChildren(a)
+ }catch{if(seq===check116)desk.replaceChildren()}
+}
+if(desk){
+ window.addEventListener('pageshow',e=>{if(e.persisted)editorial()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)editorial()});
+ setInterval(()=>{if(!document.hidden&&owner())editorial()},60000)
+}
 function render(){
+ editorial();
  window.hlmJournal?.invalidate91();
  if(!box)return;
  window.hlmJournal?.profile91(owner()).catch(()=>{});
@@ -263,7 +301,7 @@ function render(){
  if(owner()){
   box.append(node('strong',JSON.parse(get(storageKey)).user.email));
   const b=node('button',t('Jetzt abgleichen','Sync now','Sincronizează')),out=node('button',t('Abmelden','Sign out','Deconectare'));
-  b.onclick=sync;out.onclick=logout;box.append(node('br'),b,out)
+  b.onclick=()=>{editorial();sync()};out.onclick=logout;box.append(node('br'),b,out)
  }else{
   const d=node('details'),form=node('form'),email=node('input'),label=node('label',t('E-Mail-Adresse','Email address','Adresă de e-mail'));
   email.type='email';email.autocomplete='email';email.required=true;label.append(email);
@@ -288,7 +326,7 @@ async function start(){
 }
 window.addEventListener('masa-change',sync);
 window.addEventListener('online',sync);
-window.addEventListener('storage',e=>{if(e.key===storageKey){notice=()=>'';render();refresh();sync()}});
+window.addEventListener('storage',e=>{if(e.key===storageKey||e.key===null){notice=()=>'';render();refresh();sync()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 document.querySelectorAll('[data-lang]').forEach(x=>x.addEventListener('click',()=>setTimeout(render,0)));
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()

@@ -7,7 +7,7 @@ Repository: Sammy-md-dev/discovering-moldova. Public site: https://hailamasa.md/
 
 [Projektübersicht, Bestand, Abnahme und Fahrplan](ROADMAP.md) · [Öffentliche Funktionsübersicht](https://hailamasa.md/features/)
 
-Der Code reicht bis [Version 115](#version-115). Dinner-Push wurde auf einem iPhone empfangen. Offen sind die persönliche Adminfreigabe, der Abgleich der Edge Function 114, SQL 115 und die Abnahme auf dem Gerät.
+Stand [Version 116](#version-116). Adminzugang, SQL 115 und Empfang eines redaktionellen Pushs auf einem iPhone sind bestätigt. Praxistests der Automatik und der Weinrolle mit einem zweiten Konto bleiben offen.
 
 Die folgenden Einträge dokumentieren die Entwicklung chronologisch. Frühere Aufgabenlisten und Installationshinweise beschreiben den jeweils damaligen Stand. Für die aktuelle Reihenfolge gilt der [Fahrplan](ROADMAP.md#fahrplan).
 
@@ -676,3 +676,21 @@ Nach Version 112 die vorhandene Supabase-Funktion dinner-push mit [index.ts](../
 ### Prüfung
 
 Lokal mit PGlite und nachgebildeten Diensten geprüft, einschließlich wiederholter Migration, Rollen, Ruhezeit über Mitternacht, Sommerzeit, freiwilliger Auswahl, leerer Woche, Absage, Schalttag und Archiv. Chromium mit simuliertem Backend bei 375 Pixel Breite prüfte Anmeldung, Speichern, Archiv leeren, Favoritenvorschläge, leere Statistik, Geräteabo und 24 Hilfethemen mit Sprachwechsel. Die private Wiederherstellung wurde zweimal gegen eine Testliste ausgeführt. Produktionsschema der Adminliste, echter Login, SQL-Ausführung, Cron und Geräteempfang sind separat zu bestätigen. Keine reale Aussendung bei der Entwicklung.
+
+## Version 116
+
+28.12.2026 · [Meine Redaktion](https://hailamasa.md/masa-mea/) · [Funktionsübersicht](https://hailamasa.md/features/)
+
+### Weinredaktion freischalten
+
+1. Mitglied bestätigt seine E-Mail in Masa mea und setzt im Profil ein Passwort.
+2. Admin öffnet Benutzer, fügt die bestätigte Adresse mit der Rolle Weinredaktion hinzu und speichert für eigene öffentliche Bewertungen einen eindeutigen Anzeigenamen.
+3. Das Mitglied öffnet Masa mea und wählt oben „Meine Redaktion“ → „Weinredaktion“. Bei Bedarf „Jetzt abgleichen“ wählen. Die geschützte Anmeldung fragt nach dem Passwort und behält Turnstile bei. Eine gültige Redaktionssitzung desselben Kontos wird wiederverwendet. Das Schloss bleibt als alternativer Einstieg erhalten.
+4. Zum Entziehen die Teamrolle deaktivieren. Die Anzeige folgt der nächsten Rollenabfrage. Öffentliche Bewertungen berücksichtigen weiterhin die Freigabe und den Alias aus SQL 068.
+
+### Umsetzung und Prüfung
+
+- Bestehendes hlm_role52() mit bestätigter Masa-mea-Sitzung. Kein neues SQL. Rolle wine öffnet Wein, author und editor Kulturgeschichte, moderator Moderation, admin das Admincenter. Ohne Freigabe oder bei einer fehlgeschlagenen Rollenabfrage bleibt der Platz leer. Prüfung bei Anzeige, Abgleich, Rückkehr und minütlich bei sichtbarer Seite.
+- Der Link enthält nur #redaktion. Keine Übergabe von Tokens oder Passwörtern. Die gespeicherte Konto-ID verhindert am neuen Einstieg das automatische Wiederherstellen eines anderen Admin-Kontos. Bei älteren Sitzungen ohne ID einmal neu anmelden. Der Adminbereich prüft die Rolle selbst. Auf gemeinsam genutzten Geräten beide Sitzungen separat abmelden.
+- Lokaler Chromium-Test mit simulierten Antworten bei 375 Pixel Breite für Gast, Standardkonto, fünf Rollen, Rollenentzug, Sprachwechsel, fremde Sitzung, Wein-Login, Wiederherstellung und Abmeldung. Im echten Betrieb mit einem zweiten bestätigten Konto prüfen, ob der gewünschte Weinbereich und Anzeigename erscheinen.
+- Rückmeldung zum Betrieb vom 28.12.2026. Adminzugang wiederhergestellt. SQL 115 ergab personal115(text,jsonb), anonymous_access=false, direct_read=false und zwei Trigger. Manueller Push aus dem Admincenter um 18:49 auf dem iPhone-Sperrbildschirm mit Titel, Text und App-Symbol eingegangen. Zielöffnung, zeitgesteuerter Versand und automatische Erinnerungen getrennt prüfen.

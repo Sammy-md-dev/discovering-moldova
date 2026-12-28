@@ -701,7 +701,7 @@ function stored(k){try{return sessionStorage.getItem(k)}catch{return null}}
 function useSession(s){
  if(!s?.access_token||!s.refresh_token)throw Error(t('denied'));
  token=s.access_token;
- credentials={access_token:token,refresh_token:s.refresh_token,expires_at:Number(s.expires_at)||Math.floor(Date.now()/1000)+Number(s.expires_in||3600)};
+ credentials={uid:s.user?.id||s.uid,access_token:token,refresh_token:s.refresh_token,expires_at:Number(s.expires_at)||Math.floor(Date.now()/1000)+Number(s.expires_in||3600)};
 }
 function persist(){remember(sessionKey,JSON.stringify(credentials))}
 function clearSession(){teamNav("");resetStats();
@@ -750,7 +750,21 @@ async function enter(serial){
  if(teamRole==='admin'&&last&&last!=='moderation'&&Array.from(document.querySelectorAll('[data-panel]')).some(x=>x.dataset.panel===last))showAdminPanel(last)
 }
 async function restore(){
- const raw=stored(sessionKey);if(!raw)return;
+ const raw=stored(sessionKey);
+ if(location.hash==='#redaktion'){
+  // Keep the two logins separate. Never restore an unrelated admin tab for this shortcut.
+  let member;
+  try{member=JSON.parse(localStorage.getItem('masa-session89'))?.user}catch{}
+  if(member?.email)el('email').value=member.email;
+  if(!el('deskHint116')){
+   const hint=node('p','');hint.id='deskHint116';hint.dataset.t='deskHint116';
+   words.deskHint116=['My editorial desk · Sign in with your Masa mea password. You can set it in your profile.','Meine Redaktion · Melde dich mit deinem Masa-mea-Passwort an. Du kannst es im Profil festlegen.','Redacția mea · Autentifică-te cu parola Masa mea. O poți seta în profil.'];
+   hint.textContent=t('deskHint116');el('login').querySelector('h2').after(hint)
+  }
+  let saved;try{saved=JSON.parse(raw)}catch{}
+  if(!member?.id||saved?.uid!==member.id)return
+ }
+ if(!raw)return;
  const serial=generation;
  el('login').hidden=true;el('status').textContent='…';
  try{
