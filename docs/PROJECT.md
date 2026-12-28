@@ -286,7 +286,9 @@ Owner confirmed SQL 02–06: 7 sources, 41 ingredients, 8 guide paths, 1 water n
 - Verified locally with PGlite and jsdom including repeat migration, rollback, access denial, role changes, masked replies and URLs, photo filenames, filters, pagination, escaping, panel cleanup and session regression. Live check should include a harmless test edit followed by a manual revert and comparison of both events.
 
 ## Personal wines — 2026-12-28
-- Apply docs/sql/054-wine-guide.sql (cefc0f0) after 053. Installation pending. Expect admin_editor54, wine_guide54 and 25 enabled audit triggers (23 + 2).
+- SQL 054 (cefc0f0) installed. Owner confirmed admin_editor54(text,text,jsonb,text), wine_guide54() and 25 active audit triggers on 2026-12-28.
 - Admin 383752d2. Taste Moldova → + Wine opens an unpublished product draft marked tasted, with recommendation off. Use the existing description, experience and photo fields. Enter vintage, grapes and select one optional winery (place with winery category) and any number of places to buy or drink. Create missing places first. Same venue can serve both roles. Existing editor fallback until migration.
-- Taste 62d725e. Public links in both directions for published entries. /taste/#wines filters published wine profiles marked both tasted and recommended. Other published wines remain in the main guide. No seeded endorsements.
+- Taste 62d725e. Public links in both directions for published entries. /taste/#wines filters published wine profiles marked both tasted and recommended. Other published wines remain in the main guide. SQL 054 itself adds no endorsements.
 - Local SQL tests on representative tables with editor46 and simulated 47 pass-through, JS syntax and simulated public filtering/navigation passed. Real browser, authenticated save, visibility and iPad layout pending.
+- SQL 055 (40f3a6e) confirmed on 2026-12-28. Bad Boys is linked to Carpe Diem – Casa Vinicolă Luca. Both unpublished. Vintage unknown, so leave grape composition open. Publish the winery separately for the public producer link.
+- SQL 056 (927e905) prepared for Enigma 2012, bottle 0267, linked to Château Cojușna. Execution pending confirmation. Original photo not yet attached.
