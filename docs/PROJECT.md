@@ -452,3 +452,14 @@ Ardei umpluți und Salată Olivier stehen an erster und zweiter Stelle. Die erst
 favourites.js legt pro Favorit einen localStorage-Eintrag mit Präfix hlm-star88: an. Für Weinwelt und Genuss gilt derselbe Eintragsschlüssel je Slug. Die Filter trennen Rezepte, Weine und Orte. Die Übersicht verwendet die bestehenden Einstellungen für Portionen, Einkaufssprache und Teamkochen. Ohne Anmeldung, keine geräteübergreifende Synchronisierung, keine SQL-Migration. Löschen der Websitedaten entfernt die lokale Auswahl.
 
 Testablauf auf dem Smartphone: Rezept markieren, Detailseite öffnen, Wein in beiden Ansichten prüfen, Ort hinzufügen. Unter Masa mea filtern, Sprache wechseln, Stern entfernen, Einstellungen ändern, neu laden und Portionszahl im Menüplaner kontrollieren.
+
+## 89 · Freiwilliges Konto für Masa mea
+
+1. Im Supabase SQL Editor docs/sql/089-masa-mea.sql ausführen. Erwartet werden masa_ready89(), stars_rls true und public_read false. Vorher findet kein Mailversand statt.
+2. Unter Authentication → URL Configuration die genaue Redirect URL https://hailamasa.md/masa-mea/index.html zulassen. Bestehende URLs und Site URL beibehalten. E-Mail-Anmeldung, Registrierung und Turnstile prüfen. Für externe Empfänger einen funktionierenden SMTP-Versand sicherstellen.
+3. Für die installierte PWA in beiden Vorlagen „Magic link or OTP“ und „Confirm sign up“ zusätzlich zum vorhandenen Bestätigungslink den Absatz <p>Hai la masă! · Code / Cod: <strong>{{ .Token }}</strong></p> einfügen. Link oder Code einmalig nutzen. Link im selben Browser anfordern und öffnen. Bei getrennten Browsern den Code in der anfordernden App eingeben.
+4. Mit eigener Testadresse in zwei Browsern anmelden. Jeweils einen lokalen Stern mitbringen. Nach Abgleich beide prüfen, einen abwählen, im zweiten Browser abgleichen. Abmelden und prüfen, dass keine Kontosterne in die Gastansicht gelangen. Admin- und Besuchersitzungen bleiben separat.
+
+Nur Favoriten werden synchronisiert. Die Gaststerne werden bei erfolgreicher Anmeldung pro Eintrag in den Kontobereich verschoben. Ausstehende lokale Änderungen werden bei Rückkehr, Verbindungsaufbau oder manuellem Abgleich erneut gesendet. Pro Eintrag gilt die letzte erfolgreiche Änderung. Lokale Einstellungen, Kochtagebuch, Dinner und öffentliche Weinbewertung sind unabhängig. Apple ist noch nicht angebunden.
+
+Technik: auth-sdk.js aus @supabase/auth-js 2.121.0 mit esbuild 0.28.2, Einstieg import {AuthClient} from "@supabase/auth-js"; window.MasaAuthClient=AuthClient; Optionen --bundle --platform=browser --minify. Lizenztexte neben dem Bundle. PKCE und separater storageKey masa-session89. Anfragen mit Rückgabecode aus dem Service-Worker-Cache ausgeschlossen. Private Tabelle mit RLS, kein Service-Schlüssel im Frontend.

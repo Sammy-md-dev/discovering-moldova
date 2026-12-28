@@ -5,7 +5,10 @@ const prefix='hlm-star88:',base=new URL('.',document.currentScript.src);
 const n=(tag,text)=>{const a=document.createElement(tag);if(text!=null)a.textContent=text;return a};
 const lang=()=>{try{return localStorage.getItem('dm-language')||'en'}catch{return 'en'}};
 const t=(de,en,ro)=>({de,en,ro})[lang()]||en;
-const key=r=>prefix+(r.kind==='recipe'?'recipe:':'entry:')+r.slug;
+const owner=()=>{try{return JSON.parse(localStorage.getItem('masa-session89'))?.user?.id||''}catch{return ''}};
+const scope=()=>owner()?'masa89:'+owner()+':':prefix;
+const active=k=>{const s=localStorage.getItem(k);return !!s&&!JSON.parse(s).removed};
+const key=r=>scope()+(r.kind==='recipe'?'recipe:':'entry:')+r.slug;
 const url=r=>new URL(r.kind==='recipe'?(r.dynamic?'recipes/recipe.html?dish='+encodeURIComponent(r.slug):'recipes/'+encodeURIComponent(r.slug==='tocanita-de-porc'?'tocanita':r.slug)+'.html'):'taste/index.html#entry-'+encodeURIComponent(r.slug),base).href;
 const star='M12 2.5 15 9l7 .8-5.2 4.9 1.4 7-6.2-3.5-6.2 3.5 1.4-7L2 9.8 9 9Z';
 const css=n('style',`
@@ -28,10 +31,10 @@ function notify(msg){
 function all(){
  const rows=[];
  for(let i=0;i<localStorage.length;i++){
-  const k=localStorage.key(i);if(!k?.startsWith(prefix))continue;
+  const k=localStorage.key(i);if(!k?.startsWith(scope()))continue;
   try{
    const r=JSON.parse(localStorage.getItem(k));
-   if(['recipe','wine','place'].includes(r.kind)&&typeof r.title==='string'&&typeof r.slug==='string'&&key(r)===k)rows.push(r)
+   if(!r.removed&&['recipe','wine','place'].includes(r.kind)&&typeof r.title==='string'&&typeof r.slug==='string'&&key(r)===k)rows.push(r)
   }catch{}
  }
  return rows.sort((a,b)=>b.added-a.added)
@@ -42,15 +45,17 @@ function button(kind,slug,title,dynamic=false,compact=false){
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+star+'"/></svg>';
  const label=n('span');if(!compact)b.append(label);
  b.refresh88=()=>{
-  let on=false;try{on=!!localStorage.getItem(key(r))}catch{}
+  let on=false;try{on=active(key(r))}catch{}
   const action=on?t('Aus Favoriten entfernen','Remove from favourites','Elimină din favorite'):t('Zu Favoriten hinzufügen','Add to favourites','Adaugă la favorite');
   b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',action+' · '+title);b.title=action;
   label.textContent=on?t('Gemerkt','Saved','Salvat'):t('Merken','Save','Salvează')
  };
  b.onclick=()=>{
   try{
-   const id=key(r),on=!!localStorage.getItem(id);
-   if(on)localStorage.removeItem(id);else localStorage.setItem(id,JSON.stringify({...r,added:Date.now()}));
+   const id=key(r),on=active(id);
+   if(on&&!owner())localStorage.removeItem(id);
+   else localStorage.setItem(id,JSON.stringify({...r,added:Date.now(),...(owner()?{removed:on,pending:true}:{})}));
+   if(owner())window.dispatchEvent(new Event('masa-change'));
    notify(on?t('Entfernt','Removed','Eliminat'):t('Gespeichert','Saved','Salvat'));refresh()
   }catch{notify(t('Speichern nicht möglich','Storage unavailable','Stocare indisponibilă'))}
  };
@@ -63,9 +68,12 @@ function recipe(a){
 function refresh(){
  document.querySelectorAll('.fav88').forEach(b=>b.refresh88?.());window.dispatchEvent(new Event('masa88'))
 }
-window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(prefix)||e.key==='hlm-basket-v1')refresh()});
+window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(scope())||e.key==='masa-session89'||e.key==='hlm-basket-v1')refresh()});
 window.addEventListener('pageshow',refresh);
-window.hlmFavourites={button,all,recipe,url,t};
+window.hlmFavourites={button,all,recipe,url,t,scope,owner,refresh};
+if(owner()||document.getElementById('masa88')){
+ const s=n('script');s.src=new URL('masa-mea/account.js?v=89',base);document.head.append(s)
+}
 function start(){
  document.querySelectorAll('[data-lang]').forEach(x=>x.addEventListener('click',()=>setTimeout(refresh,0)));
  if(!location.pathname.includes('/recipes/'))return;
