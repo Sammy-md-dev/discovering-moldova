@@ -161,6 +161,11 @@ function recipeButtons(get){
   update();wrap.append(pair);
   if(document.querySelector('article[data-base]'))document.querySelectorAll('[data-lang]').forEach(x=>x.addEventListener('click',()=>setTimeout(update,0)))
  }
+ if(window.hlmJournal){
+  const holder=n('div'),refresh=()=>holder.replaceChildren(hlmJournal.access());
+  refresh();wrap.append(holder);
+  if(document.querySelector('article[data-base]'))for(const x of document.querySelectorAll('[data-lang]'))x.addEventListener('click',()=>setTimeout(refresh,0))
+ }
  return wrap
 }
 function launch(get,team=false){
@@ -333,6 +338,11 @@ function openCook(steps){
  dialog.append(top,timers,page,bar);document.body.append(dialog);
  const key='hlm-cook77-'+steps.map(s=>s.slug+'_'+s.count+'_'+(s.phase?.start||'')).join('.');
  let pos=Math.min(steps.length-1,Math.max(0,Number(local(key,0))||0)),lock=null;
+ const journal=window.hlmJournal,started=local(key+'-since',0)||Date.now();
+ save(key+'-since',started);
+ const limits=steps.map(s=>s.phase?.start).filter(Number.isFinite);
+ const duration=limits.length?Math.max(steps[0].target||0,...steps.map(s=>s.phase?.end||0))-Math.min(...limits):
+  ({'ardei-umpluti':155,'salata-olivier':150,'baba-neagra':385,sarmale:240,'tocanita-de-porc':145,mamaliga:40}[steps[0].slug]||0)*60000;
  const timerKey='hlm-cook77-timers';let active=local(timerKey,{});
  const clock=ms=>new Date(ms).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
  const date=ms=>new Date(ms).toLocaleDateString({en:'en-GB',ro:'ro-RO',de:'de-AT'}[lang()],{day:'numeric',month:'short'});
@@ -373,6 +383,9 @@ function openCook(steps){
   top.replaceChildren(close,status,name,progress);
   page.replaceChildren();
   if(live){top.append(live.strip);page.append(live.tools);live.tools.open=false}
+  if(journal){
+   const hint=n('div');page.append(hint);journal.remind(hint,[s])
+  }
   if(switched){const flag=n('div',t('Rezeptwechsel','Recipe change','Schimbare de rețetă')+' · '+prev.title+' → '+s.title);flag.className='change';page.append(flag)}
   if(live)page.append(live.when);
   const text=n('p',s.text);text.className='instruction';page.append(text);
@@ -401,7 +414,8 @@ function openCook(steps){
   const index=n('details');index.className='step-list';index.append(n('summary',t('Schritt auswählen','Choose a step','Alege pasul')));
   steps.forEach((x,i)=>{const b=button((i+1)+' · '+x.title+' — '+x.text.slice(0,55)+(x.text.length>55?'…':''),()=>go(i));if(i===pos)b.setAttribute('aria-current','step');index.append(b)});page.append(index);
   const back=button(t('Zurück','Back','Înapoi'),()=>go(pos-1));back.disabled=!pos;
-  const forward=button(next?(next.slug!==s.slug?t('Weiter zu ','Next: ','Urmează ')+next.title:t('Weiter','Next','Înainte')):t('Fertig · schließen','Done · close','Gata · închide'),()=>{if(next)go(pos+1);else{save(key,0);live?.clear();dialog.close()}});
+  const forward=button(next?(next.slug!==s.slug?t('Weiter zu ','Next: ','Urmează ')+next.title:t('Weiter','Next','Înainte')):t('Fertig · Tagebuch','Done · Journal','Gata · Jurnal'),()=>{if(next)go(pos+1);else{save(key,0);save(key+'-since',0);live?.clear();dialog.close();
+   if(journal)journal.finish(journal.draft(steps,started,duration))}});
   if(live&&s.phase.resource==='cook'&&!(s.slug==='mamaliga'&&s.idx===2)){
    const nextLabel=next&&next.slug!==s.slug?' → '+next.title:'';
    forward.textContent=t('Schritt erledigt ✓','Step done ✓','Pas gata ✓')+nextLabel;

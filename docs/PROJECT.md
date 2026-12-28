@@ -408,3 +408,8 @@ Die Spracheingabe ist optional und funktioniert unabhängig von der Dinner-Daten
 ## 82 · Teamsprachen pro Gerät
 
 Im Teammodus wählt jedes Gerät Deutsch, Englisch oder Rumänisch. Die Auswahl bleibt lokal unter hlm-team-language. Aufgaben, Zeiten und Fortschritt bleiben gemeinsam. Die Übersetzungen kommen mit dem Sitzungsstand, gespeicherte Aufgaben erhalten sie beim Wiederöffnen. Keine SQL-Änderung. [Anleitung](KOCHMODUS-81.md#teamsprachen-ab-version-82)
+
+
+## 83 · Jurnalul meu culinar
+
+[Kochtagebuch und Testablauf](KOCHMODUS-81.md#kochtagebuch-ab-version-83). Eigene Einträge und komprimierte Fotos in IndexedDB. Keine SQL-Änderung und kein Upload der Einträge. Rezepte, Planer und Team laden recipes/journal.js.

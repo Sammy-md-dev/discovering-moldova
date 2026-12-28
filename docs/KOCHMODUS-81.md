@@ -47,3 +47,18 @@ Technik: recipes/voice.js bindet sich an recipes/cook.js und menu/team.js. menu/
 Die Flaggen im Teamfenster gelten nur für dieses Gerät und ändern die allgemeine Sprache der Website nicht. Die Auswahl bleibt im Browser gespeichert. Beim Sprachwechsel endet das Zuhören und laufendes Vorlesen stoppt. Schalte das Mikrofon anschließend bei Bedarf wieder ein. Alle Karten auf einem gemeinsamen Bildschirm verwenden dieselbe Sprache.
 
 Anleitung, Zutaten, Vorschau, Bedienung und Vorlesesprache folgen der Auswahl. Rezeptnamen und persönliche Namen bleiben bestehen. Fehlende Übersetzungen verwenden den verfügbaren Ersatztext. Bei alten Sitzungen das erste Gerät aktualisieren und einen neuen QR-Code erstellen.
+
+
+## Kochtagebuch ab Version 83
+
+Öffne **Mein Kochtagebuch** in der Rezeptübersicht, beim Rezept oder im Menüplaner. Nach dem letzten Schritt bietet der Kochmodus einen Eintrag an. Im Team erscheint das Formular auf jedem geöffneten Gerät nach Abschluss aller Aufgaben und Ablauf oder Beenden der Teamtimer. Wer erst später beitritt, kann es über **Ins Kochtagebuch** öffnen. Schließen ohne Speichern verwirft den Entwurf.
+
+- Halte Geschmack, Änderungen und Notizen pro Gericht fest. Beim nächsten Kochen zeigt die PWA den letzten ausgefüllten Hinweis zum jeweiligen Rezept. Bei einer Änderung für das nächste Mal öffnet sich der Hinweis direkt.
+- Zeit, Kochpartner, Wein und bis zu drei Fotos gehören zur gemeinsamen Mahlzeit. Das Weinfeld erlaubt freien Text. Wenn der Katalog auf der Seite verfügbar ist, lädt es beim Fokussieren Vorschläge.
+- Die Dauer im Einzelmodus zählt ab dem ersten Öffnen der Runde inklusive Pausen bis zum Abschluss. Im Team zählt sie vom ersten Aufgabenstart bis zum letzten Abschluss bzw. zum letzten abgelaufenen Timer. Geplante Zeit im Menü und Team ergibt sich aus der Zeitspanne des Plans. Für die sechs Einzelrezepte werden Richtwerte einschließlich Ruhezeiten vorgeschlagen. Fehlende Zeiten bleiben leer. Beide Werte sind bearbeitbar.
+- Speichere ausdrücklich. Im Tagebuch kannst du Einträge und Fotos ansehen, bearbeiten oder löschen. Fotos werden als JPEG-Kopien mit maximal 1440 Pixeln Kantenlänge gespeichert.
+- Die Datenbank hlm-kitchen-journal hat getrennte Speicher für Einträge und Fotos. Sie ist an den Browser und das Gerät gebunden. Wer dasselbe Browserprofil nutzt, kann die Einträge sehen. Keine Synchronisation, keine automatische Sicherung. Ein Löschen der Websitedaten oder Verlust des Geräts kann alle Einträge entfernen. Originalfotos behalten.
+
+### Prüfung
+
+Ardei umpluți abschließen, Zeit korrigieren, Foto und Änderung speichern. Neu laden, Hinweis im Rezept kontrollieren, anderes Rezept ohne den Hinweis öffnen. Ein Menü mit zwei Gerichten abschließen und beide Notizfelder prüfen. Im Team den letzten Timer ablaufen lassen und prüfen, dass beide Geräte ihre Einträge unabhängig verwalten. Testeinträge anschließend löschen.

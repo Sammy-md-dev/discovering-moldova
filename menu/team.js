@@ -131,9 +131,36 @@ function team(steps,room){
   else return;
   state.rev++;publish();render()
  }
+ const book=window.hlmJournal,ending=el('div'),reminder=el('div');
+ let shown=false,previousLanguage='',wasOpen=false;
+ function journalTick(){
+  if(!book||!state.tasks.length)return;
+  const allDone=state.tasks.every(x=>x.done);
+  if(!allDone){
+   wasOpen=true;shown=false;ending.replaceChildren();
+   if(previousLanguage!==language){previousLanguage=language;book.remind(reminder,state.tasks,language)}
+   return
+  }
+  reminder.replaceChildren();
+  if(state.timers.some(timer=>timer.end>Date.now()))return;
+  if(shown)return;
+  shown=true;
+  const add=()=>{
+   const tasks=state.tasks,start=Math.min(...tasks.map(x=>x.began||x.done));
+   const span=Math.max(...tasks.map(x=>x.start+x.span),state.goal)-Math.min(...tasks.map(x=>x.start));
+   const people=state.names.filter(x=>!/^(Person|Cook|Persoana) [12]$/.test(x)).join(', ');
+   const date=Math.max(...tasks.map(x=>x.done),...state.timers.map(x=>x.end));
+   const data=book.draft(tasks.map(x=>({...x,title:title(x)})),start,span,people,'team-'+start+'-'+tasks[0].slug,date);
+   disposeVoice?.();book.finish(data,language)
+  };
+  ending.replaceChildren(btn(t('Ins Kochtagebuch','Add to journal','Adaugă în jurnal'),add));
+  if(wasOpen&&!document.querySelector('.j83[open]'))add();
+  wasOpen=false
+ }
  function tick(){
   if(guest&&Date.now()-lastSeen>18000){status.textContent=t('Warte auf das erste Gerät …','Waiting for host …','Aștept primul dispozitiv …');connected=false}
   if(!state)return;
+  journalTick();
   const {end}=plan(),late=Math.ceil((end-state.goal)/minute);
   forecast.textContent=t('Servieren ca. ','Serve around ','Servire cca. ')+stamp(end)+(late?' (+'+late+' min)':'');
   forecast.style.color=late>10?'#ffb2ca':late?'#ffdf95':'#bde6bf';
@@ -208,10 +235,10 @@ function team(steps,room){
  dlg.append(head,tools,grid);document.body.append(dlg);dlg.showModal();
  const picker=el('div'),speech=el('div');
  picker.style.cssText='display:flex;gap:8px;justify-content:center;margin:0 0 6px';
- tools.append(picker,speech);
+ tools.append(picker,speech,ending,reminder);
  let disposeVoice,refreshOptions=()=>{};
  function localize(){
-  dlg.lang=language;
+  dlg.lang=language;shown=false;
   for(const button of picker.children){
    const on=button.lang===language;button.setAttribute('aria-pressed',String(on));button.classList.toggle('primary',on)
   }
