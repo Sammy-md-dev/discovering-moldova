@@ -1,6 +1,6 @@
 # Hai la masă! · Projektstand und Fahrplan
 
-**28. Dezember 2026** · [Website](https://hailamasa.md/) · [Funktionen für Gäste](https://hailamasa.md/features/) · [Entwicklung und Installationshinweise](PROJECT.md) · [Basis vor 115 b250743](https://github.com/Sammy-md-dev/discovering-moldova/commit/b250743a29e44d9000692ede741fa44f2406b523)
+**28. Dezember 2026** · [Website](https://hailamasa.md/) · [Funktionen für Gäste](https://hailamasa.md/features/) · [Entwicklung und Installationshinweise](PROJECT.md) · [Version 116](https://github.com/Sammy-md-dev/discovering-moldova/commit/278928d6fd64396a029b0af19970899798d63eb5)
 
 Die PWA begleitet ein Dinner von der Rezeptauswahl über Einladung, Einkauf und gemeinsames Kochen bis zum persönlichen Tagebuch. Der aktuelle Schwerpunkt ist die Kommunikation mit Gästen und Abonnenten. **Priorität 1 und 2 sind im Code umgesetzt. Adminzugang, SQL 115 und manueller Push-Empfang sind bestätigt. Die automatischen Erinnerungen und die neue Redaktion mit einem zweiten Konto im Alltag prüfen.**
 
@@ -77,7 +77,9 @@ Die persönliche Empfehlung steht getrennt von der Verkostungsnotiz des Produzen
 - Die Glocke verwaltet Dinner-Kategorien für das Konto. Sie zeigt den aktuellen Stand. Die allgemeine Push-Erinnerung prüft zwei Stunden vor dem Dinner. Der lokale Küchenplan kann einen genaueren Beginn anzeigen.
 - Unter **Glocke → Einstellungen → Meine Themen** abonnieren Nutzer freiwillig Rezepte, Wein, Orte, Veranstaltungen, Community oder App-Neuigkeiten. Alle sechs Themen sind anfangs ausgeschaltet. Bestehende Dinner-Abos bleiben getrennt.
 
-### Abnahme von Version 114
+### Abnahme des Push-Versands ab Version 114
+
+- [x] Manueller Versand aus dem Admincenter am 28.12.2026 um 18:49 auf dem iPhone-Sperrbildschirm mit Titel, Text und App-Symbol bestätigt. Der genaue Empfängermodus ist nicht belegt.
 
 - [x] [Admincenter](https://hailamasa.md/admin/), Themenauswahl und neuer Service Worker öffentlich ausgeliefert.
 - [x] Anonyme Aufrufe von `admin_push114` und `interests114` antworten mit HTTP 401 und Datenbankcode 42501. Das bestätigt nur das Vorhandensein und die Zugriffssperre.
@@ -86,6 +88,8 @@ Die persönliche Empfehlung steht getrennt von der Verkostungsnotiz des Produzen
 - [ ] Vorschau auf Sprache, Ziel und Gerätezahl prüfen. Nur den eigenen Test bestätigen. Empfang bei geschlossener PWA und Öffnen des Ziels prüfen. Zeitpunkt, Gerät und Ergebnis ohne persönliche Daten festhalten.
 - [ ] Verlauf aktualisieren und Annahme durch den Push-Dienst mit dem tatsächlichen Empfang abgleichen. Eine angenommene Nachricht ist keine Lesebestätigung.
 - [ ] Vor dem ersten öffentlichen Versand in einer Testumgebung Themenabwahl, Planung, Stopp und eine zweite Sprache mit zwei Konten prüfen. Keine echten Abonnenten für Proben einsetzen.
+
+Bei getrenntem Admin- und persönlichem Konto für einen eigenen Gerätetest **Ein Konto mit Abo** wählen. Die persönliche Adresse muss Push aktiviert und das gewählte Thema abonniert haben. **Test an mein Konto** berücksichtigt nur Geräte des angemeldeten Admin-Kontos. Für sofortigen Einzelversand das Zeitfeld leeren. Ein vergangener Termin kann bereits die Vorschau blockieren.
 
 ### Redaktioneller Ablauf
 
@@ -98,12 +102,12 @@ Die Reichweite zählt Geräte. Das Ziel muss auf hailamasa.md liegen. Bild optio
 | Teil | Referenz und Verhalten |
 | --- | --- |
 | Oberfläche | [Navigation und Glocke](../community-read.js), [Admincenter](../admin/index.html), [Service Worker](../sw.js) und [Funktionsübersicht](../features/index.html) |
-| Daten | [110](sql/110-notifications.sql) für aktuelle Dinner-Hinweise, [112](sql/112-push.sql) für Abos, Cron und Vault, [114](sql/114-admin-push.sql) für Themen und Aufträge. 111 betrifft Bostavan, 113 den Einkauf im Frontend. |
+| Daten | [110](sql/110-notifications.sql) für aktuelle Dinner-Hinweise, [112](sql/112-push.sql) für Abos, Cron und Vault, [114](sql/114-admin-push.sql) für Themen und Aufträge. [115](sql/115-personal.sql) ergänzt freiwillige Erinnerungen, Ruhezeiten und das Nachrichtenarchiv. 111 betrifft Bostavan, 113 den Einkauf im Frontend. |
 | Versand | Supabase Cron prüft minütlich. Der Worker verarbeitet bis zu 30 Geräte pro Durchlauf. Dinner geht vor Redaktion. Zeitüberschreitungen und Wiederholungen können zu Verzögerungen oder Duplikaten führen. |
 | Diagnose | [Lesender Statuscheck](sql/112-push-check.sql) zeigt Zeitplan, Schlüsselstatus, Geräte und Wiederholungen. Bei leerem Testkonto Kontoidentität und Gerätefreigabe prüfen. Bei dauerhaft wartenden Aufträgen Worker-Version, Cron und Funktionsprotokoll prüfen. |
 | Datenschutz | Themenwahl und Lesestatus gelten pro Konto. Abos gelten pro Gerät. Keine Tokens, Abo-Endpunkte, persönlichen Gastlinks oder privaten Schlüssel in der Dokumentation speichern. |
 
-## Fahrplan ab Version 115
+## Fahrplan ab Version 116
 
 | Bereich | Im Code | Noch am echten Gerät prüfen |
 | --- | --- | --- |
