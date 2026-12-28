@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#123c38">
+<title>Hai la masă! · Funktionsübersicht</title>
+<style>
+body{margin:0;background:#171c22;color:#f6f1e7;font:17px/1.55 system-ui}
+header{text-align:center;background:linear-gradient(115deg,#113e38,#171c22 52%,#62203f);padding:32px 12px}
+h1{font:600 clamp(28px,6vw,48px) Georgia;margin:12px 0}header span{color:#e5ca86;letter-spacing:5px}
+main{width:min(92%,740px);margin:24px auto 42px}
+main details{margin:10px 0;border:1px solid #676e58;background:#242b31;border-radius:12px;padding:0 16px}
+main details[open]{background:#1b3c33;border-color:#d5bc83;padding-bottom:16px}
+main summary{display:flex;align-items:center;gap:12px;cursor:pointer;font:600 17px/1.35 system-ui;color:#fff4db;min-height:60px;padding:5px 0;list-style:none}
+main summary::-webkit-details-marker{display:none}
+main summary:after{content:'＋';color:#d5bc83;margin-left:auto}
+main details[open] summary:after{content:'−'}
+main b{color:#ddc186;font:20px Georgia}
+main p{margin:0 0 16px}main a,main button{display:inline-block;background:#702044;color:#fff4db;border:1px solid #d5bc83;border-radius:8px;padding:10px 14px;text-decoration:none;font:600 16px system-ui;cursor:pointer}
+footer{text-align:center;background:#123c38;padding:24px 12px}a{color:#f3b4d2}
+</style></head>
+<body><header><button data-lang="de">DE</button><button data-lang="en">EN</button><button data-lang="ro">RO</button><span aria-hidden="true">◇ ◆ ◇</span><h1></h1></header>
+<main></main><footer>Culture grows when we share it.</footer>
+<script src="../recipes/journal.js?v=83"></script>
+<script>
+const guideRows=[
+ [
+  "recipes",
+  "Rezepte & Warenkunde",
+  "Recipes & ingredients",
+  "Rețete și ingrediente",
+  "Stell die Portionen ein. Die Mengen passen sich an. In der Warenkunde findest du die Zutaten auch in anderen Sprachen.",
+  "Set the servings to adjust quantities. Look up ingredients in other languages in the ingredient guide.",
+  "Alege numărul de porții pentru a ajusta cantitățile. În ghid găsești denumirile ingredientelor și în alte limbi.",
+  "Rezepte öffnen",
+  "Browse recipes",
+  "Vezi rețetele"
+ ],
+ [
+  "menu",
+  "Ein Menü planen",
+  "Plan a menu",
+  "Planifică meniul",
+  "Wähle Gerichte und Beilagen, Personenanzahl und Servierzeit. Der Zeitplan ordnet die Schritte. Mit „Schritt erledigt“ meldest du, wenn du früher fertig bist.",
+  "Choose dishes, sides, servings and a serving time. Follow the timeline and tap “Step done” when you finish early.",
+  "Alege preparatele, garniturile, porțiile și ora mesei. Urmează programul și apasă „Pas gata” dacă termini mai devreme.",
+  "Menü planen",
+  "Plan a menu",
+  "Planifică meniul"
+ ],
+ [
+  "shopping",
+  "Hai la piață! · Einkaufen",
+  "Hai la piață! · Shopping",
+  "Hai la piață! · Cumpărături",
+  "Speichere die gemeinsame Einkaufsliste im Menüplaner. Wähle Deutsch mit Rumänisch oder Russisch. Im Planer findest du auch Listonic und Apple Erinnerungen. Bring! importiert die Rezepte einzeln.",
+  "Save a combined shopping list in the planner. Pair German with Romanian or Russian. The planner also offers Listonic and Apple Reminders. Bring! imports one recipe at a time.",
+  "Salvează lista comună în planificator. Combină germana cu româna sau rusa. Ai și opțiuni pentru Listonic și Mementouri Apple. Bring! importă separat fiecare rețetă.",
+  "Einkaufsliste ansehen",
+  "View shopping list",
+  "Vezi lista"
+ ],
+ [
+  "menu",
+  "Gäste einladen",
+  "Invite guests",
+  "Invită oaspeți",
+  "Wähle im Planer einen zukünftigen Termin und „Gäste einladen“. Die Vorschau zeigt dein Menü. Persönliche Links und Antworten erfordern den aktivierten Einladungsdienst.",
+  "Choose a future date and “Invite guests” in the planner to preview your menu. Personal links and replies require the invitation service to be enabled.",
+  "Alege o dată viitoare și „Invită oaspeți” în planificator pentru a vedea meniul. Linkurile personale și răspunsurile necesită activarea serviciului de invitații.",
+  "Einladung vorbereiten",
+  "Prepare invitation",
+  "Pregătește invitația"
+ ],
+ [
+  "menu",
+  "Zu zweit kochen",
+  "Cook together",
+  "Gătiți împreună",
+  "Öffne „Zu zweit kochen“ beim Rezept oder Menü. Unter „Namen & zweites Gerät“ erstellst du einen QR-Code. Scannt ihn mit dem zweiten Gerät. Wählt jeweils eure Person und Sprache. Lasst das erste Gerät geöffnet. Beide brauchen Internet.",
+  "Choose “Cook together” in a recipe or menu. Create a QR code under “Names & second device” and scan it on the other device. Pick your name and language on each screen. Keep the first device open. Both need internet.",
+  "Alege „Gătim împreună” la o rețetă sau în meniu. Generează codul QR la „Nume și al doilea dispozitiv” și scanează-l pe celălalt dispozitiv. Alegeți fiecare numele și limba. Primul dispozitiv trebuie să rămână deschis. Ambele au nevoie de internet.",
+  "Zum Menüplaner",
+  "Open planner",
+  "Deschide planificatorul"
+ ],
+ [
+  "recipes",
+  "Sprachsteuerung & Timer",
+  "Voice control & timers",
+  "Comenzi vocale și cronometre",
+  "Im Kochmodus „Sprachsteuerung“ öffnen und „Mikro an“ antippen. Probiere „Vorlesen“ oder „Timer fünf Minuten“. Im Team zuerst eine Person auswählen. Die Erkennung hängt vom Browser ab. Für Timer den Kochmodus offen lassen.",
+  "Open “Voice control” and tap “Mic on”. Try “Read step” or “Timer five minutes”. In a team, choose one cook first. Voice input depends on the browser. Keep cooking mode open for timers.",
+  "Deschide „Comenzi vocale” și apasă „Pornește microfonul”. Încearcă „Citește” sau „Timer cinci minute”. În echipă, alege mai întâi o persoană. Recunoașterea depinde de browser. Lasă modul de gătit deschis pentru cronometre.",
+  "Rezept wählen",
+  "Choose a recipe",
+  "Alege o rețetă"
+ ],
+ [
+  "journal",
+  "Mein Kochtagebuch",
+  "My cooking journal",
+  "Jurnalul meu culinar",
+  "Speichere nach dem Kochen Fotos, Wein und was du nächstes Mal ändern möchtest. Der Hinweis erscheint wieder beim Rezept. Das Tagebuch bleibt nur in diesem Browser auf diesem Gerät.",
+  "Save photos, wine and ideas for next time after cooking. Your reminder appears with the recipe. Your journal stays in this browser on this device only.",
+  "După gătit, salvează fotografii, vinul și ce ai schimba data viitoare. Nota reapare la rețetă. Jurnalul rămâne doar în acest browser pe acest dispozitiv.",
+  "Tagebuch öffnen",
+  "Open journal",
+  "Deschide jurnalul"
+ ],
+ [
+  "taste",
+  "Moldau genießen",
+  "Taste Moldova",
+  "Gustă Moldova",
+  "Filtere die Tipps nach Restaurants, Weingütern oder Märkten. Über das Formular unter den Filtern kannst du selbst einen Lieblingsort empfehlen.",
+  "Filter tips by restaurants, wineries or markets. Use the form below the filters to suggest a favourite spot.",
+  "Filtrează sugestiile după restaurante, crame sau piețe. Recomandă locul tău preferat prin formularul de sub filtre.",
+  "Orte entdecken",
+  "Explore places",
+  "Descoperă locuri"
+ ],
+ [
+  "wine",
+  "Weine & Weingüter",
+  "Wines & wineries",
+  "Vinuri și crame",
+  "Entdecke persönliche Empfehlungen und Verkostungsnotizen. Bei verknüpften Weinen findest du das Weingut und Orte zum Probieren oder Kaufen.",
+  "Explore personal recommendations and tasting notes. Linked wines show the winery and places to taste or buy them.",
+  "Descoperă recomandări și note de degustare. Când există legături, găsești crama și locuri unde poți degusta sau cumpăra vinul.",
+  "Zur Weinwelt",
+  "Explore wines",
+  "Descoperă vinuri"
+ ],
+ [
+  "community",
+  "Mitmachen",
+  "Join in",
+  "Participă",
+  "Stimme in offenen Runden über das nächste Gericht ab und teile deine Ideen mit der Community.",
+  "Vote for the next dish in open polls and share your ideas with the community.",
+  "Votează următorul preparat în rundele deschise și împărtășește ideile tale cu comunitatea.",
+  "Zur Community",
+  "Join the community",
+  "Vezi comunitatea"
+ ]
+];
+function showGuide(){
+ const l=localStorage.getItem('dm-language'),i=({de:1,en:2,ro:3})[l]||2;
+ const heading=['','Funktionsübersicht','Features','Funcționalități'][i];
+ document.documentElement.lang=['','de','en','ro'][i];document.title='Hai la masă! · '+heading;
+ document.querySelector('h1').textContent=heading;
+ const main=document.querySelector('main'),expanded=[...main.children].map(d=>d.open);main.replaceChildren();
+ guideRows.forEach((row,j)=>{
+  const d=document.createElement('details'),s=document.createElement('summary'),num=document.createElement('b'),p=document.createElement('p');
+  num.textContent=String(j+1).padStart(2,'0');num.setAttribute('aria-hidden','true');s.append(num,row[i]);p.textContent=row[i+3];
+  const journal=row[0]==='journal'&&window.hlmJournal;
+  const a=document.createElement(journal?'button':'a');
+  if(journal)a.onclick=()=>hlmJournal.access().click();else a.href='../'+(row[0]==='journal'?'recipes':row[0])+'/index.html';
+  a.textContent=row[i+6];d.open=expanded[j]??(j===0);d.append(s,p,a);main.append(d)
+ })
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{localStorage.setItem('dm-language',b.dataset.lang);showGuide()});showGuide();
+</script><script defer src="../community-read.js?v=84"></script></body></html>

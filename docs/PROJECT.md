@@ -413,3 +413,8 @@ Im Teammodus wählt jedes Gerät Deutsch, Englisch oder Rumänisch. Die Auswahl 
 ## 83 · Jurnalul meu culinar
 
 [Kochtagebuch und Testablauf](KOCHMODUS-81.md#kochtagebuch-ab-version-83). Eigene Einträge und komprimierte Fotos in IndexedDB. Keine SQL-Änderung und kein Upload der Einträge. Rezepte, Planer und Team laden recipes/journal.js.
+
+
+## 84 · Funktionsübersicht
+
+Der gemeinsame Footer in community-read.js verlinkt [die Übersicht](../features/index.html) vor dem Impressum. Die Seite erklärt die Funktionen in DE, EN und RO und verlinkt die jeweiligen Bereiche. Sie öffnet das lokale Tagebuch direkt. App Store, TestFlight und lokale Geräteverbindungen sind keine veröffentlichten Funktionen dieser PWA.
