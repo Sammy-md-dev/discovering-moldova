@@ -430,3 +430,12 @@ In der Rezeptübersicht auf ↗ tippen oder beim Kochmodus, im Tagebuch, in der 
 - share.js lädt den vorhandenen QR-Generator bei Bedarf. Keine externen Social-Media-SDKs, keine SQL-Änderung und keine automatische Veröffentlichung. Ziel-Apps werden erst über die jeweilige Benutzeraktion aufgerufen.
 
 Test auf einem Smartphone mit installierten Apps: Rezept teilen, WhatsApp-Text und Facebook-Ziel kontrollieren, Bild in Instagram öffnen, einen Entwurf ohne Versand abbrechen. Im Tagebuch ein Bild wählen, wieder abwählen und die Vorschau kontrollieren.
+
+
+## 86 · Teilen direkt unter dem Rezepttitel
+
+„Teilen“ mit fünf goldenen Logos öffnet die Vorschau. Die Rezeptübersicht zeigt ebenfalls eine beschriftete Schaltfläche. Die gleiche Auswahl steht bei Weinen, Orten und gespeicherten Tagebucheinträgen zur Verfügung.
+
+- Instagram öffnet das Systemmenü zur Bildfreigabe. Bei fehlender Unterstützung die Karte speichern und selbst in Instagram auswählen.
+- Facebook erhält den öffentlichen Link. WhatsApp, Viber und Telegram erhalten den Text mit dem öffentlichen Link. Viber benötigt die installierte App. Als Alternative steht das Kopieren bereit.
+- Die goldenen SVG-Pfade stammen aus [Font Awesome Free 6.7.2](https://github.com/FortAwesome/Font-Awesome/tree/6.7.2/svgs/brands), © 2024 Fonticons, Inc., [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Die Icons sind lokal eingebettet und in Gold eingefärbt.
