@@ -85,5 +85,16 @@ window.vines62=function(language){
   };
   return box
  }
- return {kind,panel,ranking}
+ function reviews(wine){
+  const block=document.createDocumentFragment();
+  function add(name,rating){
+   const part=panel(rating,false);
+   part.querySelector('h3').textContent=name;
+   block.append(part)
+  }
+  if(wine.rating)add('Matthias',wine.rating);
+  for(const item of wine.reviews||[])add(item.name,item.rating);
+  return block
+ }
+ return {kind,panel,ranking,reviews}
 };

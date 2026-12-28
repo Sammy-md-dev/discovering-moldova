@@ -19,7 +19,7 @@ input,select,textarea,button{font:inherit;background:#242b31;color:inherit;paddi
 <main><details id="wine-tip" class="suggest-preview"><summary style="cursor:pointer;color:#d5bc83;font:1.35rem Georgia">Try this wine…</summary><form style="display:grid;gap:12px;padding-top:12px"><p></p><button type="submit" disabled></button><span role="status"></span></form></details>
 <div id="sections"></div><input id="query" type="search"><h2 id="heading" aria-live="polite"></h2><div id="cards"></div>
 </main><footer>Culture grows when we share it.</footer>
-<script src="../wine-vines.js?v=66"></script><script src="../editor-pages.js"></script>
+<script src="../wine-vines.js?v=68"></script><script src="../editor-pages.js"></script>
 <script>
 (()=>{
 const base='https://deetcscjutufirrstphv.supabase.co/rest/v1/',key='sb_publishable_IdujrswrREdyfbR4OK9A0Q_nEPEQoOM';
@@ -35,9 +35,9 @@ async function load(){
  try{
  const [entries,assign,wines,photos]=await Promise.all([get('taste_entries?select=*&published=eq.true&order=id'),get('taste_entry_categories?select=*'),get('rpc/wine_guide62').catch(()=>get('rpc/wine_guide54')),get('taste_media?select=*&published=eq.true&order=sort_order').catch(()=>[])]);
  const records=new Map(entries.map(e=>[String(e.id),e])),places=entries.filter(e=>assign.some(x=>x.entry_id===e.id&&x.category_id==='winery'));
- const bottles=wines.map(w=>({...w,entry:records.get(String(w.id))})).filter(w=>w.entry?.personally_tasted);
+ const bottles=wines.map(w=>({...w,entry:records.get(String(w.id))})).filter(w=>w.entry);
  data={records,places,bottles,photos};
- if(!section)section=bottles.length?'mine':'estates'
+ if(!section)section=bottles.some(w=>w.entry.personally_tasted)?'mine':bottles.length?'all':'estates'
  }catch{failed=true}
  render()
 }
@@ -51,7 +51,7 @@ function render(){
  query.placeholder=L('Wein, Weingut oder Ort suchen','Search wine, winery or place','Caută vin, cramă sau loc');query.setAttribute('aria-label',query.placeholder);
  if(!data){$('heading').textContent=failed?L('Weinwelt nicht erreichbar','Wine guide unavailable','Ghid indisponibil'):'…';if(failed){const retry=n('button',L('Erneut versuchen','Retry','Reîncearcă'));retry.onclick=load;cards.append(retry)}return}
  const {records,places,bottles,photos}=data;
- const names={mine:L('Meine Weine','My wines','Vinurile mele'),top:L('Meine Top 10','My top 10','Top 10'),favourites:L('Meine Favoriten','My favourites','Preferatele mele'),estates:L('Weingüter','Wineries','Crame'),regions:L('Weinregionen','Wine regions','Regiuni viticole'),grapes:L('Rebsorten','Grape varieties','Soiuri de struguri'),buy:L('Wo kaufen?','Where to buy','De unde cumpăr?'),drink:L('Wo trinken?','Where to drink','Unde pot degusta?')};
+ const names={all:L('Alle Weine','All wines','Toate vinurile'),mine:L('Meine Weine','My wines','Vinurile mele'),top:L('Meine Top 10','My top 10','Top 10'),favourites:L('Meine Favoriten','My favourites','Preferatele mele'),estates:L('Weingüter','Wineries','Crame'),regions:L('Weinregionen','Wine regions','Regiuni viticole'),grapes:L('Rebsorten','Grape varieties','Soiuri de struguri'),buy:L('Wo kaufen?','Where to buy','De unde cumpăr?'),drink:L('Wo trinken?','Where to drink','Unde pot degusta?')};
  if(!Object.hasOwn(names,section))section='estates';
  const go=k=>{section=k;query.value='';history.replaceState(null,'','#'+k);render()};
  for(const [k,label] of Object.entries(names)){const b=n('button',label);b.setAttribute('aria-pressed',String(section===k));b.onclick=()=>go(k);tabs.append(b)}
@@ -101,6 +101,7 @@ function render(){
   }
  }else{
   let list=bottles.slice();
+  if(section==='mine')list=list.filter(w=>w.entry.personally_tasted);
   if(section==='favourites')list=list.filter(w=>w.rating?.favourite);
   if(section==='top')list=list.filter(w=>w.rating?.score).sort((a,b)=>b.rating.score-a.rating.score||wineName(a).localeCompare(wineName(b),lang)).slice(0,10);
   let rank=0,last;const rows=[];
@@ -112,7 +113,7 @@ function render(){
    const c=card((section==='top'?rank+'. ':'')+wineName(w),e);
    if(w.grapes)c.append(n('small',w.grapes));
    if(e['description_'+lang])c.append(n('p',e['description_'+lang]));
-   if(w.rating&&window.vines62)c.append(vines62(lang).panel(w.rating,false));
+   if(window.vines62)c.append(vines62(lang).reviews(w));
    if(e['experience_'+lang])c.append(n('p',e['experience_'+lang]));
    for(const [k,title] of [['winery',names.estates],['buy',names.buy],['drink',names.drink],['seen',L('Hier gesehen','Spotted at','Văzut la')]]){
     const group=locations(w,k);if(group.length){c.append(n('h4',title));for(const p of group)link(c,p.title,href(p))}
