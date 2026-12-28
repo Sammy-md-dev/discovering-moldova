@@ -164,6 +164,7 @@ function panels(){
    }
 
    row.append(button(t('Link kopieren','Copy link','Copiază linkul'),async()=>{try{await navigator.clipboard.writeText(url);msg.textContent='✓ #'+g.slot}catch{prompt('Link',url)}}));
+   row.append(button('WhatsApp',()=>{if(confirm(t('Diesen privaten Link an WhatsApp übergeben? Nur an einen Gast senden.','Open this private link in WhatsApp? Send to one guest only.','Deschizi linkul privat în WhatsApp? Trimite-l unei singure persoane.')))window.open('https://wa.me/?text='+encodeURIComponent('Hai la masă! 🍽️ '+url),'_blank','noopener,noreferrer')}));
    if(navigator.share)row.append(button(t('Teilen','Share','Distribuie'),()=>navigator.share({title:'Hai la masă!',url}).catch(e=>{if(e.name!=='AbortError')throw e})));
    row.append(button(t('Link erneuern','Renew link','Reînnoiește linkul'),()=>{if(confirm(t('Link sperren und Antwort löschen?','Revoke link and delete reply?','Revoci linkul și ștergi răspunsul?')))return host('renew',id,{slot:g.slot})}))
   }
@@ -172,6 +173,25 @@ function panels(){
    const {ids,sides,optional,date}=info;sessionStorage.setItem('hlm-apply81',JSON.stringify({ids,sides,optional,date,people:yes+1}));location.href='./index.html?dinner=1'
   },true),button(t('Dinner löschen','Delete dinner','Șterge cina'),()=>{if(confirm(t('Alle Links und Antworten löschen?','Delete all links and replies?','Ștergi toate linkurile și răspunsurile?')))return host('remove',id)}))
  }
+}
+async function wines96(wine){
+ const label=node('label',t('Wein aus Hai la masă!','Wine from Hai la masă!','Vin din Hai la masă!')),pick=node('select');
+ label.append(pick);wine.parentNode.before(label);pick.add(new Option(t('Keine Auswahl','No selection','Fără selecție'),''));
+ pick.disabled=true;
+ try{
+  const get=async path=>{const r=await fetch(base+'/rest/v1/'+path,{headers:{apikey:key}});if(!r.ok)throw Error();return r.json()};
+  const [entries,guide]=await Promise.all([get('taste_entries?select=id,title&published=eq.true&order=title'),get('rpc/wine_guide62').catch(()=>get('rpc/wine_guide54'))]);
+  const wines=new Map(guide.map(w=>[String(w.id),w]));
+  for(const entry of entries){
+   const w=wines.get(String(entry.id));if(!w)continue;
+   const name=[entry.title,w.vintage&&!entry.title.includes(w.vintage)&&w.vintage].filter(Boolean).join(' · ');
+   pick.add(new Option(name,name))
+  }
+  if(pick.length<2)throw Error();
+  pick.disabled=false;
+  pick.onchange=()=>{wine.readOnly=!!pick.value;wine.value=pick.value;wine.dispatchEvent(new Event('input',{bubbles:true}))};
+  wine.oninput=()=>{if(!wine.readOnly)pick.value=''}
+ }catch{label.replaceWith(node('small',t('Weinliste nicht verfügbar. Du kannst einen Wein eintragen.','Wine list unavailable. Enter a wine below.','Lista nu este disponibilă. Poți scrie vinul mai jos.')))}
 }
 function hostPage(){
  const link=node('a',t('← Menüplaner','← Menu planner','← Planificator'));link.href='./index.html';
@@ -187,8 +207,8 @@ function hostPage(){
  if(draft){
   const a=node('article'),preview=node('div');root.append(a,preview);
   a.append(node('h2',format(draft.date)),node('p',draft.menu.join(' · ')));
-  const who=field(a,t('Dein Name','Your name','Numele tău'),'','text',80),where=field(a,t('Treffpunkt','Meeting place','Locul întâlnirii')),message=field(a,t('Persönliche Nachricht','Personal note','Mesaj personal'),'','textarea',600),wine=field(a,t('Wein (optional)','Wine (optional)','Vin (opțional)')),slots=field(a,t('Gäste ohne dich','Guests excluding you','Invitați fără tine'),Math.max(1,draft.people-1),'number');
-  slots.min=1;slots.max=99;
+  const who=field(a,t('Dein Name','Your name','Numele tău'),'','text',80),where=field(a,t('Treffpunkt','Meeting place','Locul întâlnirii')),message=field(a,t('Persönliche Nachricht','Personal note','Mesaj personal'),'','textarea',600),wine=field(a,t('Wein auf der Einladung (auch frei eintragbar)','Wine on invitation (or enter your own)','Vin pe invitație (sau scrie alt vin)')),slots=field(a,t('Gäste ohne dich','Guests excluding you','Invitați fără tine'),Math.max(1,draft.people-1),'number');
+  wines96(wine);slots.min=1;slots.max=99;
   const notify=uid?field(a,t('Bei Zu- und Absagen per E-Mail informieren (wenn Versand eingerichtet ist)','Email me about replies when delivery is enabled','Anunță-mă prin e-mail când primesc răspunsuri, dacă trimiterea este activă'),true,'checkbox'):null;
   function info(){return {...draft,notify95:!!notify?.checked,host:who.value.trim(),place:where.value,message:message.value,wine:wine.value,slots:Number(slots.value)}}
   const update=()=>preview.replaceChildren(card(info()));update();a.oninput=update;

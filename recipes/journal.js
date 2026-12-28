@@ -113,23 +113,25 @@ async function profile91(uid,force=false){
  for(const [key,value] of [['de','Deutsch'],['en','English'],['ro','Română']])locale.add(new Option(value,key));
  locale.value=data.language||lang();field(t('Bevorzugte Sprache','Preferred language','Limba preferată'),locale);
  file.type='file';file.accept='image/*';field(t('Profilbild','Profile photo','Fotografie de profil'),file);
+ const consent=n('input');consent.type='checkbox';consent.checked=!!(photo&&data.share96);consent.style.cssText='width:22px;height:22px;vertical-align:middle;accent-color:#922655';
+ const opt=n('label');opt.append(consent,' ',t('Profilfoto für öffentliche Beiträge erlauben. Du entscheidest bei jedem Beitrag einzeln. Ausschalten und Speichern entfernt es nach dem Abgleich auch bei älteren Beiträgen.','Allow profile photo on public posts. Choose separately for each post. Turn off and save to remove it from previous posts after sync.','Permite fotografia la postări publice. Alegi pentru fiecare mesaj. Dezactivează și salvează pentru a o elimina după sincronizare și din postările vechi.'));form.append(opt);
  const submit=n('button',t('Profil speichern','Save profile','Salvează profilul'));
  submit.type='submit';file.onchange=async()=>{
   if(!file.files[0])return;
   submit.disabled=true;
-  try{photo=await asURL(await compress(file.files[0],320));display()}
+  try{photo=await asURL(await compress(file.files[0],320));consent.checked=false;display()}
   catch{status.textContent=failure(t)}finally{submit.disabled=false;file.value=''}
  };
- form.append(button(t('Foto entfernen','Remove photo','Elimină fotografia'),()=>{photo='';display()}),submit);
+ form.append(button(t('Foto entfernen','Remove photo','Elimină fotografia'),()=>{photo='';consent.checked=false;display()}),submit);
  form.onsubmit=async e=>{
   e.preventDefault();submit.disabled=true;
   try{
-   await saveRow({id:'@profile',name:name.value.trim(),language:locale.value,photo},[],uid);
+   await saveRow({id:'@profile',name:name.value.trim(),language:locale.value,photo,share96:photo&&consent.checked?(photo===data.photo&&data.share96||crypto.randomUUID()):null},[],uid);
    if(locale.value!==lang())document.querySelector('[data-lang="'+locale.value+'"]')?.click();
    await profile91(uid,true)
   }catch{submit.disabled=false;status.textContent=failure(t)}
  };
- section.append(head,n('p',t('Nur für dich sichtbar.','Only visible to you.','Vizibil doar pentru tine.')),form,status);
+ section.append(head,n('p',t('Dein Profil bleibt privat. Ein Foto kannst du separat freigeben.','Your profile is private. Photo sharing is optional.','Profilul este privat. Poți permite afișarea fotografiei.')),form,status);
  if(window.hlmPass93)section.append(window.hlmPass93(uid));
  const imported=new Set((await records(uid)).map(r=>r.id));
  if(owner()!==uid)return;
