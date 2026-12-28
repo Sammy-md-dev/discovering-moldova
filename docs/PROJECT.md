@@ -291,4 +291,4 @@ Owner confirmed SQL 02–06: 7 sources, 41 ingredients, 8 guide paths, 1 water n
 - Taste 62d725e. Public links in both directions for published entries. /taste/#wines filters published wine profiles marked both tasted and recommended. Other published wines remain in the main guide. SQL 054 itself adds no endorsements.
 - Local SQL tests on representative tables with editor46 and simulated 47 pass-through, JS syntax and simulated public filtering/navigation passed. Real browser, authenticated save, visibility and iPad layout pending.
 - SQL 055 (40f3a6e) confirmed on 2026-12-28. Bad Boys is linked to Carpe Diem – Casa Vinicolă Luca. Both unpublished. Vintage unknown, so leave grape composition open. Publish the winery separately for the public producer link.
-- SQL 056 (927e905) prepared for Enigma 2012, bottle 0267, linked to Château Cojușna. Execution pending confirmation. Original photo not yet attached.
+- SQL 056 (927e905) confirmed by owner on 2026-12-28. Enigma 2012 (Merlot, Fetească Neagră), bottle 0267, is an unpublished draft linked to the published Château Cojușna winery. Original photo not yet attached.
