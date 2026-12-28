@@ -68,11 +68,11 @@ function recipe(a){
 function refresh(){
  document.querySelectorAll('.fav88').forEach(b=>b.refresh88?.());window.dispatchEvent(new Event('masa88'))
 }
-window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(scope())||e.key==='masa-session89'||e.key==='hlm-basket-v1')refresh()});
+window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(scope())||e.key==='masa-session89'||e.key.startsWith('hlm-basket-v1'))refresh()});
 window.addEventListener('pageshow',refresh);
 window.hlmFavourites={button,all,recipe,url,t,scope,owner,refresh};
 if(owner()||document.getElementById('masa88')){
- const s=n('script');s.src=new URL('masa-mea/account.js?v=94',base);document.head.append(s)
+ const s=n('script');s.src=new URL('masa-mea/account.js?v=104',base);document.head.append(s)
 }
 function start(){
  document.querySelectorAll('[data-lang]').forEach(x=>x.addEventListener('click',()=>setTimeout(refresh,0)));

@@ -60,7 +60,7 @@ function nav(){
  const counter=document.createElement('b');
  counter.style.cssText='border-radius:18px;background:#82234c;color:#fff;padding:2px 6px;font:600 13px system-ui';
  anchors[9].append(counter);
- function badge(){let count=0;try{count=JSON.parse(localStorage.getItem('hlm-basket-v1'))?.items.filter(x=>!x.done).length||0}catch{}
+ function badge(){let count=0;try{count=JSON.parse(localStorage.getItem('hlm-basket-v1'+(JSON.parse(localStorage.getItem('masa-session89'))?.user?.id?':'+JSON.parse(localStorage.getItem('masa-session89')).user.id:'')))?.items.filter(x=>!x.done).length||0}catch{}
  counter.textContent=String(count);counter.hidden=!count;fit()}
  window.addEventListener('storage',badge);window.addEventListener('pageshow',badge);window.addEventListener('hlm-basket',badge);
  update();badge();window.addEventListener('resize',fit);document.fonts?.ready.then(fit);

@@ -275,6 +275,12 @@ function manage100(a,id,team,info,people,opened,notice,guests){
   });stop.className='cancel102';a.append(stop)
  }
  const plan=section(t('Einkauf & Küchenaufgaben','Shopping & kitchen tasks','Cumpărături și sarcini'),'plan');
+ if(uid){
+  const live=node('a',t('Gemeinsam einkaufen','Shop together','Cumpărăm împreună'));
+  live.href='../shopping/index.html?dinner='+encodeURIComponent(id);
+  live.style.cssText='display:block;color:#ecd08c;padding:12px 0;font-weight:bold';
+  plan.append(live,node('small',t('Speichere Änderungen am Plan vor dem Öffnen. In der gemeinsamen Liste werden Häkchen automatisch gespeichert.','Save plan changes before opening. Shared list checkmarks save automatically.','Salvează planul înainte de deschidere. Bifele din lista comună se salvează automat.')))
+ }
  plan.append(node('small',t('Nur für die Gastgeber. Eine Zeile pro Aufgabe.','Hosts only. One item per line.','Doar pentru gazde. Un rând pentru fiecare sarcină.')));
  const shop=field(plan,t('Gemeinsame Einkaufsliste','Shared shopping list','Lista comună de cumpărături'),team.shopping,'textarea',12000);
  const checks=node('div');checks.className='checks100';plan.append(checks);
@@ -291,7 +297,7 @@ function manage100(a,id,team,info,people,opened,notice,guests){
  }
  shop.addEventListener('input',checklist);checklist();
  const importList=button(t('Aus lokaler Einkaufsliste ergänzen','Append local shopping list','Adaugă lista locală'),async()=>{
-  const basket=JSON.parse(localStorage.getItem('hlm-basket-v1')||'null');
+  const basket=JSON.parse(localStorage.getItem('hlm-basket-v1'+(uid?':'+uid:''))||'null');
   if(!basket?.items?.length)throw Error(t('Zuerst im Menüplaner eine Liste speichern.','Save a list in the menu planner first.','Salvează lista în planificator.'));
   const lines=basket.items.filter(r=>!r.done).map(r=>[r.quantity_max??r.quantity,r.unit,r.ingredient?.['name_'+lang()]||r.ingredient?.name_de||r.ingredient?.name].filter(Boolean).join(' '));
   shop.value=[...new Set([...shop.value.split('\n'),...lines].filter(Boolean))].join('\n');shop.dispatchEvent(new Event('input',{bubbles:true}))

@@ -79,7 +79,7 @@ footer{text-align:center;background:#123c38;padding:24px 12px}
  function tools(){
   $('dinner95').textContent=t('Meine Dinner','My dinners','Cinele mele');
   $('dinnerLinks95').replaceChildren(link(t('Einladungen & Antworten','Invitations & replies','Invitații și răspunsuri'),'../menu/dinner.html'),link(t('Erhaltene Einladungen','Received invitations','Invitații primite'),'../menu/dinner.html?view=received'),link(t('Dinner planen','Plan dinner','Planifică o cină'),'../menu/index.html'));
-  let count=0;try{count=JSON.parse(localStorage.getItem('hlm-basket-v1'))?.items.filter(x=>!x.done).length||0}catch{}
+  let count=0;try{count=JSON.parse(localStorage.getItem('hlm-basket-v1'+(JSON.parse(localStorage.getItem('masa-session89'))?.user?.id?':'+JSON.parse(localStorage.getItem('masa-session89')).user.id:'')))?.items.filter(x=>!x.done).length||0}catch{}
   const diary=hlmJournal.access();diary.textContent=t('Kochtagebuch','Cooking journal','Jurnal culinar');
   $('tools').replaceChildren(diary,link(t('Einkaufsliste','Shopping list','Lista de cumpărături')+(count?' · '+count:''),'../shopping/index.html'),link(t('Menüplaner','Menu planner','Planificator'),'../menu/index.html'))
  }

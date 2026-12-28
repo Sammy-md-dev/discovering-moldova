@@ -27,8 +27,8 @@ if(new URLSearchParams(location.search).has('dinner')){
  localStorage.setItem('hlm-cooking-76',JSON.stringify({...JSON.parse(localStorage.getItem('hlm-cooking-76')||'{}'),date,time:hour}));
  localStorage.setItem('hlm-guests',String(d.people))}
 }
-</script><script src="schedule.js?v=103"></script><script src="saved.js?v=103"></script><script>(()=>{const k=dmKitchen,{n,t,loc}=k;let c,incoming,selected=new Map(),modules=new Map(),optional=false;const root=document.getElementById('planner');const key='hlm-basket-v1',marked=new Set(),previousAmounts=new Map();
-function saved(){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
+</script><script src="schedule.js?v=103"></script><script src="saved.js?v=103"></script><script>(()=>{const k=dmKitchen,{n,t,loc}=k;let c,incoming,selected=new Map(),modules=new Map(),optional=false;const root=document.getElementById('planner');const basketOwner=()=>{try{return JSON.parse(localStorage.getItem('masa-session89'))?.user?.id||''}catch{return ''}},basketUid=basketOwner(),key='hlm-basket-v1'+(basketUid?':'+basketUid:''),marked=new Set(),previousAmounts=new Map();
+function saved(){try{const x=JSON.parse(localStorage.getItem(key));return x?.items?.length?x:null}catch{return null}}
 const itemKey=r=>JSON.stringify([r.ingredient_id,r.unit,r.quantity==null]);
 function shopping(rows){
  for(const row of k.aggregate(rows)){
@@ -45,7 +45,7 @@ function shopping(rows){
  if(!items.length)return box;
  const save=n('button',t('Einkaufsliste speichern & öffnen','Save and open shopping list','Salvează și deschide lista'));
  save.id='save-list';
- const info=n('p',t('Hake vorhandene Zutaten ab. Die Liste wird beim Speichern auf diesem Gerät abgelegt.','Check what you already have, then save the list on this device.','Se salvează pe acest dispozitiv. Bifează ingredientele pe care le ai deja.'));
+ const info=n('p',basketUid?t('Speichere deine private Liste. Beim Öffnen wird sie mit deinem Konto abgeglichen.','Save your private list. It syncs with your account when opened.','Lista privată se sincronizează cu contul la deschidere.'):t('Hake vorhandene Zutaten ab. Die Liste wird beim Speichern auf diesem Gerät abgelegt.','Check what you already have, then save the list on this device.','Se salvează pe acest dispozitiv. Bifează ingredientele pe care le ai deja.'));
  info.style.cssText='font-size:15px;margin:9px 0';
  const controls=n('div');controls.append(save,info);box.prepend(controls);
  save.onclick=()=>{
@@ -54,6 +54,8 @@ function shopping(rows){
   const dishes=c.recipes.filter(r=>selected.has(r.id)).map(r=>({id:r.id,slug:r.slug,title:r.title,count:selected.get(r.id)}));
   const sides=c.components.filter(m=>modules.has(m.id)&&c.links.some(l=>l.component_id===m.id&&selected.has(l.recipe_id))&&!dishes.some(d=>d.slug===m.slug)).map(m=>[m.id,modules.get(m.id)]);
   const data={dishes,sides,optional,items:items.map(r=>({...r,done:marked.has(itemKey(r))}))};
+  if(basketUid!==basketOwner())return location.reload();
+  if(basketUid)data._sync={list:crypto.randomUUID(),version:JSON.parse(localStorage.getItem(key))?._sync?.version||null,pending:'replace',checks:{}};
   try{localStorage.setItem(key,JSON.stringify(data))}catch{info.textContent=t('Speichern fehlgeschlagen. Gerätespeicher prüfen.','Cannot save. Check device storage.','Salvarea a eșuat. Verifică spațiul disponibil.');return}
   location.href='../shopping/index.html'
  };
