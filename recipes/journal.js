@@ -130,6 +130,7 @@ async function profile91(uid,force=false){
   }catch{submit.disabled=false;status.textContent=failure(t)}
  };
  section.append(head,n('p',t('Nur für dich sichtbar.','Only visible to you.','Vizibil doar pentru tine.')),form,status);
+ if(window.hlmPass93)section.append(window.hlmPass93(uid));
  const imported=new Set((await records(uid)).map(r=>r.id));
  if(owner()!==uid)return;
  const remaining=guest.filter(r=>r.id!=='@profile'&&!r.removed&&!imported.has(r.id));

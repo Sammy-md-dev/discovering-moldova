@@ -70,6 +70,7 @@ function importGuest(){
  }
 }
 async function logout(){
+ proof=null;
  const uid=owner(),root=scope();if(!uid)return;
  if((keys(root).some(k=>JSON.parse(get(k))?.pending)||await window.hlmJournal?.pending(uid).catch(()=>true))&&!confirm(t('Noch nicht synchronisierte Änderungen beim Abmelden verwerfen?','Discard unsynced changes on sign out?','Renunți la modificările nesincronizate la deconectare?')))return;
  try{await (await auth()).signOut({scope:'local'})}catch{}
@@ -99,7 +100,7 @@ function offerCode(form,email){
    if(!form.isConnected||owner())return;
    const result=await api.verifyOtp({email,token:input.value.trim(),type:'email',options:{captchaToken}});
    if(result.error||!result.data.session?.user.email)throw Error();
-   importGuest();notice=()=>'';render();refresh();sync()
+   rememberProof(result.data.session);importGuest();notice=()=>'';render();refresh();sync()
   }catch{say(()=>t('Code nicht bestätigt. Bitte prüfe die neueste E-Mail.','Code not verified. Check the latest email.','Cod neconfirmat. Verifică ultimul e-mail.'))}
   finally{busy=verify.disabled=false}
  };
@@ -121,6 +122,98 @@ async function send(form,email,btn){
  }catch(e){say(()=>e?.status===429?t('Bitte warte vor dem nächsten Versuch.','Please wait before retrying.','Așteaptă înainte să reîncerci.'):t('Anmeldung derzeit nicht möglich. Du kannst als Gast weitermachen.','Sign-in unavailable. Continue as a guest.','Autentificarea nu este disponibilă. Poți continua fără cont.'))}
  finally{busy=btn.disabled=false}
 }
+// One Supabase identity per address. The password is never part of profile sync.
+let proof=null;
+function rememberProof(session){
+ if(session?.user?.email)proof={uid:session.user.id,token:session.access_token,at:Date.now()}
+}
+function input93(parent,text,type,autocomplete){
+ const label=node('label',text),x=node('input');x.type=type;x.autocomplete=autocomplete;x.required=true;label.append(x);parent.append(label);return x
+}
+function login93(parent,emailEntry){
+ const d=node('details'),form=node('form'),summary=node('summary',t('Mit Passwort anmelden','Sign in with password','Autentificare cu parolă'));
+ d.id='login93';
+ const email=input93(form,t('E-Mail-Adresse','Email address','Adresă de e-mail'),'email','username');
+ const password=input93(form,t('Passwort','Password','Parolă'),'password','current-password');
+ const submit=node('button',t('Anmelden','Sign in','Autentificare'));submit.type='submit';
+ const forgot=node('button',t('Passwort vergessen?','Forgot password?','Ai uitat parola?'));forgot.type='button';
+ forgot.onclick=()=>{
+  if(email.value)emailEntry.value=email.value;
+  password.value='';d.open=false;emailEntry.focus();
+  say(()=>t('Melde dich oben per E-Mail an. Danach kannst du im Profil ein neues Passwort setzen.','Use the email link above, then set a new password in your profile.','Folosește linkul de mai sus, apoi setează o parolă nouă în profil.'))
+ };
+ form.append(submit,forgot);d.append(summary,form);parent.append(d);
+ d.ontoggle=()=>{if(!d.open)password.value='';else if(!email.value)email.value=emailEntry.value};
+ form.onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  busy=submit.disabled=true;
+  try{
+   const api=await auth(),captchaToken=await captcha(form);
+   if(!form.isConnected||owner()||!d.open)return;
+   const result=await api.signInWithPassword({email:email.value.trim(),password:password.value,options:{captchaToken}});
+   if(result.error||!result.data.session?.user.email)throw Error();
+   proof=null;importGuest();notice=()=>'';render();refresh();sync()
+  }catch{say(()=>t('Anmeldung fehlgeschlagen. Prüfe deine Eingaben oder nutze den E-Mail-Link.','Sign-in failed. Check your details or use the email link.','Autentificare eșuată. Verifică datele sau folosește linkul din e-mail.'))}
+  finally{password.value='';busy=submit.disabled=false}
+ }
+}
+window.hlmPass93=uid=>{
+ const d=node('details'),msg=node('p'),form=node('form'),help=node('p');
+ d.id='pass93';msg.setAttribute('role','status');
+ const email=JSON.parse(get(storageKey))?.user?.email;
+ d.append(node('summary',t('Passwort festlegen oder ändern','Set or change password','Setează sau schimbă parola')),help,form,msg);
+ const fresh=()=>uid===owner()&&proof?.uid===uid&&proof.token===JSON.parse(get(storageKey))?.access_token&&Date.now()-proof.at<300000;
+ const valid=()=>form.isConnected&&uid===owner()&&d.open;
+ function draw(){
+  form.replaceChildren();msg.textContent='';
+  const submit=node('button');submit.type='submit';
+  if(!fresh()){
+   help.textContent=t('Bestätige zuerst deine E-Mail-Adresse. Gib dafür den Code aus der neuesten E-Mail hier ein.','First verify your email. Enter the code from the latest email here.','Confirmă adresa folosind codul din cel mai recent e-mail.');
+   submit.textContent=t('Code anfordern','Request code','Solicită codul');form.append(submit);
+   let code;
+   form.onsubmit=async e=>{
+    e.preventDefault();if(busy||!valid())return;
+    busy=submit.disabled=true;
+    try{
+     const api=await auth(),captchaToken=await captcha(form);
+     if(!valid())return;
+     if(!code){
+      const r=await api.signInWithOtp({email,options:{shouldCreateUser:false,captchaToken,emailRedirectTo:'https://hailamasa.md/masa-mea/index.html'}});
+      if(r.error)throw r.error;
+      code=input93(form,t('Einmalcode','One-time code','Cod unic'),'text','one-time-code');
+      code.inputMode='numeric';code.pattern='[0-9]{6,10}';submit.textContent=t('Code bestätigen','Verify code','Verifică');form.append(submit);code.focus();msg.textContent='';
+     }else{
+      const r=await api.verifyOtp({email,token:code.value.trim(),type:'email',options:{captchaToken}});
+      if(r.error||r.data.session?.user.id!==uid)throw Error();
+      rememberProof(r.data.session);draw()
+     }
+    }catch{msg.textContent=t('Bestätigung fehlgeschlagen. Bitte prüfe die neueste E-Mail oder versuche es später erneut.','Verification failed. Check your latest email or try later.','Confirmare eșuată. Verifică ultimul e-mail sau încearcă mai târziu.')}
+    finally{busy=submit.disabled=false}
+   };return
+  }
+  help.textContent=t('Freiwillig. Das Passwort gilt für alle Zugänge mit dieser E-Mail-Adresse, auch für das Admincenter. Die Anmeldung per E-Mail bleibt möglich.','Optional. This password also applies to admin access with this address. Email sign-in stays available.','Opțional. Parola se aplică și accesului administrativ cu aceeași adresă. Autentificarea prin e-mail rămâne disponibilă.');
+  const user=node('input');user.autocomplete='username';user.type='email';user.value=email;user.readOnly=true;form.append(user);
+  const a=input93(form,t('Neues Passwort · mindestens 12 Zeichen','New password · 12 characters minimum','Parolă nouă · minimum 12 caractere'),'password','new-password');
+  const b=input93(form,t('Passwort wiederholen','Repeat password','Repetă parola'),'password','new-password');
+  a.minLength=b.minLength=12;
+  submit.textContent=t('Passwort speichern','Save password','Salvează parola');form.append(submit);
+  form.onsubmit=async e=>{
+   e.preventDefault();if(busy||!valid())return;
+   if(a.value!==b.value){msg.textContent=t('Passwörter stimmen nicht überein.','Passwords do not match.','Parolele nu coincid.');return}
+   if(!fresh()){draw();return}
+   busy=submit.disabled=true;
+   try{
+    const api=await auth();
+    if(!valid()||!fresh())return;
+    const r=await api.updateUser({password:a.value});
+    if(r.error||r.data.user?.id!==uid)throw Error();
+    proof=null;form.replaceChildren();help.textContent='';msg.textContent=t('Passwort gespeichert. Du kannst dich jetzt auch damit anmelden.','Password saved. You can now sign in with it.','Parola a fost salvată. O poți folosi la autentificare.')
+   }catch{msg.textContent=t('Passwort nicht gespeichert. Wähle ein anderes Passwort oder bestätige deine E-Mail erneut.','Password not saved. Choose a different password or verify your email again.','Parolă nesalvată. Alege alta sau confirmă din nou e-mailul.')}
+   finally{a.value=b.value='';busy=submit.disabled=false}
+  }
+ }
+ d.ontoggle=()=>{if(d.open)draw();else form.replaceChildren()};return d
+};
 function render(){
  window.hlmJournal?.invalidate91();
  if(!box)return;
@@ -135,7 +228,7 @@ function render(){
   email.type='email';email.autocomplete='email';email.required=true;label.append(email);
   const btn=node('button',t('Anmeldelink senden','Send sign-in link','Trimite linkul'));btn.type='submit';
   form.append(label,btn);form.onsubmit=e=>{e.preventDefault();send(form,email.value.trim(),btn)};
-  d.append(node('summary',t('Anmelden & Favoriten synchronisieren','Sign in & sync favourites','Autentificare și sincronizare')),node('p',t('Freiwillig und ohne Passwort. Beim ersten Anmelden entsteht dein Konto. Deine lokalen Sterne werden übernommen. Neue Tagebucheinträge und Fotos werden in deinem Konto gespeichert. Öffne den Link im selben Browser. In der installierten App den E-Mail-Code verwenden, falls vorhanden.','Optional and passwordless. First sign-in creates an account and imports local stars. New journal entries and photos are stored in your account. Open the link in the same browser. In the installed app use the email code if available.','Opțional, fără parolă. Prima autentificare creează contul și importă favoritele locale. Însemnările și pozele noi sunt salvate în cont. Deschide linkul în același browser. În aplicația instalată folosește codul dacă este disponibil.')),form);box.append(d)
+  d.append(node('summary',t('Anmelden & synchronisieren','Sign in & sync','Autentificare și sincronizare')),node('p',t('Per E-Mail oder mit deinem optionalen Passwort. Beim ersten Anmelden entsteht dein Konto. Deine lokalen Sterne werden übernommen. Neue Tagebucheinträge und Fotos werden in deinem Konto gespeichert. Öffne den Link im selben Browser. In der installierten App den E-Mail-Code verwenden, falls vorhanden.','Use email or your optional password. First sign-in creates an account and imports local stars. New journal entries and photos are stored in your account. Open the link in the same browser. In the installed app use the email code if available.','Prin e-mail sau cu parola opțională. Prima autentificare creează contul și importă favoritele locale. Însemnările și pozele noi sunt salvate în cont. Deschide linkul în același browser. În aplicația instalată folosește codul dacă este disponibil.')),form);login93(d,email);box.append(d)
  }
  const p=node('p',notice());p.setAttribute('role','status');box.append(p)
 }
@@ -147,7 +240,7 @@ async function start(){
    if(!cb.code)throw Error();
    const result=await (await auth()).exchangeCodeForSession(cb.code);
    if(result.error||!result.data.session?.user.email)throw Error();
-   importGuest();render();refresh()
+   rememberProof(result.data.session);importGuest();render();refresh()
   }catch{say(()=>t('Link ungültig oder in einem anderen Browser geöffnet. Bitte dort einen neuen Link anfordern.','Invalid link or different browser. Request another link in this browser.','Link nevalid sau alt browser. Cere un link nou în acest browser.'));return}
  }
  sync()
