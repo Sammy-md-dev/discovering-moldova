@@ -1,4 +1,5 @@
 (()=>{
+const assetBase=new URL('.',document.currentScript.src);
 const el=(tag,text)=>{const a=document.createElement(tag);if(text!=null)a.textContent=text;return a};
 const btn=(text,action)=>{const a=el('button',text);a.type='button';a.onclick=action;return a};
 const minute=60000,clock=ms=>new Date(ms).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
@@ -56,7 +57,7 @@ function team(steps,room){
  let language=localStorage.getItem('dm-language')||'de';
  const t=(de,en,ro)=>({de,en,ro})[language]||de;
  const dlg=el('dialog'),head=el('div'),grid=el('div'),tools=el('div'),status=el('small'),forecast=el('div'),qr=el('div');
- const key=guest?null:'hlm-team79-'+steps.map(s=>s.slug+s.count+'@'+s.phase.start).join('.');
+ const key=guest?null:steps[0].direct?'hlm-dish80-'+steps[0].slug+'-'+steps[0].count+'-'+language:'hlm-team80-'+steps.map(s=>s.slug+s.count+'@'+s.phase.start).join('.');
  let state=guest?null:read(key),socket,connected=false,lastSeen=0,focus=guest?1:-1;
  if(!guest&&!state){
   const owners=new Map(),load=[0,0];
@@ -66,10 +67,10 @@ function team(steps,room){
    const work=p.resource==='cook'&&!(s.slug==='mamaliga'&&s.idx===2);
    const span=s.slug==='salata-olivier'&&s.idx<3&&s.minutes?s.minutes*minute:(p.end??p.start)-p.start;
    load[owner]+=work?span:minute;
-   return {owner,slug:s.slug,title:s.title,count:s.count,text:s.text,lines:s.ingredients.map(x=>x.line),start:p.start,span,work,oven:p.resource==='oven',preheat:p.resource==='oven'&&!s.parts.some(a=>a.name===p.name),timer:s.minutes||0}
+   return {owner:s.owner??owner,stage:s.stage,slug:s.slug,title:s.title,count:s.count,text:s.text,lines:s.ingredients.map(x=>x.line),start:p.start,span,work,oven:p.resource==='oven',preheat:p.resource==='oven'&&!s.parts.some(a=>a.name===p.name),timer:s.minutes||0}
   });
   // A single dish still has handoffs. Keep the sequence and share only separate steps.
-  if(owners.size===1)tasks.forEach((x,i)=>x.owner=i%2);
+  if(owners.size===1&&tasks[0].stage==null)tasks.forEach((x,i)=>x.owner=i%2);
   state={language,names:[t('Person 1','Cook 1','Persoana 1'),t('Person 2','Cook 2','Persoana 2')],tasks,goal:steps[0].target,rev:0,timers:[]}
  }
  function plan(){
@@ -77,7 +78,7 @@ function team(steps,room){
   let end=state.goal,oven=0;
   state.tasks.forEach((x,i)=>{
    const prev=state.tasks[i-1],parallel=prev&&prev.slug===x.slug&&prev.start===x.start&&!x.work&&!prev.work;
-   const prior=x.preheat?0:parallel?rows[i-1].prior:dish[x.slug]||0;
+   const prior=x.stage!=null?Math.max(0,...rows.filter((r,j)=>state.tasks[j].stage<x.stage).map(r=>r.finish)):x.preheat?0:parallel?rows[i-1].prior:dish[x.slug]||0;
    const start=x.began||Math.max(x.work&&tasksCredit[x.slug]?x.start-tasksCredit[x.slug]:x.start,prior,x.oven?oven:0,x.work?resource[x.owner]:0,now);
    const finish=x.done?(x.work?x.done:Math.max(x.done,start+x.span)):Math.max(now,start+x.span);
    rows.push({prior,start,finish});
@@ -90,11 +91,14 @@ function team(steps,room){
   return {end,rows}
  }
  function publish(){if(!guest){put(key,state);socket?.post({kind:'state',state})}}
+ function blocks(y,x){
+  return y.slug===x.slug&&!y.done&&!x.preheat&&(x.stage==null||y.stage<x.stage)
+ }
  function waiting(x,i){
   if(x.preheat)return 0;
   let ready=0;
   for(const prev of state.tasks.slice(0,i)){
-   if(prev.slug!==x.slug||!prev.done||prev.work)continue;
+   if(prev.slug!==x.slug||!prev.done||prev.work||(x.stage!=null&&prev.stage===x.stage))continue;
    if(prev.start===x.start&&!x.work)continue;
    ready=Math.max(ready,prev.began+prev.span)
   }
@@ -105,7 +109,7 @@ function team(steps,room){
   if(guest){if(connected)socket.post({kind:'act',type,i,v,rev:state.rev});return}
   const x=state.tasks[i],now=Date.now();
   if(!x||!Number.isInteger(i))return;
-  if(type==='start'&&!x.began&&!x.done&&waiting(x,i)<=now&&!state.tasks.slice(0,i).some(y=>y.slug===x.slug&&!y.done&&!x.preheat))x.began=now;
+  if(type==='start'&&!x.began&&!x.done&&waiting(x,i)<=now&&!state.tasks.slice(0,i).some(y=>blocks(y,x)))x.began=now;
   else if(type==='done'&&!x.done&&x.began){
    x.began=x.began||now;x.done=now;
    if(x.work)x.gain=Math.floor((x.span-(now-x.began))/minute);
@@ -155,7 +159,7 @@ function team(steps,room){
    const gain=own.reduce((a,y)=>a+(y.gain||0),0);
    if(gain>0)box.append(el('small',gain+t(' Min. Handarbeit eingespart',' min saved on prep',' min economisite la pregătire')));
    if(!x){box.append(el('p',t('Alle Schritte erledigt','All steps completed','Toți pașii finalizați')));continue}
-   const blocker=!x.preheat&&tasks.slice(0,i).find(y=>!y.done&&y.slug===x.slug);
+   const blocker=!x.preheat&&tasks.slice(0,i).find(y=>blocks(y,x));
    box.append(el('h2',x.title+' × '+x.count),el('small',t('Geplant ','Planned ','Planificat ')+stamp(projected[i].start)));
    const how=el('div',x.text);how.className='how';box.append(how);
    const list=el('ul');for(const line of x.lines)list.append(el('li',line));box.append(list);
@@ -205,9 +209,9 @@ function team(steps,room){
   if(socket){socket.close();socket=null;qr.replaceChildren();status.textContent='';share.textContent=t('QR-Code erstellen','Create QR code','Generează cod QR');return}
   share.disabled=true;
   try{
-   if(!window.qrcode)await new Promise((ok,fail)=>{const s=el('script');s.src='qr.js?v=79';s.onload=ok;s.onerror=fail;document.head.append(s)});
+   if(!window.qrcode)await new Promise((ok,fail)=>{const s=el('script');s.src=new URL('qr.js?v=79',assetBase).href;s.onload=ok;s.onerror=fail;document.head.append(s)});
    const token=Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('');
-   const url=new URL('team.html#'+token,location.href).href;
+   const url=new URL('team.html#'+token,assetBase).href;
    const code=qrcode(0,'M');code.addData(url);code.make();
    const img=el('img');img.src=code.createDataURL(5,20);img.alt='QR';
    const copy=btn(t('Link kopieren','Copy link','Copiază linkul'),async()=>{try{await navigator.clipboard.writeText(url)}catch{const v=el('input');v.value=url;qr.append(v);v.select()}});
@@ -216,7 +220,7 @@ function team(steps,room){
   share.disabled=false
  });
  options.append(el('small',t('Beim Teilen überträgt Supabase Namen und Kochstand. Wer den Link hat, kann mitmachen. Dieses Gerät geöffnet lassen.','Sharing sends names and progress through Supabase. Anyone with the link can participate. Keep this device open.','Prin partajare, numele și progresul sunt transmise prin Supabase. Oricine are linkul poate participa. Lasă acest dispozitiv deschis.')),share,qr,btn(t('Neu beginnen','Restart','Reîncepe'),()=>{
-  if(confirm(t('Teamfortschritt und Timer zurücksetzen?','Reset team progress and timers?','Resetezi progresul și cronometrele?'))){put(key,null);dlg.close();team(steps)}
+  if(confirm(t('Teamfortschritt und Timer zurücksetzen?','Reset team progress and timers?','Resetezi progresul și cronometrele?'))){put(key,null);if(steps[0].direct){const delta=Date.now()-steps[0].phase.start;for(const x of steps){x.phase.start+=delta;x.phase.end+=delta;x.target+=delta}}dlg.close();team(steps)}
  }));
  render();publish()
 }

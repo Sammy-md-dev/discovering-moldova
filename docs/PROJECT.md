@@ -390,3 +390,9 @@ Im Menüplaner öffnet „Zu zweit kochen“ zwei farblich getrennte Aufgabenber
 Im Einzel-Kochmodus eines Menüs misst „Schritt erledigt“ die Dauer seit dem Aufruf des Handarbeitsschritts. Die Reserve kann nachfolgende Handarbeit desselben Rezepts vorziehen. Geplante Garzeiten werden nicht gekürzt. Einzelne Rezeptseiten ohne Termin haben keine Servierprognose.
 
 Der Host speichert den Teamstand lokal. Erst beim Erzeugen des QR-Codes werden die Namen, Zutaten, Schritte und der Fortschritt per Supabase Realtime Broadcast über einen zufälligen Kanal geteilt. Wer den Einladungslink besitzt, kann mitwirken. Keine Kontobindung. Keine SQL-Migration. Der Host muss geöffnet und online bleiben. „Teilen beenden“ beendet den Broadcast. Das zweite Gerät verwendet menu/team.html mit dem Kanalschlüssel im Fragment. QR-Erzeugung lokal mit qrcode-generator 1.4.4 (MIT, Lizenz in menu/qr.js). Keine Hintergrundalarme.
+
+### Teammodus für ein Gericht (80)
+
+Auf Rezeptseiten startet „Zu zweit kochen“ direkt mit der gewählten Portionszahl. Für die sechs bekannten Gerichte beschreibt teamForDish in recipes/cook.js die parallelen Aufgaben und Übergaben. Die Teamschritte sind Richtwerte. Bei Änderungen der Rezeptschritte müssen auch die Zuordnung und ergänzenden Anweisungen überprüft werden. Weitere redaktionelle Rezepte erhalten eine sequenzielle Aufteilung, sofern noch keine eigene Zuordnung existiert. Eine Runde wird lokal je Gericht, Portionszahl und Sprache fortgesetzt. „Neu beginnen“ löscht den Teamstand und setzt die Startzeit neu.
+
+Der Menüplaner verwendet bei einem einzigen bekannten Gericht dieselben parallelen Aufgaben mit der gewählten Servierzeit. Bei mehreren Gerichten bleibt die bisherige Aufteilung bestehen. Wartezeiten werden zwischen den Phasen berücksichtigt. Die QR-Datei und die zweite Ansicht werden relativ zu menu/team.js aufgelöst. Keine SQL-Änderung.

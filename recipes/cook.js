@@ -90,6 +90,77 @@ function single(job){
  }
  return result
 }
+// Stage members can start together. The next stage waits for every member.
+function teamForDish(job,agenda,target){
+ const {slug,steps}=job;
+ const direct=!agenda;
+ const prep=agenda?.find(p=>p.resource==='cook')?.min;
+ const heat=direct?15:agenda.find(p=>p.resource==='oven'&&p.name.includes('°C')&&!job.parts.some(a=>a.name===p.name))?.min||0;
+ const use=(index,owner,minutes,kind='cook')=>({...item(job,index),owner,minutes,kind});
+ const custom=(owner,minutes,text,keys='',kind='cook')=>({...job,owner,minutes,text,kind,ingredients:job.all.filter(x=>(x.slugs||[x.slug]).some(id=>keys.split(' ').includes(id)))});
+ const oven=(temp,who)=>custom(who,heat,t('Ofen vorheizen','Preheat oven','Preîncălzește cuptorul')+' · '+temp+' °C','','oven');
+ let sets=[];
+ if(mapping[slug]?.length===steps.length)switch(slug){
+  case 'ardei-umpluti':
+   sets=[[use(0,0,8),use(1,1,15)],[oven(170,0),use(2,1,5)],[use(3,0,10),custom(1,5,t('Tomatensauce mit Brühe und Lorbeer vorbereiten.','Prepare tomato sauce with stock and bay leaves.','Pregătește sosul de roșii cu supă și foi de dafin.'),'paste passata stock bay')],[custom(1,2,t('Die vorbereitete Sauce zu den gefüllten Paprika geben.','Pour the prepared sauce over the stuffed peppers.','Toarnă sosul pregătit peste ardeii umpluți.'))],[use(5,0,120,'oven')],[use(6,1,2)]];
+   break;
+  case 'salata-olivier':
+   sets=[[use(0,0,25,'wait'),use(1,1,25,'wait'),use(2,0,10,'wait')],[use(3,1,30,'wait')],[
+    custom(0,25,t('Kartoffeln und Karotten schälen und klein würfeln.','Peel and dice the potatoes and carrots.','Curăță cartofii și morcovii și taie-i cubulețe.'),'potato carrot'),
+    custom(1,25,t('Hühnerfleisch, Eier und abgetropfte Gurken klein würfeln.','Dice the chicken, eggs and drained pickles.','Taie cubulețe carnea de pui, ouăle și castraveții scurși.'),'chicken egg cucumber')
+   ],[use(5,0,5)],[use(6,1,60,'wait')],[use(7,0,1)]];
+   break;
+  case 'sarmale':
+   sets=[[use(0,0,25),custom(1,15,t('Krautblätter vorbereiten. Dicke Blattrippen flach schneiden und große Blätter teilen.','Prepare cabbage leaves. Trim the thick ribs and halve large leaves.','Pregătește frunzele de varză. Subțiază nervurile groase și împarte frunzele mari.'),'cabbage')],
+   [custom(1,25,t('Wenig Füllung auflegen, Seiten einschlagen und kompakt rollen. Platz für den Reis lassen.','Add a little filling, fold the sides in and roll, leaving room for the rice to expand.','Pune puțină umplutură, pliază marginile și rulează, lăsând loc orezului.'),'cabbage'),oven(160,0)],
+   [use(2,0,10)],[use(3,1,180,'oven')]];
+   break;
+  case 'baba-neagra':
+   sets=[[use(0,0,12),oven(200,1),custom(1,5,t('Gusseisenbräter (4–5 l) fetten und mit Semmelbröseln ausstreuen.','Grease the cast-iron pot (4–5 l) and coat it with breadcrumbs.','Unge vasul de fontă (4–5 l) și tapetează-l cu pesmet.'),'butter crumbs')],
+   [use(1,0,8)],[custom(1,5,t('Den Bräter höchstens zu zwei Dritteln füllen und abdecken.','Fill the pot no more than two-thirds and cover.','Umple vasul cel mult două treimi și acoperă-l.'))],
+   [use(3,0,120,'oven')],[custom(1,60,t('Auf 150 °C reduzieren. Ofen und Deckel geschlossen lassen.','Reduce to 150 °C. Keep oven and lid closed.','Redu la 150 °C. Ține cuptorul și capacul închise.'),'','oven')],
+   [custom(0,60,t('Ofen ausschalten und geschlossen ruhen lassen.','Switch the oven off and keep it closed.','Oprește cuptorul și lasă-l închis.'),'','oven')],[use(4,1,120,'wait')]];
+   break;
+  case 'tocanita-de-porc':
+   sets=[[use(0,0,12),custom(1,8,t('Zwiebeln und Knoblauch schneiden, Tomatenmark und Paprika bereitstellen.','Chop onions and garlic, measure tomato paste and paprika.','Taie ceapa și usturoiul și pregătește pasta de tomate și boiaua.'),'onion garlic paste paprika')],[use(1,1,8)],[use(2,0,5)],[use(3,1,120,'wait')]];
+   break;
+  case 'mamaliga':
+   sets=[[use(0,0,5),custom(1,3,t('Maisgrieß abwiegen und den Schneebesen bereitlegen.','Weigh the cornmeal and get the whisk ready.','Cântărește mălaiul și pregătește telul.'),'cornmeal')],[use(1,1,1)],[use(2,0,30,'wait')],[use(3,1,5,'wait')]];
+   break;
+ }
+ if(!sets.length)sets=steps.map((s,i)=>[use(i,i%2,s.minutes||5,s.minutes?'wait':'cook')]);
+ const base={sarmale:60,'ardei-umpluti':35,'salata-olivier':30,'baba-neagra':25,'tocanita-de-porc':25,mamaliga:5}[slug];
+ const result=[];let elapsed=0;
+ sets.forEach((group,stage)=>{
+  let longest=0;
+  for(const x of group){
+   if(!x.minutes)continue;
+   if(prep&&base&&x.kind==='cook')x.minutes=Math.max(1,Math.round(x.minutes*prep/base));
+   x.stage=stage;
+   x.phase={start:elapsed,end:elapsed+x.minutes*60000,resource:x.kind,name:x.text};
+   x.parts=[x.phase];longest=Math.max(longest,x.minutes*60000);result.push(x)
+  }
+  elapsed+=longest
+ });
+ const finish=direct?Date.now()+elapsed:Math.max(...agenda.map(x=>x.end));
+ for(const x of result){
+  x.phase.start+=finish-elapsed;x.phase.end+=finish-elapsed;
+  x.target=direct?finish:+target;x.direct=direct
+ }
+ return result
+}
+function recipeButtons(get){
+ const wrap=n('div'),one=launch(()=>single(get()));
+ wrap.append(one);
+ if(window.hlmTeam){
+  const pair=launch(()=>teamForDish(get()),true);
+  pair.id='cook-two';pair.style.background='#203d32';
+  const update=()=>pair.textContent=t('Zu zweit kochen','Cook together','Gătim împreună')+' · 2';
+  update();wrap.append(pair);
+  if(document.querySelector('article[data-base]'))document.querySelectorAll('[data-lang]').forEach(x=>x.addEventListener('click',()=>setTimeout(update,0)))
+ }
+ return wrap
+}
 function launch(get,team=false){
  const b=button(t('Hai să gătim! · Kochmodus','Hai să gătim! · Cooking mode','Hai să gătim! · Mod de gătit'),async()=>{
   b.disabled=true;
@@ -99,7 +170,7 @@ function launch(get,team=false){
  });
  b.className='cook-launch';return b
 }
-window.hlmCookRecipe=(r,count,c,rows,steps)=>launch(()=>single({title:r.title,count,slug:r.slug,all:recipes(c,rows),steps:recipeSteps(r.slug,steps)}));
+window.hlmCookRecipe=(r,count,c,rows,steps)=>recipeButtons(()=>({title:r.title,count,slug:r.slug,all:recipes(c,rows),steps:recipeSteps(r.slug,steps)}));
 window.hlmCookMenu=(catalog,agenda,target,team=false)=>launch(async()=>{
  const jobs=[...new Set(agenda.map(p=>p.job))];
  await Promise.all(jobs.map(async job=>{
@@ -110,6 +181,7 @@ window.hlmCookMenu=(catalog,agenda,target,team=false)=>launch(async()=>{
   const source=!texts[job.slug]&&r?await k.read('recipe_steps?recipe_id=eq.'+encodeURIComponent(r.id)+'&order=sort_order'):[];
   job.steps=recipeSteps(job.slug,source.filter(x=>x.recipe_id===r?.id))
  }));
+ if(team&&jobs.length===1&&jobs[0].steps.length&&mapping[jobs[0].slug]?.length===jobs[0].steps.length)return teamForDish(jobs[0],agenda,target);
  const result=[];
  for(const phase of agenda){
   const j=phase.job,part=j.parts.findIndex(x=>x.name===phase.name&&x.resource===phase.resource);
@@ -138,9 +210,9 @@ window.hlmCookMenu=(catalog,agenda,target,team=false)=>launch(async()=>{
 const legacy=document.querySelector('article[data-base]');
 if(legacy?.cookData){
  const slug=location.pathname.split('/').pop().replace('.html','').replace(/^tocanita$/,'tocanita-de-porc');
- const b=launch(()=>single({...legacy.cookData(),slug,title:names[slug],steps:recipeSteps(slug)}));
+ const b=recipeButtons(()=>({...legacy.cookData(),slug,title:names[slug],steps:recipeSteps(slug)}));
  legacy.querySelector('ol').before(b);
- document.querySelectorAll('[data-lang]').forEach(x=>x.addEventListener('click',()=>setTimeout(()=>b.textContent=t('Hai să gătim! · Kochmodus','Hai să gătim! · Cooking mode','Hai să gătim! · Mod de gătit'),0)))
+ document.querySelectorAll('[data-lang]').forEach(x=>x.addEventListener('click',()=>setTimeout(()=>b.firstElementChild.textContent=t('Hai să gătim! · Kochmodus','Hai să gătim! · Cooking mode','Hai să gătim! · Mod de gătit'),0)))
 }
 // Preserve the planned order. Only unstarted work can move when the clock advances.
 function livePlan(steps,key,position,clock,date){
