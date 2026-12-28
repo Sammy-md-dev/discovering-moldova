@@ -88,7 +88,7 @@ if(wine){
 }if(e.address)a.append(node('p',e.address));
 for(const tip of communityTips.filter(x=>String(x.entry)===String(e.id))){
  const block=node('aside','');block.style.cssText='border-left:2px solid #d5bc83;background:#1a2224;padding:12px;margin:12px 0;overflow-wrap:anywhere';
- function avatar96(a,url){if(typeof url!=='string'||!/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(url))return;const img=document.createElement('img');img.alt='';img.src=url;img.style.cssText='display:inline-block;width:42px;height:42px;border-radius:50%;border:1px solid #d8bc7c;object-fit:cover;vertical-align:middle;margin:0 10px 0 0';a.append(img)};if(tip.credit)avatar96(block,tip.avatar96);block.append(node('strong',tip.credit?tr('Recommended by ','Empfohlen von ','Recomandat de ')+tip.credit:tr('Community tip','Community-Tipp','Recomandare din comunitate')));
+ function avatar96(a,url){const fallback='/rebstock.svg';if(typeof url!=='string'||!/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(url))url=fallback;const img=document.createElement('img');img.alt='';img.onerror=()=>{img.onerror=null;img.src=fallback};img.src=url;img.style.cssText='display:inline-block;width:42px;height:42px;border-radius:50%;border:1px solid #d8bc7c;object-fit:cover;vertical-align:middle;margin:0 10px 0 0';a.append(img)};avatar96(block,tip.avatar96);block.append(node('strong',tip.credit?tr('Recommended by ','Empfohlen von ','Recomandat de ')+tip.credit:tr('Community tip','Community-Tipp','Recomandare din comunitate')));
  if(tip.note)block.append(node('p',tip.note));
  if(tip.contact)block.append(node('p',tr('Contact','Kontakt','Contact')+' · '+tip.contact));
  a.append(block)

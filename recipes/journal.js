@@ -105,7 +105,7 @@ async function profile91(uid,force=false){
  const section=n('details'),head=n('summary'),form=n('form'),name=n('input'),locale=n('select'),file=n('input'),avatar=n('img'),status=n('p');
  head.append(n('span',data.name||t('Mein Profil','My profile','Profilul meu')));
  let photo=data.photo||'';
- function display(){avatar.hidden=!photo;if(photo)avatar.src=photo;else avatar.removeAttribute('src')}
+ function display(){avatar.onerror=()=>{avatar.onerror=null;avatar.src='/rebstock.svg'};avatar.src=photo||'/rebstock.svg'}
  avatar.alt='';display();head.prepend(avatar);
  function field(txt,x){const label=n('label',txt);label.append(x);form.append(label)}
  name.maxLength=70;name.autocomplete='nickname';name.value=data.name||'';
