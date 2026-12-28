@@ -177,7 +177,7 @@ function recipeButtons(get){
 function launch(get,team=false){
  const b=button(t('Hai să gătim! · Kochmodus','Hai să gătim! · Cooking mode','Hai să gătim! · Mod de gătit'),async()=>{
   b.disabled=true;
-  try{const steps=await get();if(!steps.length||steps.some(x=>!x.text))throw Error();if(team)window.hlmTeam(steps);else openCook(steps)}
+  try{const steps=await get();if(!steps.length||steps.some(x=>!x.text))throw Error();if(team)window.hlmTeam(steps,null,b.dinner106);else openCook(steps)}
   catch(e){b.textContent=t('Schritte nicht geladen · erneut versuchen','Steps unavailable · retry','Pași indisponibili · reîncearcă');console.warn(e)}
   finally{b.disabled=false}
  });

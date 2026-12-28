@@ -387,9 +387,9 @@ function panels(){
    if(!stopped)actions.append(button(t('Link erneuern','Renew link','Reînnoiește linkul'),()=>{if(confirm(t('Link sperren und Antwort löschen?','Revoke link and delete reply?','Revoci linkul și ștergi răspunsul?')))return host('renew',id,{slot:g.slot})}))
   }
   const footer=node('div');footer.className='actions99';a.append(footer);
-  if(!stopped)footer.append(button(t('Menü übernehmen','Use menu','Preia meniul')+' · '+people+' '+t('inkl. dir','incl. you','inclusiv tu'),()=>{
+  if(!stopped)footer.append(button((team&&uid&&Date.parse(info.date)>Date.now()-43200000?t('Menü übernehmen & kochen','Use menu & cook','Preia meniul și gătește'):t('Menü übernehmen','Use menu','Preia meniul'))+' · '+people+' '+t('inkl. dir','incl. you','inclusiv tu'),()=>{
    if(!confirm(t('Aktuellen Plan durch dieses Menü ersetzen?','Replace your current menu?','Înlocuiești meniul actual?')))return;
-   const {ids,sides,optional,date}=info;sessionStorage.setItem('hlm-apply81',JSON.stringify({ids,sides,optional,date,people}));location.href='./index.html?dinner=1'
+   const {ids,sides,optional,date}=info;sessionStorage.setItem('hlm-apply81',JSON.stringify({ids,sides,optional,date,people,cook106:uid&&team&&Date.parse(date)>Date.now()-43200000?{id,uid}:null}));location.href='./index.html?dinner=1#kitchen-plan'
   },true));
   const cancel=a.querySelector('.cancel102');if(cancel)footer.append(cancel);
   if(team?.owner!==false)footer.append(button(t('Dinner löschen','Delete dinner','Șterge cina'),()=>{if(confirm(t('Alle Links und Antworten löschen?','Delete all links and replies?','Ștergi toate linkurile și răspunsurile?')))return host('remove',id)}))

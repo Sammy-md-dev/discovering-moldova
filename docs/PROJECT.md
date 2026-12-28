@@ -573,3 +573,13 @@ Nach 104 einmal docs/sql/105-shopping-teams.sql ausführen. Die Ausgabe sollte s
 - Unter „Alle“ lassen sich alle offenen Artikel einer Gruppe gemeinsam zuweisen. Einzelne Artikel können unabhängig davon den Gastgeber wechseln. Die Filter zählen offene Einträge. „Mein Einkauf“ bezieht sich auf das angemeldete Konto.
 - „Schon zu Hause“ zählt getrennt vom Einkauf im Wagen. Häkchen entfernen öffnet die Zeile wieder. Beide Gastgeber sehen den Abschluss bei geöffneter Liste, ohne externe Benachrichtigung.
 - shopping105 nutzt die Kontoprüfung und Sperren von 104. split105 liegt in der geschützten dinner_team100. align105 ordnet Daten bei Textänderungen nach übereinstimmenden Zeilen neu zu und löst Co-Host-Zuordnungen beim Entzug. Eine Bearbeitung des Inhalts einer Textzeile kann die Zuordnung zurücksetzen. Gruppenänderungen prüfen die Revision.
+
+## 106 · Vom Dinner in die Küche
+
+SQL 106 nach 105 installieren. Erwartet werden cooking106(uuid,text,jsonb), false, false. Keine weiteren Secrets. Der private Kochstand ist an das Dinner gebunden, RLS ist aktiv. Nur bestätigte Gastgeberkonten haben über die Funktion bis zwölf Stunden nach dem Termin Zugriff. Eine Absage oder ein Rollenentzug sperrt den Zugriff. Das Löschen des Dinners entfernt den Kochstand.
+
+Beide öffnen Meine Dinner → Menü übernehmen & kochen → Zu zweit kochen. Der Zutatencheck vergleicht aggregierte Mengen mit abgehakten Zeilen der Dinnerliste (auch „Schon zu Hause“). Nicht eindeutige oder umbenannte Zeilen bitte prüfen. Die private Einkaufsliste bleibt privat. Bei fehlender Verbindung oder ohne 106 ist der bisherige QR-Modus verfügbar.
+
+Die Aufgabenübersicht zeigt die zeitliche Reihenfolge und manuelle Notizen. Schritte lassen sich vor dem Start tauschen. Beide wählen ihre Sprache separat. Abgleich alle drei Sekunden bei geöffnetem Kochdialog. Gleichzeitige unabhängige Schritte werden bei Versionskonflikt erneut zusammengeführt. Bei abweichenden Zeitplänen zuerst Portionen, Vorheizdauer und Vortag prüfen. Nur der Hauptgastgeber darf den gemeinsamen Fortschritt zurücksetzen. Der Zugriff auf den Kochstand verlängert die Einkaufsfrist nicht.
+
+Testfälle für zwei Konten: Mit Ardei umpluți beide ersten Schritte starten, einen abschließen und auf dem zweiten Gerät prüfen. Sprache wechseln, Timer prüfen, Rollenentzug testen. Für ein zweites Dinner dasselbe Menü öffnen und getrennten Fortschritt prüfen.

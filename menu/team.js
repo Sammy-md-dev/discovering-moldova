@@ -52,14 +52,15 @@ function connect(room,onData,status){
  }
  open();return {post(data){if(joined)send('broadcast',{type:'broadcast',event:'cook',payload:data})},close(){stop=true;clearTimeout(retry);clearInterval(interval);socket.close()}}
 }
-function team(steps,room){
+function team(steps,room,dinner){
+ let sharedAction;
  const guest=!!room;
  let language=localStorage.getItem('hlm-team-language')||localStorage.getItem('dm-language')||'en';
  if(!['de','en','ro'].includes(language))language='en';
  const t=(de,en,ro)=>({de,en,ro})[language]||de;
  const dlg=el('dialog'),head=el('div'),grid=el('div'),tools=el('div'),status=el('small'),forecast=el('div'),qr=el('div');
  const key=guest?null:steps[0].direct?'hlm-dish80-'+steps[0].slug+'-'+steps[0].count+'-'+(localStorage.getItem('dm-language')||'de'):'hlm-team80-'+steps.map(s=>s.slug+s.count+'@'+s.phase.start).join('.');
- let state=guest?null:read(key),socket,connected=false,lastSeen=0,focus=guest?1:-1;
+ let state=guest||dinner?null:read(key),socket,connected=false,lastSeen=0,focus=guest?1:-1;
  if(!guest&&!state){
   const owners=new Map(),load=[0,0];
   const tasks=steps.map(s=>{
@@ -72,7 +73,7 @@ function team(steps,room){
   });
   // A single dish still has handoffs. Keep the sequence and share only separate steps.
   if(owners.size===1&&tasks[0].stage==null)tasks.forEach((x,i)=>x.owner=i%2);
-  state={language,names:[t('Person 1','Cook 1','Persoana 1'),t('Person 2','Cook 2','Persoana 2')],tasks,goal:steps[0].target,rev:0,timers:[]}
+  state={language,names:dinner?.names||[t('Person 1','Cook 1','Persoana 1'),t('Person 2','Cook 2','Persoana 2')],tasks,goal:steps[0].target,rev:0,timers:[]}
  }
  // Language selection is local. Only share the translation data and common progress.
  if(!guest&&state.tasks.length===steps.length)state.tasks.forEach((task,i)=>{
@@ -116,6 +117,10 @@ function team(steps,room){
   return ready
  }
  function act(type,i,v){
+  if(dinner)return sharedAction?.([type,i,v]);
+  applyAction(type,i,v)
+ }
+ function applyAction(type,i,v){
   if(!state)return;
   if(guest){if(connected)socket.post({kind:'act',type,i,v,rev:state.rev});return}
   const x=state.tasks[i],now=Date.now();
@@ -129,7 +134,7 @@ function team(steps,room){
   else if(type==='timer'&&Number.isInteger(v)&&v>0&&v<=1440&&state.timers.length<30)state.timers.push({title:x.title,titles:x.titles,owner:x.owner,end:now+v*minute});
   else if(type==='stop'&&Number.isInteger(v)&&state.timers[v])state.timers.splice(v,1);
   else return;
-  state.rev++;publish();render()
+  state.rev++;if(dinner)return true;publish();render()
  }
  const book=window.hlmJournal,ending=el('div'),reminder=el('div');
  let shown=false,previousLanguage='',wasOpen=false;
@@ -176,6 +181,20 @@ function team(steps,room){
  function render(){
   if(!state)return;
   const tasks=state.tasks,names=[person(0),person(1)];const projected=plan().rows;
+  if(dinner){
+   let all=tools.querySelector('.agenda106');
+   if(!all){all=el('details');all.className='agenda106';tools.append(all)}
+   const summary=el('summary',t('Wer macht was?','Team schedule','Cine ce face?')+' · '+tasks.filter(x=>x.done).length+' / '+tasks.length);
+   summary.style.cssText='color:#e6cb8d;padding:12px;cursor:pointer';
+   all.replaceChildren(summary);
+   if(dinner.kitchen){const notes=el('p',dinner.kitchen);notes.style.whiteSpace='pre-line';all.append(notes)}
+   tasks.map((x,i)=>({x,i})).sort((a,b)=>projected[a.i].start-projected[b.i].start).forEach(({x,i})=>{
+    const row=el('p'),label=el('strong',(x.done?'✓ ':'')+stamp(projected[i].start)+' · '+names[x.owner]+' · '+title(x));
+    row.append(label,el('br'),el('span',instruction(x)));
+    if(!x.began&&!x.done)row.append(btn('⇄ '+names[1-x.owner],()=>act('swap',i)));
+    all.append(row)
+   })
+  }
   grid.replaceChildren();
   const tabs=el('div');tabs.className='tabs';
   for(const z of [-1,0,1]){
@@ -258,6 +277,13 @@ function team(steps,room){
  const refresh=setInterval(tick,1000),heartbeat=setInterval(()=>{if(!guest&&socket)publish();if(guest&&!connected)socket?.post({kind:'hello'})},7500);
  dlg.onclose=()=>{clearInterval(refresh);clearInterval(heartbeat);socket?.close();dlg.remove()};
  if(guest){status.textContent=t('Warte auf das erste Gerät …','Waiting for host …','Aștept primul dispozitiv …');link(room);return}
+ if(dinner){
+  sharedAction=window.cookSync106(dinner,state,dlg,status,render,t,applyAction);
+  if(dinner.owner)tools.append(btn(t('Teamfortschritt zurücksetzen','Reset team progress','Resetează progresul'),()=>{
+   if(confirm(t('Fortschritt und Timer für beide löschen?','Clear progress and timers for both?','Ștergi progresul și cronometrele pentru amândoi?')))sharedAction('reset')
+  }));
+  return
+ }
  const options=el('details'),label=el('summary'),optionsTitle=()=>t('Namen & zweites Gerät','Names & second device','Nume și al doilea dispozitiv');
  options.append(label);tools.append(options);
  state.names.forEach((v,i)=>{
