@@ -17,7 +17,18 @@ progress{width:100%;height:13px;accent-color:#9cba83}
 summary{cursor:pointer;color:#e6cb8d}#tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #tools a{margin-right:auto}.action{text-decoration:none;display:inline-block}#clear{background:transparent;color:#e6bcce;border-color:#80536a}
 #status{color:#ffb4bc}#intro{max-width:660px;margin:auto;color:#e7c4d2}
-#sync104 select,#team104 button,#team104 form{width:100%;margin:6px 0}#team104 form{display:flex;gap:8px;align-items:center}#team104 form button{width:auto}#team104 form input{min-width:0;flex:1;background:#171c22;color:inherit;font:inherit;border:1px solid #bcaa77;border-radius:8px;padding:10px}#sync104 small{color:#e6cb8d;margin-bottom:8px}#team104[hidden],#personal104[hidden]{display:none!important}</style></head>
+#sync104 select,#team104 button,#team104 form{width:100%;margin:6px 0}#team104 form{display:flex;gap:8px;align-items:center}#team104 form button{width:auto}#team104 form input{min-width:0;flex:1;background:#171c22;color:inherit;font:inherit;border:1px solid #bcaa77;border-radius:8px;padding:10px}#sync104 small{color:#e6cb8d;margin-bottom:8px}#team104[hidden],#personal104[hidden]{display:none!important}
+#rows104 .filters105,#rows104 .split105{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+#rows104 button,#rows104 select{font-size:15px;min-width:0;max-width:100%;margin:0;padding:7px 9px;width:auto;flex:1 1 auto}
+#rows104 button[aria-pressed=true]{background:#722543;color:#fff4db}
+#rows104 .split105 select{flex:1 1 125px;width:125px}
+#rows104 .split105 button{background:transparent;color:#ebd298;border-color:#71694d}
+#rows104 .store105{border-top:1px solid #736849;margin-top:18px;overflow-wrap:anywhere}
+#rows104 .store105>select{width:100%;margin-bottom:6px}
+#rows104 .entry105+.entry105{border-top:1px solid #435058}
+#rows104 .entry105 small{padding:0 0 10px 35px;color:#e3c88e}
+#rows104 strong{color:#e3c88e;font-size:1.2em}
+</style></head>
 <body><header><nav><button data-lang="de">DE</button><button data-lang="en">EN</button><button data-lang="ro">RO</button></nav>
 <h1></h1><p id="intro"></p></header>
 <main id="basket"><section id="sync104"></section><section id="team104" hidden><div id="rows104"></div></section><div id="personal104"><div id="tools"></div><p role="alert" id="status"></p><div id="counter" aria-live="polite"></div><div id="groups"></div><div id="exports"></div></div></main>
@@ -117,14 +128,15 @@ summary{cursor:pointer;color:#e6cb8d}#tools{display:flex;gap:10px;align-items:ce
   if(account()===uid)return true;
   $('#basket').replaceChildren();location.reload();return false
  }
- async function rpc(action,payload={}){
+ async function rpc(action,payload={},split=false){
   const base='https://deetcscjutufirrstphv.supabase.co',apikey='sb_publishable_IdujrswrREdyfbR4OK9A0Q_nEPEQoOM';
   client ||= new MasaAuthClient({url:base+'/auth/v1',headers:{apikey,Authorization:'Bearer '+apikey},storageKey:'masa-session89',flowType:'pkce',detectSessionInUrl:false});
   const {data:{session}}=await client.getSession();
   if(!same()||session?.user?.id!==uid)throw Error('Forbidden');
-  const r=await fetch(base+'/rest/v1/rpc/shopping104',{method:'POST',headers:{apikey,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},cache:'no-store',redirect:'error',body:JSON.stringify({action,payload}),signal:AbortSignal.timeout(12000)});
+  const r=await fetch(base+'/rest/v1/rpc/'+(split?'shopping105':'shopping104'),{method:'POST',headers:{apikey,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},cache:'no-store',redirect:'error',body:JSON.stringify({action,payload}),signal:AbortSignal.timeout(12000)});
   const result=await r.json();
   if(!same()||r.status===401||r.status===403)throw Error('Forbidden');
+  if(split&&result?.code==='PGRST202'&&['team','append','tick'].includes(action))return rpc(action,payload);
   if(!r.ok)throw Error(result.message);
   return result
  }
@@ -178,7 +190,88 @@ summary{cursor:pointer;color:#e6cb8d}#tools{display:flex;gap:10px;align-items:ce
    else note.textContent=t('Nur lokal gespeichert. ','Saved locally only. ','Salvat doar local. ')+retry
   }finally{busy=false}
  }
- function showTeam(text){
+ let filter105='all',last105='';
+ function showTeam(x,force=false){
+  if(!x.parts)return legacy104(x.shopping);
+  const stamp=JSON.stringify(x);
+  if(!force&&stamp===last105)return;
+  last105=stamp;
+  const rows=$('#rows104'),total=n('strong'),progress=n('progress'),groups=new Map(),shops=new Set();
+  const names={host:x.host||t('Gastgeber','Host','Gazda'),co:x.co};
+  const unassigned=t('Nicht zugeteilt','Unassigned','Neatribuit');
+  const unknown=t('Ohne Geschäft','No shop','Fără magazin');
+  const everyone=t('Alle','All','Toate'),mine=t('Mein Einkauf','My items','Ale mele');
+  const atHome=t('Schon zu Hause','Already at home','Deja acasă');
+  const openText=t('offen','remaining','de cumpărat');
+  const whoText=t('Wer kauft ein?','Who is shopping?','Cine cumpără?');
+  const select=(title,opts,value,change)=>{
+   const el=n('select');el.setAttribute('aria-label',title);el.title=title;
+   for(const [key,text] of opts)el.add(new Option(text,key));
+   el.value=value;el.onchange=()=>{const v=el.value;el.value=value;change(v)};return el
+  };
+  const people=[['',unassigned],['host',names.host+' · '+t('Gastgeber','Host','Gazdă')]];
+  if(x.co)people.push(['co',x.co+' · '+t('Co-Host','Co-host','Co-gazdă')]);
+  const items=[];
+  x.shopping.split('\n').forEach((line,index)=>{
+   if(!line.trim())return;
+   const m=x.parts[index]||{},shop=m.shop||'',who=names[m.who]?m.who:'',done=line.startsWith('✓ ');
+   items.push({index,label:line.replace(/^✓ /,''),shop,who,done,home:done&&m.home});
+   if(shop)shops.add(shop);
+   for(const s of m.choices||[])shops.add(s)
+  });
+  const shopping=items.filter(i=>!i.done),home=items.filter(i=>i.home).length;
+  const cart=items.length-shopping.length-home;
+  total.textContent=items.length&&!shopping.length?t('✓ Einkauf abgeschlossen','✓ Shopping complete','✓ Cumpărături încheiate'):shopping.length+' '+openText;
+  progress.max=items.length||1;progress.value=cart+home;progress.setAttribute('aria-label',total.textContent);
+  const stats=n('small',cart+' '+t('im Wagen','in cart','în coș')+' · '+home+' '+t('zu Hause','at home','acasă'));
+  const tabs=n('div');tabs.className='filters105';
+  rows.replaceChildren(total,stats,progress,tabs);
+  for(const [id,title] of [['all',everyone],['mine',mine],['free',unassigned]]){
+   const btn=n('button',title+' · '+shopping.filter(i=>id==='all'||i.who===(id==='mine'?x.me:'')).length);
+   btn.setAttribute('aria-pressed',String(filter105===id));
+   btn.onclick=()=>{filter105=id;showTeam(x,true)};tabs.append(btn)
+  }
+  if(!x.co)rows.append(n('small',t('Nach Annahme der Co-Host-Einladung könnt ihr euch den Einkauf aufteilen.','Once your co-host accepts, you can split the shopping.','După acceptarea invitației, puteți împărți cumpărăturile.')));
+  for(const i of items){
+   if(filter105==='mine'&&i.who!==x.me||filter105==='free'&&i.who)continue;
+   if(!groups.has(i.shop))groups.set(i.shop,[]);
+   groups.get(i.shop).push(i)
+  }
+  if(!groups.size)rows.append(n('p',items.length?t('Keine passenden Einträge.','No matching items.','Nu există articole pentru acest filtru.'):t('Füge einen Artikel hinzu oder übernimm Zutaten aus deiner Liste.','Add an item or import ingredients from your list.','Adaugă un articol sau preia ingrediente din lista ta.')));
+  const shopOptions=[['',unknown],...[...shops].sort().map(s=>[s,s]),['\n',t('Anderes Geschäft …','Other shop …','Alt magazin …')]];
+  for(const [shop,group] of groups){
+   const section=n('div'),remaining=group.filter(i=>!i.done).length;
+   section.className='store105';
+   section.append(n('h2',(shop||unknown)+' · '+remaining+' '+openText));
+   if(filter105==='all'&&remaining){
+    const title=t('Alle offenen Artikel zuweisen','Assign all remaining items','Atribuie toate articolele rămase');
+    section.append(select(title+' · '+(shop||unknown),[['-',title],...people],'-',who=>{
+     if(group.some(i=>!i.done&&i.who&&i.who!==who)&&!confirm(t('Bisherige Zuteilungen für offene Artikel hier ändern?','Change existing assignments for remaining items here?','Schimbi repartizarea articolelor rămase aici?')))return;
+     update('group',{revision:x.revision,shop,who,co:x.co})
+    }))
+   }
+   for(const {index,label,who,done,home} of group){
+    const entry=n('div'),row=n('label'),check=n('input'),params={index,label};
+    entry.className='entry105';row.className='item';check.type='checkbox';check.checked=done;
+    check.onchange=()=>{check.checked=done;update('tick',{...params,done:!done})};
+    row.append(check,n('span',label));entry.append(row);
+    if(done)entry.append(n('small',home?atHome:t('Im Wagen','In cart','În coș')+(who?' · '+names[who]:'')));
+    else{
+     const controls=n('div');controls.className='split105';
+     const person=select(whoText+' · '+label,people,who,v=>update('assign',{...params,who:v,co:x.co}));
+     const place=select(t('Geschäft','Shop','Magazin')+' · '+label,shopOptions,shop,v=>{
+      if(v==='\n')v=prompt(t('Name des Geschäfts','Shop name','Numele magazinului'))?.trim();
+      if(v!=null&&v!==shop)update('shop',{...params,shop:v})
+     });
+     const have=n('button',atHome);have.onclick=()=>update('home',{...params,done:true});
+     controls.append(person,place,have);entry.append(controls)
+    }
+    section.append(entry)
+   }
+   rows.append(section)
+  }
+ }
+ function legacy104(text){
   if(text===previous)return;
   previous=text;
   const rows=$('#rows104'),total=n('strong'),progress=n('progress');
@@ -201,12 +294,13 @@ summary{cursor:pointer;color:#e6cb8d}#tools{display:flex;gap:10px;align-items:ce
   busy=true;
   if(action!=='team')note.textContent=t('Speichern …','Saving …','Se salvează …');
   try{
-   const x=await rpc(action,{event:eventId,...values});
-   showTeam(x.shopping);
+   const x=await rpc(action,{event:eventId,...values},true);
+   showTeam(x);
    if(values.single&&field.value===values.single)field.value='';
    note.textContent=t('Für Gastgeber und Co-Host · Abgleich alle 4 Sekunden','Hosts only · syncing every 4 seconds','Doar pentru gazde · sincronizare la 4 secunde')
   }catch(e){
-   if(e.message==='Forbidden'){
+   if(e.message==='STALE'){note.textContent=t('Liste geändert. Bitte nochmals auswählen.','List changed. Select again.','Lista s-a schimbat. Alege din nou.');setTimeout(()=>update(),1200)}
+   else if(e.message==='Forbidden'){
     blocked=true;team.replaceChildren();choose.options.length=1;
     note.textContent=t('Kein Zugriff auf dieses Dinner.','Dinner unavailable.','Cina nu este disponibilă.')
    }else note.textContent=action==='team'?retry:t('Änderung nicht bestätigt. Bitte Liste prüfen.','Change unconfirmed. Check the list.','Modificare neconfirmată. Verifică lista.')
@@ -242,9 +336,10 @@ summary{cursor:pointer;color:#e6cb8d}#tools{display:flex;gap:10px;align-items:ce
     try{
      const cached=JSON.parse(localStorage.getItem(key));
      const source=cached?._sync?.pending?cached:(await rpc('read')).contents;
-     const lines=(source?.items||[]).filter(r=>!r.done).map(r=>quantities(r)+[...new Set([r.ingredient.name_de,r.ingredient['name_'+hlmPair()]||r.ingredient.name_en].filter(Boolean))].join(' / '));
+     const open=(source?.items||[]).filter(r=>!r.done),sources=open.map(r=>r.shops||[]);
+     const lines=open.map(r=>quantities(r)+[...new Set([r.ingredient.name_de,r.ingredient['name_'+hlmPair()]||r.ingredient.name_en].filter(Boolean))].join(' / '));
      if(!lines.length)return alert(t('Keine offenen Zutaten','No remaining items','Niciun ingredient rămas'));
-     if(confirm(t('Mit den Gastgebern teilen?','Share with hosts?','Distribui gazdelor?')+'\n'+lines.join('\n')))update('append',{lines})
+     if(confirm(t('Mit den Gastgebern teilen?','Share with hosts?','Distribui gazdelor?')+'\n'+lines.map((l,i)=>[l,...sources[i]].join(' · ')).join('\n')))update('append',{lines,sources})
     }catch{note.textContent=retry}
    };
    team.append(form,copy);update()

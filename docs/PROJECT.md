@@ -564,3 +564,12 @@ Nach 100 und 102 einmal docs/sql/104-shopping.sql in Supabase ausführen. Erwart
 - Die geöffnete Liste gleicht sich online alle vier Sekunden ab. Persönliche Änderungen bleiben bei Netzausfall lokal bis zum erneuten Abgleich auf dieser Seite. Zähler außerhalb zeigen den letzten lokalen Stand. Einzelne Häkchen werden zusammengeführt. Bei konkurrierendem Listenwechsel entscheidet die Person über die zu behaltende Version.
 - Dinner → Einkauf & Küchenaufgaben → Gemeinsam einkaufen. Planänderungen vorher speichern. Nur Gastgeber und bestätigter Co-Host eines bevorstehenden, aktiven Dinners können einkaufen. Gastlinks gewähren keinen Zugriff. Die gemeinsame Liste benötigt Netz und wird nicht lokal gespeichert. Sie nutzt dinner_team100.shopping und revision. Eine Kopie offener Zutaten erfolgt nach Bestätigung, identische Zeilen werden übersprungen. Private und geteilte Häkchen bleiben unabhängig.
 - Test mit zwei Konten auf zwei Geräten. Verschiedene Zeilen abhaken, nach vier Sekunden vergleichen, Co-Host entfernen und Zugriff erneut prüfen. Beim gleichen Eintrag gilt der zuletzt gespeicherte Wert. Nach Änderungen den Dinnerplan vor weiterer Bearbeitung neu laden.
+
+## 105 · Einkauf nach Geschäft und Person
+
+Nach 104 einmal docs/sql/105-shopping-teams.sql ausführen. Die Ausgabe sollte shopping105(text,jsonb), false, false lauten. Bis dahin steht über 104 die bisherige gemeinsame Checkliste zur Verfügung.
+
+- Unter Gemeinsam einkaufen übernimmt die Bestätigung offener Zutaten auch deren Bezugsquellen. Die erste Quelle bestimmt die Gruppe. Eine andere Quelle oder ein frei eingegebenes Geschäft kann pro Artikel gewählt werden. Bestehende Textzeilen ohne Zuordnung stehen unter „Ohne Geschäft“.
+- Unter „Alle“ lassen sich alle offenen Artikel einer Gruppe gemeinsam zuweisen. Einzelne Artikel können unabhängig davon den Gastgeber wechseln. Die Filter zählen offene Einträge. „Mein Einkauf“ bezieht sich auf das angemeldete Konto.
+- „Schon zu Hause“ zählt getrennt vom Einkauf im Wagen. Häkchen entfernen öffnet die Zeile wieder. Beide Gastgeber sehen den Abschluss bei geöffneter Liste, ohne externe Benachrichtigung.
+- shopping105 nutzt die Kontoprüfung und Sperren von 104. split105 liegt in der geschützten dinner_team100. align105 ordnet Daten bei Textänderungen nach übereinstimmenden Zeilen neu zu und löst Co-Host-Zuordnungen beim Entzug. Eine Bearbeitung des Inhalts einer Textzeile kann die Zuordnung zurücksetzen. Gruppenänderungen prüfen die Revision.
