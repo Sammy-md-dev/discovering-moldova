@@ -354,3 +354,9 @@ Erst der ausdrückliche Versand lädt das externe Listonic-SDK von embed.listoni
 ### Zweisprachige Einkaufslisten (72)
 
 Deutsch / Română ist voreingestellt. Deutsch / Русский ist die zweite Option. Die Auswahl gilt für Kopieren, Teilen, Listonic und Bring! und wird lokal gespeichert. Die bisherigen deutschen Rezeptdaten bleiben erhalten. Die Synchronisation erzeugt zwei zusätzliche öffentliche noindex-Importseiten pro Rezept unter recipes/bring/de--{ro,ru}--{slug}.html. Bring! importiert einzelne Rezepte. Listonic übernimmt auch das kombinierte Menü. Die goldenen Symbole basieren auf dem Bring!-Logo von getbring.com und dem Listonic-Button-SDK.
+
+### Apple Erinnerungen (73)
+
+Rezept und Menüplaner übergeben die zweisprachigen Zutaten als reinen Text an den lokalen Kurzbefehl „Hai la masă!“ über shortcuts://run-shortcut oder das Teilen-Menü. Jede aggregierte Position belegt genau eine Zeile, inklusive Menge. Umbrüche in Namen werden durch Leerzeichen ersetzt. Der Import startet nur durch eine Nutzeraktion.
+
+Einmal auf dem Apple-Gerät die Liste und den Kurzbefehl „Hai la masă!“ anlegen. Kurzbefehleingabe als Text nach Zeilen teilen, mit jedem Element wiederholen und in der Schleife eine neue Erinnerung mit dem jeweiligen Element als Titel zur Liste hinzufügen. Ein zweiter Import kann Duplikate erzeugen. Die Website kann die Ausführung auf dem Gerät nicht bestätigen.

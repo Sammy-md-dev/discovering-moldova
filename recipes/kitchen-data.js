@@ -43,9 +43,48 @@
   }).catch(e=>{sdk=null;throw e});
   return sdk;
  }
+ function reminders(items){
+  const box=n('details'),head=n('summary'),arrow=n('span','⌄');
+  box.style.cssText='display:block;width:100%;margin:12px 0;padding:0;border:0;box-sizing:border-box';
+  hlmAppButton(head,'listonic');
+  head.innerHTML='<svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#e6cb8d" stroke-width="1.5" style="flex:none"><rect x="2" y="2" width="22" height="22" rx="5"/><circle cx="7.5" cy="7.5" r="1.7"/><circle cx="7.5" cy="13" r="1.7"/><circle cx="7.5" cy="18.5" r="1.7"/><path stroke-linecap="round" d="M12 7.5h8M12 13h8M12 18.5h8"/></svg>';
+  arrow.style.cssText='margin-left:auto;color:#d5bc83';
+  head.append(t('Apple Erinnerungen','Apple Reminders','Mementouri Apple'),arrow);
+  box.ontoggle=()=>arrow.textContent=box.open?'⌃':'⌄';
+  const lines=items.map(x=>x.replace(/\s+/gu,' ').trim());
+  const info=n('p',t('Jede Zutat wird eine eigene Erinnerung. Beim erneuten Import entstehen Duplikate.','Each ingredient becomes a separate reminder. Importing again creates duplicates.','Fiecare ingredient devine un memento separat. Un nou import creează duplicate.'));
+  const help=n('details'),how=n('summary',t('Kurzbefehl einmal einrichten','Set up the shortcut once','Configurează o singură dată'));
+  how.style.cssText='cursor:pointer;font:600 16px/1.4 system-ui;color:inherit;margin:10px 0';
+  const steps=n('ol');
+  steps.style.cssText='padding-left:22px;line-height:1.5';
+  for(const step of [
+   t('In Erinnerungen eine Liste „Hai la masă!“ erstellen.','Create a list called “Hai la masă!” in Reminders.','Creează lista „Hai la masă!” în Mementouri.'),
+   t('In Kurzbefehle auf + tippen und den Kurzbefehl genau „Hai la masă!“ nennen. In den Details „Im Share-Sheet anzeigen“ aktivieren und Text als Eingabe zulassen.','In Shortcuts, tap + and name the shortcut exactly “Hai la masă!”. Enable Show in Share Sheet in Details and accept text.','În Scurtături, apasă + și folosește numele exact „Hai la masă!”. În detalii, activează afișarea în meniul de partajare și acceptă text.'),
+   t('„Text teilen“ hinzufügen. Als Text die Kurzbefehleingabe auswählen und an neuen Zeilen trennen.','Add Split Text. Split Shortcut Input by New Lines.','Adaugă Divizare text. Separă datele de intrare ale scurtăturii după linii noi.'),
+   t('„Mit jedem wiederholen“ auf den geteilten Text anwenden.','Use Repeat with Each on the split text.','Repetă pentru fiecare element din textul divizat.'),
+   t('Innerhalb der Schleife „Neue Erinnerung hinzufügen“ einsetzen. Als Titel das aktuelle Wiederholungsobjekt und als Liste „Hai la masă!“ auswählen. Speichern.','Inside the loop add Add New Reminder. Set the title to Repeat Item and the list to “Hai la masă!”. Save.','În interiorul buclei adaugă un memento nou. Alege elementul curent drept titlu și lista „Hai la masă!”. Salvează.')
+  ])steps.append(n('li',step));
+  help.append(how,steps);
+  const preview=n('ul');preview.style.cssText='padding-left:22px;font:15px/1.6 system-ui';
+  lines.forEach(x=>preview.append(n('li',x)));
+  const run=n('a',t('Kurzbefehl starten','Run shortcut','Rulează scurtătura')+' · '+lines.length);
+  run.href='shortcuts://run-shortcut?name='+encodeURIComponent('Hai la masă!')+'&input=text&text='+encodeURIComponent(lines.join('\n'));
+  run.style.cssText='display:block;padding:12px;background:#203d32;color:#fff4db;border:1px solid #d5bc83;border-radius:8px;font:600 16px/1.35 system-ui;text-decoration:none;text-align:center';
+  const hint=n('small',t('Falls der Link nicht öffnet, über „Teilen“ den Kurzbefehl „Hai la masă!“ auswählen.','If the link fails, select the “Hai la masă!” shortcut via Share.','Dacă linkul nu se deschide, alege scurtătura „Hai la masă!” prin Partajare.'));
+  box.append(head,info,help,preview,run);
+  if(navigator.share){
+   const share=n('button',t('Teilen','Share','Partajare'));
+   share.type='button';share.style.cssText=run.style.cssText+';margin:8px 0;width:100%';
+   share.onclick=async()=>{try{await navigator.share({text:lines.join('\n')})}catch(e){if(e.name!=='AbortError')hint.textContent=t('Bitte den Kurzbefehl direkt starten.','Please run the shortcut directly.','Rulează scurtătura direct.')}};
+   box.append(share,hint);
+  }
+  return box;
+ }
  function panel(c,rows,count,copy){
   const box=n('details'), select=n('select'),list=n('textarea'),controls=n('div');
-  box.className='hlm-export';
+  const group=n('div');
+  group.className='hlm-export';
+  group.append(box);
   box.style.cssText='display:block;width:100%;border:0;padding:0;margin:12px 0;box-sizing:border-box';
   const heading=n('summary');
   hlmAppButton(heading,'listonic');
@@ -54,7 +93,7 @@
   heading.append(chevron);
   box.ontoggle=()=>chevron.textContent=box.open?'⌃':'⌄';
   if(!document.getElementById('hlm-app-style')){
-   const css=n('style','.hlm-export>summary::-webkit-details-marker{display:none}.hlm-export>summary::before,.hlm-export>summary::after{content:none!important}.hlm-export>summary:hover,.bring-link a:hover{filter:brightness(1.15)}');
+   const css=n('style','.hlm-export>details>summary::-webkit-details-marker{display:none}.hlm-export>details>summary::before,.hlm-export>details>summary::after{content:none!important}.hlm-export>details>summary:hover,.bring-link a:hover{filter:brightness(1.15)}');
    css.id='hlm-app-style';document.head.append(css)
   }
   const title=t('Einkaufssprache','Shopping language','Limba listei');
@@ -82,10 +121,11 @@
     const u=(q===1&&singular[l]||units[l])[['pcs','tsp','tbsp','clove','bulb','head','g','ml','kg','l'].indexOf(r.unit)]||r.unit||'';
     return [q==null?'':Number(q.toFixed(3)),q==null?'':u,name].filter(x=>x!=='').join(' ');
    });
-   controls.replaceChildren();
+   controls.replaceChildren();group.children[1]?.remove();
    if(!items.length||items.includes('')){
     list.value=t('Liste unvollständig','Incomplete list','Listă incompletă');return;
    }
+   group.append(reminders(items));
    list.value=items.join('\n');if(copy)copy.refresh();list.rows=Math.min(8,items.length);
    const button=(title,fn)=>{
     const b=n('button',title);b.type='button';b.onclick=fn;
@@ -119,7 +159,7 @@
    });
   }
   select.onchange=()=>{localStorage.setItem('hlm-shopping-locale',select.value);document.querySelectorAll('.bring-link a[data-slug]').forEach(a=>{const link=new URL(a.href);link.searchParams.set('url','https://hailamasa.md/recipes/bring/de--'+select.value+'--'+a.dataset.slug+'.html');a.href=link.href});paint()};
-  paint();return box;
+  paint();return group;
  }
  window.hlmExport=panel;
  window.hlmLiveExport=(article,data,count,base)=>{
