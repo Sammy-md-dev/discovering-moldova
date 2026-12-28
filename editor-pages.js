@@ -77,7 +77,7 @@ async function load(){
  const l=node('label',t('Portionen ','Servings ','Porții ')),p=node('input');p.type='number';p.min=1;p.max=100;p.value=portions;l.append(p);root.append(l,node('h2',t('Zutaten','Ingredients','Ingrediente')));
  const ingredients=node('div');root.append(ingredients);
  function scale(){
- const scaled=items.map(x=>k.scaled(x,portions,dish.base_servings));ingredients.replaceChildren();
+ const scaled=items.map(x=>k.scaled(x,portions,dish.base_servings));ingredients.replaceChildren();if(window.hlmCookRecipe)ingredients.append(hlmCookRecipe(dish,portions,c,scaled,steps));
  for(const x of scaled){const row=node('p',k.label(c,x)+(x.optional||x.is_optional?t(' (optional)',' (optional)',' (opțional)'):''));row.append(k.shopLinks(c,x.ingredient_id));ingredients.append(row)}
  const shop=node('details');shop.append(node('summary',t('Einkaufsliste','Shopping list','Lista de cumpărături')),k.shopping(c,scaled));ingredients.append(shop);if(window.bringRecipe)ingredients.append(bringRecipe(dish.slug,portions,k.lang()))
  }

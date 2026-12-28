@@ -111,7 +111,7 @@ window.hlmMenuTime=(catalog,selected,sides)=>{
   const rec=r.side?catalog.recipes.find(x=>x.slug===id):r;
   const d=rec&&catalog.content.find(x=>x.recipe_id===rec.id);
   const parts=phases(r,d).filter(p=>p.min>0);
-  const job={title:r.title,slug:id,parts,flexible,count:r.count,rank:({mamaliga:0,sarmale:1,'ardei-umpluti':2,'salata-olivier':4,'baba-neagra':5})[id]??3};
+  const job={side:!!r.side,title:r.title,slug:id,parts,flexible,count:r.count,rank:({mamaliga:0,sarmale:1,'ardei-umpluti':2,'salata-olivier':4,'baba-neagra':5})[id]??3};
   if(flexible){
    const l=n('label'),b=n('input');b.type='checkbox';b.checked=settings[id]??(id==='baba-neagra');
    l.append(b,' '+r.title+' · '+t('am Vortag','day before','în ajun'));options.append(l);
@@ -151,6 +151,7 @@ window.hlmMenuTime=(catalog,selected,sides)=>{
    banner.append(n('small',t('Beginnen am','Start on','Începe pe')),n('strong',day(agenda[0].start)+' · '+clock(agenda[0].start)),n('span',agenda[0].job.title+' · '+agenda[0].name));out.append(banner)
   }
   for(const note of warnings){const p=n('p',note);p.className='plan-warning';out.append(p)}
+  if(agenda.length&&window.hlmCookMenu)out.append(hlmCookMenu(catalog,agenda,target));
   let last='';
   const lines=[];
   for(const p of agenda){
