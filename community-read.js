@@ -68,6 +68,7 @@ function nav(){
 }
 function attach110(base,picker,fit){
  const labels={
+ login118:['Bei Masa mea anmelden','Sign in to Masa mea','Autentifică-te în Masa mea'],
  title:['Benachrichtigungen','Notifications','Notificări'],all:['Alle als gelesen markieren','Mark all as read','Marchează totul ca citit'],settings:['Einstellungen','Settings','Setări'],empty:['Alles erledigt.','All caught up.','Nicio notificare.'],close:['Schließen','Close','Închide'],error:['Keine Verbindung. Erneut versuchen','Unavailable. Try again','Indisponibil. Reîncearcă'],fresh:['Neu','New','Nou'],
  invite:['Dinner-Einladung','Dinner invitation','Invitație la cină'],co:['Als Co-Host eingeladen','Co-host invitation','Invitație de co-gazdă'],reply:['Antworten','Replies','Răspunsuri'],yes:['Zusage','Accepted','Participă'],no:['Absage','Declined','Nu participă'],change:['Dinner geändert','Dinner updated','Cină modificată'],cancel:['Dinner abgesagt','Dinner cancelled','Cină anulată'],shop:['Offene Einkäufe','Shopping tasks','Cumpărături de făcut'],prep:['Kochbeginn','Cooking time','Începutul pregătirii'],soon:['Dinner in weniger als 2 Stunden','Dinner within 2 hours','Cină în următoarele 2 ore'],rate:['Dinner bewerten','Rate dinner','Evaluează cina']};
  const language=()=>localStorage.getItem('dm-language')||'en', t=k=>labels[k][({de:0,en:1,ro:2})[language()]??1];
@@ -90,8 +91,11 @@ function attach110(base,picker,fit){
  bell.className='bell110';bell.type='button';bell.setAttribute('aria-haspopup','dialog');
  bell.innerHTML='<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10a7 7 0 0114 0c0 4 2 6 2 7H3c0-1 2-3 2-7M10 20q2 3 4 0M12 1v2"/></svg>';
  bell.append(badge);box.id='alerts110';document.body.append(box);
- let data,user='',busy=0,failed=false,rows=[];
+ let data,user=null,busy=0,failed=false,rows=[];
  const session=()=>{try{return JSON.parse(localStorage.getItem('masa-session89'))}catch{return null}};
+ const member=s=>s?.access_token&&!s?.user?.is_anonymous&&s?.user?.id||'';
+ const account=base+'masa-mea/index.html#account89';
+ picker.prepend(bell);
  function update(){
   rows=[];const now=Date.now();
   for(const x of data?.items||[]){
@@ -108,7 +112,7 @@ function attach110(base,picker,fit){
   rows.sort((a,b)=>Number(b.unread)-Number(a.unread));
   const count=rows.filter(x=>x.unread).length;
   badge.textContent=count?String(count):'';
-  bell.setAttribute('aria-label',t('title')+' · '+count);box.setAttribute('aria-label',t('title'))
+  bell.setAttribute('aria-label',t('title')+' · '+(user?count:t('login118')));box.setAttribute('aria-label',t('title'))
  }
  const pushText={
  enable:['Push auf diesem Gerät aktivieren','Enable push on this device','Activează notificările push pe acest dispozitiv'],
@@ -234,13 +238,18 @@ function attach110(base,picker,fit){
  }
  async function sync(action='list',payload={}){
   const s=session(),uid=s?.user?.id||'';
-  if(uid!==user||(!uid&&localStorage.getItem(pushKey))){
+  if(member(s)!==user||(!uid&&localStorage.getItem(pushKey))){
    try{const saved=savedPush();if(saved&&saved.uid!==uid){
     localStorage.removeItem(pushKey);
     navigator.serviceWorker?.getRegistration('/').then(reg=>reg?.pushManager?.getSubscription()).then(sub=>sub?.unsubscribe()).catch(()=>{})
    }}catch{}
-   user=uid;data=null;failed=false;busy++;box.close();box.replaceChildren();bell.remove();if(uid&&!s.user.is_anonymous)picker.prepend(bell);update();fit()}
-  if(!bell.isConnected||!s?.access_token)return;
+   user=member(s);data=null;failed=false;busy++;box.close();box.replaceChildren();
+   if(user)bell.setAttribute('aria-haspopup','dialog');else bell.removeAttribute('aria-haspopup');
+   update();fit()}
+  if(!user){
+   if(location.hash==='#alerts112')location.replace(account);
+   return
+  }
   const seq=++busy;
   if(action!=='list')box.querySelectorAll('input,button:not([aria-label])').forEach(n=>n.disabled=true);
   try{
@@ -255,8 +264,12 @@ function attach110(base,picker,fit){
   }
   if(box.open)draw()
  }
- bell.onclick=()=>{update();draw();box.showModal();sync()};
- window.addEventListener('masa88',()=>{if((session()?.user?.id||'')!==user)sync()});
+ bell.onclick=()=>{
+  const current=member(session());
+  if(current!==user)sync();
+  if(!current){location.href=account;return}
+  update();draw();box.showModal();sync()};
+ window.addEventListener('masa88',()=>{if(member(session())!==user)sync()});
  window.addEventListener('storage',e=>{if(!e.key||e.key==='masa-session89')sync()});
  picker.addEventListener('click',e=>{if(e.target.closest('[data-lang]'))setTimeout(update,100)});
  const poll=()=>{if(!document.hidden&&!box.open)sync()};

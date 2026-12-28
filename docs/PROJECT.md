@@ -3,11 +3,11 @@
 Owner: Matthias Knaus. Community: Hai la masă! Motto: Culture grows when we share it.
 Repository: Sammy-md-dev/discovering-moldova. Public site: https://hailamasa.md/
 
-## Aktueller Stand · 28.12.2026
+## Aktueller Stand · 29.12.2026
 
 [Projektübersicht, Bestand, Abnahme und Fahrplan](ROADMAP.md) · [Öffentliche Funktionsübersicht](https://hailamasa.md/features/)
 
-Stand [Version 117](#version-117). SQL 117 ist installiert. Der Praxistest der Bildfreigabe steht aus. Adminzugang, SQL 115 und Empfang eines redaktionellen Pushs auf einem iPhone sind bestätigt. Praxistests der Automatik und der Weinrolle mit einem zweiten Konto bleiben offen.
+Stand [Version 118](#version-118). SQL 117 ist installiert. Der Praxistest der Bildfreigabe steht aus. Adminzugang, SQL 115 und Empfang eines redaktionellen Pushs auf einem iPhone sind bestätigt. Praxistests der Automatik und der Weinrolle mit einem zweiten Konto bleiben offen.
 
 Die folgenden Einträge dokumentieren die Entwicklung chronologisch. Frühere Aufgabenlisten und Installationshinweise beschreiben den jeweils damaligen Stand. Für die aktuelle Reihenfolge gilt der [Fahrplan](ROADMAP.md#fahrplan).
 
@@ -722,3 +722,7 @@ Bei neuen Uploads über die gemeinsame Bildfunktion im Admincenter bestätigt di
 Lokale PGlite-Testtabellen mit wiederholter Installation, weicher und endgültiger Kontolöschung, Altbeitrag, neuem Beitrag mit Foto, Vorschlägen, Weinbewertung, Bildfreigabe und Rechteprüfung. Chromium mit simulierten Schnittstellen für dreisprachige Weinanzeige, Ersatzbild, Ablehnen und Annehmen der Bildfreigabe. Keine Produktionskonten, Dateien oder Rechte verändert. Echter Storage-Eigentümerwechsel und Rechtsprüfung offen.
 
 Am 28.12.2026 hat der Betreiber die Installation in Supabase bestätigt. Das Prüfergebnis zeigt `image_terms117(text,text,text,text)`, `detach=true`, `direct_read=false` und `anonymous_upload=false`. Die Kontolöschung mit Testkonto und Testfoto sowie die Kontrolle der öffentlichen Anzeige und des Dateizugriffs stehen noch aus.
+
+## Version 118
+
+Die goldene Glocke steht auch ohne Sitzung vor der Sprachauswahl. Sie führt dann zu Masa mea (#account89). Nur angemeldete Mitglieder laden persönliche Meldungen und sehen den Ungelesen-Zähler. Im Admincenter öffnet die Glocke über #alerts112 die persönliche Ansicht in Masa mea. Die Admin-Anmeldung bleibt getrennt. Keine SQL- oder Push-Dienst-Änderung.
