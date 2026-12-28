@@ -7,6 +7,29 @@ window.vines62=function(language){
  const traits={fruit:L('Fruchtig','Fruity','Fructat'),spice:L('Würzig','Spicy','Condimentat'),soft:L('Samtig','Velvety','Catifelat'),fresh:L('Frisch','Fresh','Proaspăt'),dry:L('Nicht zu süß','Not too sweet','Nu prea dulce'),acid:L('Angenehme Säure','Pleasant acidity','Aciditate plăcută'),smooth:L('Wenig bitter','Low bitterness','Puțin amar'),easy:L('Unkompliziert','Easy-going','Lejer'),fine:L('Elegant','Elegant','Elegant'),bold:L('Kräftig','Bold','Intens'),surprise:L('Überraschend','Surprising','Surprinzător'),unique:L('Außergewöhnlich','Distinctive','Deosebit'),balanced:L('Ausgewogen','Balanced','Echilibrat'),memorable:L('Bleibt in Erinnerung','Memorable','Memorabil')};
  const prices={1:L('Würde ich sofort wieder kaufen','I’d buy it again today','L-aș cumpăra din nou imediat'),2:L('Seinen Preis wert','Worth the price','Merită prețul'),3:L('Für besondere Anlässe','For special occasions','Pentru ocazii speciale'),4:L('Für mich zu teuer','Too expensive for me','Prea scump pentru mine')};
  const why=L('Ich mag ihn, weil …','I like it because…','Îmi place pentru că…'),fav=L('Mein Favorit','My favourite','Preferatul meu'),price=L('Preis-Leistung','Value for money','Raport calitate-preț');
+ const vine='<svg aria-hidden="true" width="38" height="40" viewBox="0 0 42 46" fill="currentColor"><path d="M21 19C21 9 27 3 35 4q6 2 3 7q-4 3-5-1M21 16Q17 4 9 3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M19 14Q9 18 2 9l5-1L5 2l8 3 2-4Q20 5 19 14M24 15l4-7 2 4 7 1-4 4 2 3q-7 0-11-5"/><g stroke="#182c26" stroke-width="1.5"><circle cx="12" cy="21" r="5.6"/><circle cx="22" cy="21" r="5.6"/><circle cx="32" cy="23" r="5.6"/><circle cx="17" cy="30" r="5.6"/><circle cx="27" cy="31" r="5.6"/><circle cx="22" cy="39" r="5.6"/></g></svg>';
+ function ranking(rows){
+  const table=node('table'),head=table.createTHead().insertRow(),body=table.createTBody();
+  table.style.cssText='grid-column:1/-1;width:100%;border-collapse:collapse;background:#182c26;color:#f4eee5;text-align:left;font:inherit';
+  for(const label of [L('Platz','Rank','Loc'),L('Wein','Wine','Vin'),L('Bewertung','Rating','Notă')]){
+   const th=node('th',label);th.scope='col';th.style.cssText='padding:10px 5px;color:#d5bc83;font-size:14px';head.append(th)
+  }
+  for(const {rank,name,score,url,select} of rows){
+   const tr=body.insertRow(),pos=tr.insertCell(),wine=tr.insertCell(),stars=tr.insertCell();
+   for(const cell of tr.cells)cell.style.cssText='border-top:1px solid #49534b;padding:10px 5px;vertical-align:middle';
+   pos.textContent=['','🥇','🥈','🥉'][rank]||rank+'.';pos.setAttribute('aria-label',String(rank));pos.style.textAlign='center';pos.style.width='1%';
+   const link=node(url?'a':'button',name);
+   link.style.cssText='display:block;background:transparent;border:none;text-align:left;color:#f4eee5;white-space:normal;overflow-wrap:anywhere;padding:6px 0;font:inherit;text-decoration:underline;text-decoration-color:#87934e;text-underline-offset:4px';
+   if(url)link.href=url;else{link.type='button';link.onclick=select}
+   wine.append(link);
+   stars.style.width='1%';
+   const line=node('span');line.style.cssText='display:flex;color:#e4c47f';line.setAttribute('role','img');line.setAttribute('aria-label',score+' / 5');
+   line.innerHTML=vine.repeat(score);
+   for(const icon of line.children)icon.style.cssText='flex:none;width:clamp(16px,4.6vw,29px);height:auto';
+   stars.append(line)
+  }
+  return table
+ }
  function panel(r,edit){
   const box=node('section'),line=node('div'),caption=node('strong'),nodes=[];
   let score=r.score||0;
@@ -23,7 +46,7 @@ window.vines62=function(language){
    for(let i=1;i<=5;i++){
     const v=node(edit?'button':'span');nodes.push(v);
     v.style.cssText='width:44px;min-height:44px;min-width:0;padding:2px;background:transparent;border:0;display:grid;place-items:center';
-    v.innerHTML='<svg aria-hidden="true" width="38" height="40" viewBox="0 0 42 46" fill="currentColor"><path d="M21 19C21 9 27 3 35 4q6 2 3 7q-4 3-5-1M21 16Q17 4 9 3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M19 14Q9 18 2 9l5-1L5 2l8 3 2-4Q20 5 19 14M24 15l4-7 2 4 7 1-4 4 2 3q-7 0-11-5"/><g stroke="#182c26" stroke-width="1.5"><circle cx="12" cy="21" r="5.6"/><circle cx="22" cy="21" r="5.6"/><circle cx="32" cy="23" r="5.6"/><circle cx="17" cy="30" r="5.6"/><circle cx="27" cy="31" r="5.6"/><circle cx="22" cy="39" r="5.6"/></g></svg>';
+    v.innerHTML=vine;
     if(edit){v.type='button';v.title=i+' / 5 · '+labels[i];v.setAttribute('aria-label',v.title);v.onclick=()=>{score=i;paint();v.dispatchEvent(new Event('change',{bubbles:true}))}}
     line.append(v)
    }
@@ -62,5 +85,5 @@ window.vines62=function(language){
   };
   return box
  }
- return {kind,panel}
+ return {kind,panel,ranking}
 };

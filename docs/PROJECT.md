@@ -321,3 +321,7 @@ Owner confirmed SQL 02–06: 7 sources, 41 ingredients, 8 guide paths, 1 water n
 - Apply docs/sql/063-publish-wines.sql in Supabase after 054–058 and 062. Includes 059 corrections. Only Bad Boys 2019 and Enigma 2012 are targeted. The script checks public producer notes and returns both publication flags. Confirm in /wine/ after execution.
 - Casa Vinicolă Luca is the canonical producer. Carpe Diem is the shop (sold out at last check). DIVUS and TIFLIS – Centru are sightings. The duplicate winery stays private. Château Cojușna remains linked to Enigma. Ratings are left untouched.
 - Three approved public photos in /wine/images/ verified byte-for-byte on the live site. Two covers and one Bad Boys back label for the gallery. SQL tested twice in a local PostgreSQL fixture. Production execution pending.
+
+## Shared menu and wine ranking — 2026-12-28
+- Shared community-read.js navigation groups home, cooking (recipes, ingredients, planner), exploration (Taste Moldova, wines) and community/about. Language flags and the admin lock stay on the same row. The menu collapses when the translated links exceed the available width. Test after changes to labels, fonts and navigation controls.
+- Wine World /wine/#top and the expandable Taste top ten share a table with medals, accessible grape scores and wine links. Scores from wine_guide62 were 5 for Enigma 2012 and 4 for Bad Boys 2019. No new SQL. Local Chromium tests covered both pages in DE, EN and RO at 320–1536 px. Physical iPad testing pending.
