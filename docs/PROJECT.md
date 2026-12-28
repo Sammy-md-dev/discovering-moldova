@@ -444,3 +444,11 @@ Test auf einem Smartphone mit installierten Apps: Rezept teilen, WhatsApp-Text u
 ## 87 · Rezeptübersicht
 
 Ardei umpluți und Salată Olivier stehen an erster und zweiter Stelle. Die ersten beiden Illustrationen laden sofort. Die PWA lädt die Übersicht und diese Bilder bei der Installation des Service Workers in den bestehenden Cache. Bei Bildfehlern versucht der Katalog die unversionierte Datei, dann das allgemeine Ersatzbild. Suche auch nach Oliver, Olivier, gefüllte Paprika oder ardei umpluti. Direktlinks verwenden #ardei-umpluti und #salata-olivier.
+
+## 88 · Masa mea – Mein Tisch
+
+Über die Navigation öffnet sich /masa-mea/index.html in DE, EN oder RO. Der Stern in der Rezeptliste und im Rezept, in der Weinwelt und bei den Genusseinträgen speichert oder entfernt einen Favoriten. Die persönliche Auswahl hat keinen Einfluss auf das öffentliche Weinranking.
+
+favourites.js legt pro Favorit einen localStorage-Eintrag mit Präfix hlm-star88: an. Für Weinwelt und Genuss gilt derselbe Eintragsschlüssel je Slug. Die Filter trennen Rezepte, Weine und Orte. Die Übersicht verwendet die bestehenden Einstellungen für Portionen, Einkaufssprache und Teamkochen. Ohne Anmeldung, keine geräteübergreifende Synchronisierung, keine SQL-Migration. Löschen der Websitedaten entfernt die lokale Auswahl.
+
+Testablauf auf dem Smartphone: Rezept markieren, Detailseite öffnen, Wein in beiden Ansichten prüfen, Ort hinzufügen. Unter Masa mea filtern, Sprache wechseln, Stern entfernen, Einstellungen ändern, neu laden und Portionszahl im Menüplaner kontrollieren.

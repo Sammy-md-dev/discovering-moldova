@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#123c38"><title>Masa mea · Hai la masă!</title>
+<style>
+body{margin:0;background:#171c22;color:#f6f1e7;font:17px/1.5 system-ui}
+header{text-align:center;background:linear-gradient(115deg,#113e38,#171c22 52%,#62203f);padding:26px 8px 30px}
+header span{color:#e5ca86;letter-spacing:5px}
+h1{font:600 clamp(38px,6vw,58px) Georgia;margin:6px 0}
+#sub{color:#edb3cb;font:italic 20px Georgia;margin:0}
+main#masa88{max-width:780px;margin:auto;padding:20px;box-sizing:border-box}
+#masa88 h2{color:#e5ca86;font:600 25px Georgia;margin:24px 0 14px}
+#masa88 button,#masa88 select,#masa88 input,#masa88 .links a{background:#203d32;color:#fff4db;min-height:44px;border:1px solid #aa9566;border-radius:9px;padding:10px;box-sizing:border-box;font:600 16px system-ui;cursor:pointer}
+#masa88 .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#masa88 .links>*{display:flex;align-items:center;text-align:left;margin:0;min-height:58px;text-decoration:none;overflow-wrap:anywhere}
+#masa88 .links>*:after{content:'›';margin-left:auto;color:#e5ca86;padding-left:4px}
+#filters{display:flex;flex-wrap:wrap;gap:6px}
+#masa88 #filters button{font-size:15px;padding:8px}
+#masa88 button[aria-pressed=true]{background:#722244}
+#saved article{display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px 14px;background:#242b31;border-radius:9px;border-left:3px solid #a84271}
+#saved article>a{flex:1;overflow-wrap:anywhere;text-decoration:none;color:#fff4db;font-weight:600}
+#saved small{display:block;color:#e5ca86;font-weight:400}
+#saved .fav88{margin:0}
+#browse{display:inline-block;padding:10px 0}
+a{color:#f3b4d2}
+#masa88 details{margin:24px 0 12px;border-top:1px solid #59634e;padding:15px 0}
+#masa88 summary{color:#e5ca86;cursor:pointer;font-weight:600}
+#masa88 label{display:block;margin:16px 0}
+#masa88 select,#masa88 input{margin-top:5px;width:100%;display:block}
+#privacy{color:#c3ccc9;font-size:14px}
+footer{text-align:center;background:#123c38;padding:24px 12px}
+</style></head>
+<body><header><button data-lang="de">DE</button><button data-lang="en">EN</button><button data-lang="ro">RO</button><span aria-hidden="true">◇ ◆ ◇</span><h1>Masa mea</h1><p id="sub"></p></header>
+<main id="masa88">
+<h2 id="favTitle"></h2><div id="filters"></div><div id="saved"></div><a id="browse"></a>
+<h2 id="toolsTitle"></h2><div class="links" id="tools"></div>
+<details><summary id="opts"></summary><div id="settings"></div></details><p id="privacy"></p>
+</main><footer>Culture grows when we share it.</footer>
+<script src="../favourites.js?v=88"></script><script src="../share.js?v=86"></script><script src="../recipes/journal.js?v=85"></script>
+<script>
+(()=>{
+ const {button,all,url,t}=hlmFavourites,$=id=>document.getElementById(id);
+ const n=(tag,text)=>{const a=document.createElement(tag);if(text!=null)a.textContent=text;return a};
+ const link=(text,path)=>{const a=n('a',text);a.href=path;return a};
+ let filter='all';
+ function saved(){
+  const target=$('saved'),tabs=$('filters');
+  const kinds={all:t('Alle','All','Toate'),recipe:t('Rezepte','Recipes','Rețete'),wine:t('Weine','Wines','Vinuri'),place:t('Orte','Places','Locuri')};
+  const action={recipe:t('Rezepte entdecken','Explore recipes','Descoperă rețete'),wine:t('Weine entdecken','Explore wines','Descoperă vinuri'),place:t('Orte entdecken','Explore places','Descoperă locuri')};
+  const k=filter==='all'?'recipe':filter;
+  $('browse').href='../'+({recipe:'recipes',place:'taste',wine:'wine'})[k]+'/index.html'+(k==='wine'?'#all':'');
+  $('browse').textContent=action[k]+' →';
+  let rows;try{rows=all()}catch{target.textContent=t('Speicher nicht verfügbar','Storage unavailable','Stocare indisponibilă');return}
+  target.replaceChildren();tabs.replaceChildren();
+  for(const [id,label] of Object.entries(kinds)){
+   const count=rows.filter(r=>id==='all'||r.kind===id).length;
+   const b=n('button',label+' · '+count);b.setAttribute('aria-pressed',String(filter===id));
+   b.onclick=()=>{filter=id;saved();tabs.querySelector('[aria-pressed=true]').focus({preventScroll:true})};tabs.append(b)
+  }
+  for(const r of rows.filter(r=>filter==='all'||r.kind===filter)){
+   const card=n('article'),a=link(r.title,url(r));a.prepend(n('small',kinds[r.kind]));
+   card.append(a,button(r.kind,r.slug,r.title,r.dynamic,true));target.append(card)
+  }
+  if(!target.children.length)target.append(n('p',t('Tippe auf den Stern bei einem Rezept, einem Wein oder einem Ort. Hier findest du deine Auswahl wieder.','Tap the star on a recipe, wine or place to save it here.','Apasă pe steaua unei rețete, a unui vin sau a unui loc pentru a le regăsi aici.')))
+ }
+ function tools(){
+  let count=0;try{count=JSON.parse(localStorage.getItem('hlm-basket-v1'))?.items.filter(x=>!x.done).length||0}catch{}
+  const diary=hlmJournal.access();diary.textContent=t('Kochtagebuch','Cooking journal','Jurnal culinar');
+  $('tools').replaceChildren(diary,link(t('Meine Dinner','My dinners','Cinele mele'),'../menu/dinner.html'),link(t('Einkaufsliste','Shopping list','Lista de cumpărături')+(count?' · '+count:''),'../shopping/index.html'),link(t('Menüplaner','Menu planner','Planificator'),'../menu/index.html'))
+ }
+ function render(){
+  document.documentElement.lang=t('de','en','ro');
+  $('sub').textContent=t('Mein Tisch','My table','Pe gustul meu');
+  $('favTitle').textContent=t('Meine Favoriten','My favourites','Preferatele mele');
+  $('toolsTitle').textContent=t('Meine Küche','My kitchen','Bucătăria mea');
+  $('opts').textContent=t('Einstellungen','Settings','Setări');
+  $('privacy').textContent=t('Deine Favoriten und Einstellungen bleiben in diesem Browser auf diesem Gerät. Beim Löschen der Websitedaten gehen sie verloren.','Favourites and settings stay in this browser on this device. Clearing site data removes them.','Favoritele și setările rămân în acest browser pe acest dispozitiv. Ștergerea datelor site-ului le elimină.');
+  const settings=$('settings');settings.replaceChildren();
+  function field(text,key,def,values){
+   const label=n('label',text),x=n(values?'select':'input');label.append(x);settings.append(label);
+   if(values)for(const [v,s] of values)x.add(new Option(s,v));
+   else{x.type='number';x.min=1;x.max=100;x.required=true}
+   try{x.value=localStorage.getItem(key)||def}catch{x.value=def}
+   x.onchange=()=>{if(!x.reportValidity())return;try{localStorage.setItem(key,x.value)}catch{x.value=def;alert(t('Speichern nicht möglich','Storage unavailable','Stocare indisponibilă'))}}
+  }
+  field(t('Personen im Menüplaner','People in the menu planner','Persoane în planificator'),'hlm-guests','4');
+  field(t('Sprachen der Einkaufsliste','Shopping list languages','Limbile listei de cumpărături'),'hlm-shopping-locale','ro',[['ro','Deutsch + Română'],['ru','Deutsch + Русский']]);
+  field(t('Sprache beim Teamkochen','Team cooking language','Limba pentru gătitul în echipă'),'hlm-team-language',document.documentElement.lang,[['de','Deutsch'],['en','English'],['ro','Română']]);
+  saved();tools()
+ }
+ document.querySelectorAll('[data-lang]').forEach(x=>x.onclick=()=>{localStorage.setItem('dm-language',x.dataset.lang);render()});
+ window.addEventListener('masa88',()=>{saved();tools()});render()
+})();
+</script><script defer src="../community-read.js?v=88"></script></body></html>

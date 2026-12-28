@@ -106,4 +106,4 @@ if(r&&!selected.has(r.id))selected.set(r.id,r.base_servings);
 if(new URLSearchParams(location.search).get('pair')==='olivier-ardei'){
  for(const dish of c.recipes)if(['salata-olivier','ardei-umpluti'].includes(dish.slug)&&dish.base_servings&&!selected.has(dish.id))selected.set(dish.id,Number(localStorage.getItem('hlm-guests'))||4)
 }
-render()}).catch(()=>{root.replaceChildren(n('p',t('Daten konnten nicht geladen werden. Bitte Seite neu laden.','Unable to load data. Please reload.','Datele nu au putut fi încărcate. Reîncarcă pagina.')))});})();</script><script defer src="../community-read.js?v=84"></script></html>
+render()}).catch(()=>{root.replaceChildren(n('p',t('Daten konnten nicht geladen werden. Bitte Seite neu laden.','Unable to load data. Please reload.','Datele nu au putut fi încărcate. Reîncarcă pagina.')))});})();</script><script defer src="../community-read.js?v=88"></script></html>
