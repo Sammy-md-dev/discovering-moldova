@@ -301,3 +301,5 @@ Owner confirmed SQL 02–06: 7 sources, 41 ingredients, 8 guide paths, 1 water n
 - PGlite test with representative schema and mocked 47 pass-through, Node syntax and simulated public navigation checks passed. Live editor, device layout, storage and production data still need verification.
 
 - SQL 059 prepared for Bad Boys 2019 (owner photographs, 14.5% ABV, 750 ml). Producer blend and 20 months in French oak verified. Local replay passed. Production execution pending. Front and back photos remain private, not in GitHub or attached in Storage.
+
+- SQL 060 pending after 055. Populate empty descriptions on the unpublished Casa Vinicolă Luca winery in DE/EN/RO. Sources are the Bad Boys 2019 back label and https://www.carpediem.md/about-us. Reuse the published winery text in a collapsible section on associated wines. No change to publication. Local SQL replay, preservation and simulated visibility tests passed.
