@@ -519,3 +519,7 @@ Profil, Gästebuch, Rezeptfeedback und Ortstipps zeigen bei fehlendem, privatem 
 ## 098 · Dinnerantworten
 
 In der Gastgeberansicht steht die Kochhilfe bei jeder Zusage neben dem Gastnamen. Die Übersicht zählt mitkochende Gäste unter allen Zusagen ohne Gastgeber. Unverträglichkeiten und Feedback haben eigene beschriftete Bereiche. Kein SQL erforderlich.
+
+## 099 · Meine Dinner
+
+Termin, Ort, Menü und Wein stehen über vier Kennzahlen. Die Kochhilfe zählt nur zugesagte Gäste. Pro Gast bleiben Antwort und Hinweise sichtbar. Versand und Linkverwaltung lassen sich aufklappen. Die Kontoübernahme liegt unter Konto & Hinweise. Keine SQL-Änderung.
