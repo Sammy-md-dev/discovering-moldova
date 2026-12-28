@@ -34,7 +34,16 @@ window.vines62=function(language){
    if(kind[r.kind])box.append(node('p',kind[r.kind]));
    const text=r[language]||r.en||r.de||r.ro;
    if(text||r.traits.length)box.append(node('h4',why));
-   if(text)box.append(node('p',text));
+   if(text){
+    const p=node('p'), match=/\bsarmale\b/i.exec(text);
+    if(match){
+     const link=node('a',match[0]);
+     link.href='/recipes/sarmale.html';
+     link.style.cssText='color:#e4c47f;text-decoration:underline';
+     p.append(text.slice(0,match.index),link,text.slice(match.index+match[0].length));
+    }else p.textContent=text;
+    box.append(p)
+   }
    for(const k of r.traits){const chip=node('span',traits[k]);chip.style.cssText='display:inline-block;padding:4px 10px;margin:2px;background:#32483d;border-radius:14px;color:#f4eddd';box.append(chip)}
    if(prices[r.value_code])box.append(node('p',price+' · '+prices[r.value_code]));
    return box
