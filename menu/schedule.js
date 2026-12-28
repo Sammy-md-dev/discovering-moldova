@@ -151,7 +151,15 @@ window.hlmMenuTime=(catalog,selected,sides)=>{
    banner.append(n('small',t('Beginnen am','Start on','Începe pe')),n('strong',day(agenda[0].start)+' · '+clock(agenda[0].start)),n('span',agenda[0].job.title+' · '+agenda[0].name));out.append(banner)
   }
   for(const note of warnings){const p=n('p',note);p.className='plan-warning';out.append(p)}
-  if(agenda.length&&window.hlmCookMenu)out.append(hlmCookMenu(catalog,agenda,target));
+  if(agenda.length&&window.hlmCookMenu){
+   out.append(hlmCookMenu(catalog,agenda,target));
+   if(window.hlmTeam){
+    const team=hlmCookMenu(catalog,agenda,target,true);
+    team.id='cook-two';team.style.background='#203d32';
+    team.textContent=t('Zu zweit kochen','Cook together','Gătim împreună')+' · 2';
+    out.append(team)
+   }
+  }
   let last='';
   const lines=[];
   for(const p of agenda){

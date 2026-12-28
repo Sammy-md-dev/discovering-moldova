@@ -90,17 +90,17 @@ function single(job){
  }
  return result
 }
-function launch(get){
+function launch(get,team=false){
  const b=button(t('Hai să gătim! · Kochmodus','Hai să gătim! · Cooking mode','Hai să gătim! · Mod de gătit'),async()=>{
   b.disabled=true;
-  try{const steps=await get();if(!steps.length||steps.some(x=>!x.text))throw Error();openCook(steps)}
+  try{const steps=await get();if(!steps.length||steps.some(x=>!x.text))throw Error();if(team)window.hlmTeam(steps);else openCook(steps)}
   catch(e){b.textContent=t('Schritte nicht geladen · erneut versuchen','Steps unavailable · retry','Pași indisponibili · reîncearcă');console.warn(e)}
   finally{b.disabled=false}
  });
  b.className='cook-launch';return b
 }
 window.hlmCookRecipe=(r,count,c,rows,steps)=>launch(()=>single({title:r.title,count,slug:r.slug,all:recipes(c,rows),steps:recipeSteps(r.slug,steps)}));
-window.hlmCookMenu=(catalog,agenda,target)=>launch(async()=>{
+window.hlmCookMenu=(catalog,agenda,target,team=false)=>launch(async()=>{
  const jobs=[...new Set(agenda.map(p=>p.job))];
  await Promise.all(jobs.map(async job=>{
   const r=catalog.recipes.find(x=>x.slug===job.slug);
@@ -134,7 +134,7 @@ window.hlmCookMenu=(catalog,agenda,target)=>launch(async()=>{
  for(const j of jobs)if(mapping[j.slug]?.length===j.steps.length&&['salata-olivier','ardei-umpluti'].includes(j.slug))result.push(item(j,j.steps.length-1,{start:+target,name:t('Servieren','Serve','Servire')}));
  if(result.length)for(const step of result)step.target=+target;
  return result.sort((a,b)=>a.phase.start-b.phase.start||Number(a.phase.resource!=='oven')-Number(b.phase.resource!=='oven'))
-});
+},team);
 const legacy=document.querySelector('article[data-base]');
 if(legacy?.cookData){
  const slug=location.pathname.split('/').pop().replace('.html','').replace(/^tocanita$/,'tocanita-de-porc');
@@ -149,22 +149,35 @@ function livePlan(steps,key,position,clock,date){
  const empty=()=>({live:false,extra:{},floor:{},paused:0});
  let state=local(storage,empty()),last='';
  const persist=()=>save(storage,state);
+ let entered=Date.now();
+ function complete(){
+  const i=position(),s=steps[i],p=s.phase;
+  if(state.paused||p.resource!=='cook'||(s.slug==='mamaliga'&&s.idx===2))return;
+  state.actual??={};
+  if(state.actual[i]!=null)return;
+  state.actual[i]=Math.max(0,Math.ceil((Date.now()-entered)/minute))*minute;
+  persist();refresh(true)
+ }
  const times=()=>steps.map(s=>s.phase);
  let rows=[];
  function forecast(now){
-  const pos=position(),busy={},dish={},result=[];
+  const pos=position(),busy={},dish={},result=[],credit={};
   let finish=goal;
   for(const [i,p] of times().entries()){
    const s=steps[i],preheat=p.resource==='oven'&&!s.parts.some(a=>a.name===p.name);
    const id=s.slug,span=(p.end??p.start)-p.start;
    const overlap=i>0&&steps[i-1].slug===id&&steps[i-1].phase.start===p.start&&steps[i-1].phase.end===p.end;
    const prior=preheat?0:overlap?result[i-1].base:dish[id]||0;
-   let start=Math.max(p.start,prior,busy[p.resource]||0,state.floor[i]||0);
+   const flexible=p.resource==='cook'&&!(s.slug==='mamaliga'&&s.idx===2);
+   let start=Math.max(p.start-(flexible?credit[id]||0:0),prior,busy[p.resource]||0,state.floor[i]||0);
    const running=i===pos&&state.live&&p.resource==='cook';
    const underway=i===pos&&state.live&&state.started===i;
    if(i>=pos&&state.live&&!running&&!underway)start=Math.max(start,now);
    let end=start+span+(state.extra[i]||0);
    if(running&&now>=start)end=Math.max(end,now+(state.paused?Math.max(0,end-Math.max(start,state.paused)):0));
+   if(flexible&&state.actual?.[i]!=null){
+    end=start+state.actual[i];credit[id]=Math.max(0,p.end-end)
+   }else if(!preheat)credit[id]=0;
    if(p.resource)busy[p.resource]=end;
    if(!preheat)dish[id]=overlap?Math.max(dish[id],end):end;
    result.push({start,end,base:prior});finish=Math.max(finish,end)
@@ -207,6 +220,8 @@ function livePlan(steps,key,position,clock,date){
   all.replaceChildren(n('small',t('Geplant für ','Planned for ','Planificat pentru ')+date(goal)+' · '+clock(goal)));
   for(let j=i;j<steps.length;j++)all.append(n('div',time(rows[j].start)+' · '+steps[j].title+' · '+steps[j].phase.name));
   preview.textContent=steps[i+1]?time(rows[i+1].start)+' · '+steps[i+1].title:'';
+  const gain=steps.reduce((sum,x,j)=>sum+(state.actual?.[j]!=null?(x.phase.end-x.phase.start-state.actual[j]):0),0);
+  if(gain>0)strip.append(n('small',Math.floor(gain/minute)+t(' Min. Handarbeit eingespart',' min saved on prep',' min economisite la pregătire')));
   dialogButtons()
  }
  function dialogButtons(){
@@ -225,7 +240,7 @@ function livePlan(steps,key,position,clock,date){
    }
    state.floor[to]=Math.max(now,state.floor[to]||0);
   }
-  state.started=null;persist()
+  entered=Date.now();state.started=null;persist()
  }
  function started(){
   if(!state.live||state.paused)return;
@@ -234,7 +249,7 @@ function livePlan(steps,key,position,clock,date){
    state.started=i;state.floor[i]=Math.max(rounded(),state.floor[i]||0);persist();refresh(true)
   }
  }
- return {strip,tools,when,preview,refresh,advance,started,clear(){state=empty();persist()}}
+ return {strip,tools,when,preview,refresh,advance,started,complete,clear(){state=empty();persist()}}
 }
 function openCook(steps){
  const dialog=n('dialog'),top=n('div'),page=n('div'),bar=n('div'),timers=n('div');
@@ -312,6 +327,11 @@ function openCook(steps){
   steps.forEach((x,i)=>{const b=button((i+1)+' · '+x.title+' — '+x.text.slice(0,55)+(x.text.length>55?'…':''),()=>go(i));if(i===pos)b.setAttribute('aria-current','step');index.append(b)});page.append(index);
   const back=button(t('Zurück','Back','Înapoi'),()=>go(pos-1));back.disabled=!pos;
   const forward=button(next?(next.slug!==s.slug?t('Weiter zu ','Next: ','Urmează ')+next.title:t('Weiter','Next','Înainte')):t('Fertig · schließen','Done · close','Gata · închide'),()=>{if(next)go(pos+1);else{save(key,0);live?.clear();dialog.close()}});
+  if(live&&s.phase.resource==='cook'&&!(s.slug==='mamaliga'&&s.idx===2)){
+   const nextLabel=next&&next.slug!==s.slug?' → '+next.title:'';
+   forward.textContent=t('Schritt erledigt ✓','Step done ✓','Pas gata ✓')+nextLabel;
+   const advance=forward.onclick;forward.onclick=()=>{live.complete();advance()}
+  }
   forward.className='next';bar.replaceChildren(back,forward);live?.refresh(true)
  }
  paint();paintTimers();dialog.showModal();wake()
