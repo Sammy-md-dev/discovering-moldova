@@ -13,7 +13,7 @@ Die PWA begleitet ein Dinner von der Rezeptauswahl über Einladung, Einkauf und 
 | Dinner-Einkauf 113 | Direkter Import ist live. Lokaler Test mit Olivier für drei Personen ergab zehn Positionen. | Mit zwei Geräten, abgehakten Artikeln und geänderter Gästezahl prüfen. |
 | Redaktioneller Versand 114 | Admin-Oberfläche, Themen und Service Worker live. Die Datenbank kennt beide Funktionen und verweigert anonymen Zugriff. Lokale Tests für Auswahl, Planung, Stopp und Abmeldung bestanden. | Manueller Push am 28.12. um 18:49 auf dem iPhone empfangen. Zielöffnung und Planung offen. |
 | Persönlicher Bereich 115 | Sechs neue Hilfethemen in DE, EN und RO. Lokale Datenbank- und Oberflächentests bestanden. | [SQL 115](sql/115-personal.sql) installiert. Automatik am Gerät prüfen. |
-| Kontolöschung 117 | [Anonyme Anzeige und Bildfreigabe](PROJECT.md#version-117) für zugeordnete Beiträge. | SQL 117 installieren, Rechte und Altbestände prüfen, Kontolöschung mit Testdaten abnehmen. |
+| Kontolöschung 117 | [Anonyme Anzeige und Bildfreigabe](PROJECT.md#version-117) für zugeordnete Beiträge. | SQL 117 am 28.12.2026 bestätigt. Rechte und Altbestände prüfen, Kontolöschung mit Testdaten abnehmen. |
 | Meine Redaktion 116 | Rollenspezifische Kachel in Masa mea und dreisprachige Hilfe. | Weinrolle mit zweitem Konto prüfen. [Anleitung](PROJECT.md#version-116) |
 
 Die Nummern bezeichnen Entwicklungsschritte. Ein veröffentlichter GitHub-Stand, eine installierte SQL-Funktion und ein erfolgreich zugestellter Push sind drei getrennte Nachweise.

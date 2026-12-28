@@ -7,7 +7,7 @@ Exploring Moldovan cuisine, culture and traditions through cooking, community vo
 
 Stand 28.12.2026 · Die PWA verbindet Rezepte, Dinnerplanung, gemeinsames Einkaufen und Kochen mit der Weinwelt und persönlichen Empfehlungen.
 
-**Version 117** · [Kontolöschung und Bildrechte](docs/PROJECT.md#version-117) benötigen SQL 117. Die Prüfung bestehender Medien bleibt ein eigener Schritt.
+**Version 117** · [Kontolöschung und Bildrechte](docs/PROJECT.md#version-117) · SQL 117 ist installiert. Die Prüfung bestehender Medien bleibt ein eigener Schritt.
 
 **Version 116** · [Meine Redaktion](docs/PROJECT.md#version-116) führt berechtigte Teammitglieder direkt aus Masa mea in ihren Arbeitsbereich. Die [Funktionsübersicht](https://hailamasa.md/features/) enthält 26 Themen auf Deutsch, Englisch und Rumänisch.
 

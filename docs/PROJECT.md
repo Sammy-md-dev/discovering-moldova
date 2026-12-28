@@ -7,7 +7,7 @@ Repository: Sammy-md-dev/discovering-moldova. Public site: https://hailamasa.md/
 
 [Projektübersicht, Bestand, Abnahme und Fahrplan](ROADMAP.md) · [Öffentliche Funktionsübersicht](https://hailamasa.md/features/)
 
-Stand [Version 117](#version-117). SQL 117 und Prüfung der Bildfreigabe stehen aus. Adminzugang, SQL 115 und Empfang eines redaktionellen Pushs auf einem iPhone sind bestätigt. Praxistests der Automatik und der Weinrolle mit einem zweiten Konto bleiben offen.
+Stand [Version 117](#version-117). SQL 117 ist installiert. Der Praxistest der Bildfreigabe steht aus. Adminzugang, SQL 115 und Empfang eines redaktionellen Pushs auf einem iPhone sind bestätigt. Praxistests der Automatik und der Weinrolle mit einem zweiten Konto bleiben offen.
 
 Die folgenden Einträge dokumentieren die Entwicklung chronologisch. Frühere Aufgabenlisten und Installationshinweise beschreiben den jeweils damaligen Stand. Für die aktuelle Reihenfolge gilt der [Fahrplan](ROADMAP.md#fahrplan).
 
@@ -701,7 +701,7 @@ Lokal mit PGlite und nachgebildeten Diensten geprüft, einschließlich wiederhol
 
 ### Einführung
 
-- Nach 068 und 096 [SQL 117](sql/117-contributions.sql) zuerst mit Testdaten installieren. Erwartet werden image_terms117(text,text,text,text), detach=true, direct_read=false, anonymous_upload=false. Bei unbekannter Löschkaskade an einer der drei Beitragstabellen bricht die Migration ab. Das konkrete Produktionsschema vor einer echten Löschung prüfen. Der neue Upload wartet auf diese Migration.
+- Nach 068 und 096 [SQL 117](sql/117-contributions.sql) zuerst mit Testdaten installieren. Erwartet werden image_terms117(text,text,text,text), detach=true, direct_read=false, anonymous_upload=false. Bei unbekannter Löschkaskade an einer der drei Beitragstabellen bricht die Migration ab. Das konkrete Produktionsschema vor einer echten Löschung prüfen. Diese Migration ist Voraussetzung für den neuen Upload.
 - Die Regel bezieht sich auf Kontolöschung in Supabase Auth, einschließlich der Änderung von deleted_at. Abmeldung, Entzug einer Rolle und Widerruf eines Profilfotos sind getrennte Vorgänge. Es gibt keinen neuen Knopf zur Kontolöschung. Moderation und gesonderte Löschanfragen bleiben möglich.
 - Gästebuch, Rezeptfeedback, Rezeptvorschläge sowie Orts- und Weintipps aus angemeldeten Sitzungen erhalten eine private Zuordnung. Beim Entfernen des Kontos werden verknüpfte Anzeigenamen ersetzt und Fotozuordnungen sowie private Kontaktadresse des Tipps entfernt. Der öffentliche Ersatz ist der Rebstock mit roter Traube und „Anonymer Masa-Gast“ in der gewählten Sprache. Freigabestatus, redaktionelle Antworten und Inhalte bleiben bestehen. Die öffentliche Weinbewertung bleibt beim Jahrgang. Verdeckte oder nicht freigegebene Bewertungen bleiben verdeckt. Das private Tagebuch wird nicht in öffentliche Beiträge umgewandelt.
 - Früher ohne verlässliche Konto-ID oder mit separater Besucheridentität eingereichte Beiträge nur manuell nach verifizierter Zuordnung bearbeiten. Kein automatischer Abgleich nach Name oder E-Mail. Die Anzeige allein garantiert keine vollständige Anonymität. Freitexte, Signaturen, Antworten, Bilder, eingebettete Links, Protokolle und Sicherungen gesondert prüfen. Bereits gelöschte Inhalte können nicht rekonstruiert werden.
@@ -719,4 +719,6 @@ Bei neuen Uploads über die gemeinsame Bildfunktion im Admincenter bestätigt di
 
 ### Prüfstand
 
-Lokale PGlite-Testtabellen mit wiederholter Installation, weicher und endgültiger Kontolöschung, Altbeitrag, neuem Beitrag mit Foto, Vorschlägen, Weinbewertung, Bildfreigabe und Rechteprüfung. Chromium mit simulierten Schnittstellen für dreisprachige Weinanzeige, Ersatzbild, Ablehnen und Annehmen der Bildfreigabe. Keine Produktionskonten, Dateien oder Rechte verändert. Echter Storage-Eigentümerwechsel, Supabase-Installation und Rechtsprüfung offen.
+Lokale PGlite-Testtabellen mit wiederholter Installation, weicher und endgültiger Kontolöschung, Altbeitrag, neuem Beitrag mit Foto, Vorschlägen, Weinbewertung, Bildfreigabe und Rechteprüfung. Chromium mit simulierten Schnittstellen für dreisprachige Weinanzeige, Ersatzbild, Ablehnen und Annehmen der Bildfreigabe. Keine Produktionskonten, Dateien oder Rechte verändert. Echter Storage-Eigentümerwechsel und Rechtsprüfung offen.
+
+Am 28.12.2026 hat der Betreiber die Installation in Supabase bestätigt. Das Prüfergebnis zeigt `image_terms117(text,text,text,text)`, `detach=true`, `direct_read=false` und `anonymous_upload=false`. Die Kontolöschung mit Testkonto und Testfoto sowie die Kontrolle der öffentlichen Anzeige und des Dateizugriffs stehen noch aus.
