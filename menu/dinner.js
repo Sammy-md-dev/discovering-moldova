@@ -389,6 +389,7 @@ function manage100(a,id,team,info,people,opened,notice,guests){
  plan.append(button(t('Plan speichern','Save plan','Salvează planul'),()=>change('plan',{shopping:shop.value,kitchen:kitchen.value}),true))
 }
 
+let jump109=new URLSearchParams(location.search).get('event');
 function panels(){
  const mount=$('#panels95');if(!mount)return;
  const entered=new Map([...mount.querySelectorAll('input[data-slot]')].map(e=>[e.dataset.slot,e.value]));
@@ -423,6 +424,7 @@ function panels(){
   const a=node('article'),yes=guests.filter(g=>g.answer==='yes').length,no=guests.filter(g=>g.answer==='no').length;
   const cooks=guests.filter(g=>g.answer==='yes'&&g.partner===true).length;
   mount.append(a);a.className='host99';
+  if(jump109===id){jump109=null;a.style.scrollMarginTop='90px';requestAnimationFrame(()=>a.scrollIntoView({block:'start'}))}
   const intro=node('header');
   intro.append(node('small',t('Gastgeber','Host','Gazdă')+' · '+info.host+(team?.name?' & '+team.name:'')),node('h2',format(info.date)));
   if(info.place)intro.append(node('p',info.place));

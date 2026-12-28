@@ -42,14 +42,43 @@ footer{text-align:center;background:#123c38;padding:24px 12px}
 #profile91 button[type=submit]{background:#722244}
 #profile91 form{padding-bottom:10px}
 #pass93,#login93{margin:14px 0 0;padding:14px 0;border-top:1px solid #736948}#pass93 [role=status]{color:#e5ca86}#pass93 input:read-only{color:#d2d6d3;background:#242b31}
-#menus103 article .links{grid-template-columns:1.55fr 1fr}#menus103 article button:last-child:after{display:none}#menus103 article{display:block;padding:16px;background:#1a3531;border:1px solid #7e795d;border-radius:12px;margin:14px 0;overflow-wrap:anywhere}#menus103 h3{font:600 23px Georgia;color:#f0d296;margin:0 0 6px}#menus103 small{display:block;margin-top:8px;color:#d9dedb}#menus103 .links button:last-child{background:none;color:#f3b2cb;border-color:#98536d}#menus103 .links a{text-align:center}#menus103{scroll-margin:90px}</style></head>
+#menus103 article .links{grid-template-columns:1.55fr 1fr}#menus103 article button:last-child:after{display:none}#menus103 article{display:block;padding:16px;background:#1a3531;border:1px solid #7e795d;border-radius:12px;margin:14px 0;overflow-wrap:anywhere}#menus103 h3{font:600 23px Georgia;color:#f0d296;margin:0 0 6px}#menus103 small{display:block;margin-top:8px;color:#d9dedb}#menus103 .links button:last-child{background:none;color:#f3b2cb;border-color:#98536d}#menus103 .links a{text-align:center}#menus103{scroll-margin:90px}#board109{margin-bottom:20px;overflow-wrap:anywhere}
+#board109 *{box-sizing:border-box}
+#board109 .next109{padding:20px;background:linear-gradient(125deg,#17463e,#1b3331);border:1px solid #a48f60;border-radius:16px;position:relative;overflow:hidden}
+#board109 .next109:before{content:"";display:block;height:12px;margin:0 0 16px;background:repeat-x center/44px 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 12'%3E%3Cpath d='M1 6L9 1L17 6L9 11ZM23 6L31 1L39 6L31 11Z' fill='none' stroke='%23d2b778'/%3E%3Cpath d='M5 6L9 3L13 6L9 9Z' fill='%23cb4b80'/%3E%3Cpath d='M27 6L31 3L35 6L31 9Z' fill='%239aa566'/%3E%3C/svg%3E")}
+#board109 h2{margin:0 0 10px;font-size:23px}
+#board109 .next109 h2{color:#fff3dd;font-size:clamp(24px,4vw,32px);line-height:1.2}
+#board109 .eyebrow109{color:#ebd192;font-size:14px;letter-spacing:.06em;font-weight:650;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+#board109 time{background:#742345;padding:3px 10px;border-radius:8px;color:#fff4e6;letter-spacing:0}
+#board109 small{color:#ccd7d3;font-size:14px;display:block}
+#board109 p{margin:6px 0 10px}
+#board109 .cta109{background:#742345;color:#fff4e6;border:1px solid #d5bc83;display:inline-flex;align-items:center;padding:9px 14px;min-height:44px;text-decoration:none;border-radius:9px;font-weight:600;margin-top:12px}
+#board109 .duo109{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+#board109 .tile109{border:1px solid #505e56;border-radius:13px;background:#232c32;padding:16px;min-width:0}
+#board109 .line109{display:block;color:#ffefcf;padding:10px 0;text-decoration:none;border-top:1px solid #46544f;min-height:44px}
+#board109 .line109:hover{text-decoration:underline}
+#board109 .line109:after{content:' ›';color:#e6c982}
+#board109 .stats109{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+#board109 .stats109 a,#board109 .stats109 button{padding:12px 4px;line-height:1.25;text-decoration:none;color:#f6eee0;text-align:center;background:#242c32;border:1px solid #565c4a;font:500 14px system-ui;border-radius:10px;display:block}
+#board109 .stats109 strong{display:block;font:600 27px Georgia;color:#e5ca86;margin-bottom:6px}
+#board109 .recent109{display:flex;align-items:center;width:100%;margin-top:8px;gap:12px;text-align:left;background:#1a2228;border-color:#485753}
+#board109 img{width:62px;height:62px;border-radius:8px;object-fit:cover}
+#board109 .recent109 span{min-width:0;flex:1}
+#board109 .links{margin-top:12px}
+#board109 .notice109{color:#edb3cb;margin:6px 0}
+#board109 .notice109:empty{display:none}
+#masa88 :is(#favTitle,#menus103,#ratings92,#toolsTitle,#account89,#profile91){scroll-margin-top:94px}
+@media(max-width:600px){#board109 .duo109{grid-template-columns:1fr}#board109 .next109{padding:15px}main#masa88{padding:14px}}
+#board109 svg{width:20px;height:20px;vertical-align:middle;color:#e5ca86}#board109 .line109:has(svg):after{display:none}#board109 .line109:has(svg) small{margin-top:5px}#board109 .line109:hover{text-decoration:none;color:#f8bdd5}
+#board109 .next109 .cta109+.cta109{margin-left:8px;background:transparent}
+</style></head>
 <body><header><button data-lang="de">DE</button><button data-lang="en">EN</button><button data-lang="ro">RO</button><span aria-hidden="true">◇ ◆ ◇</span><h1>Masa mea</h1><p id="sub"></p></header>
-<main id="masa88"><section id="account89"></section><section id="profile91"></section>
+<main id="masa88"><div id="board109"></div><section id="account89"></section><section id="profile91"></section>
 <h2 id="favTitle"></h2><div id="filters"></div><div id="saved"></div><a id="browse"></a>
 <section id="ratings92"></section><section id="menus103"></section><h2 id="dinner95"></h2><div class="links" id="dinnerLinks95"></div><h2 id="toolsTitle"></h2><div class="links" id="tools"></div>
 <details><summary id="opts"></summary><div id="settings"></div></details><p id="privacy"></p>
 </main><footer>Culture grows when we share it.</footer>
-<script src="../favourites.js?v=94"></script><script src="../share.js?v=86"></script><script src="../recipes/journal.js?v=107"></script><script src="../menu/saved.js?v=103"></script><script src="../wine/notes.js?v=92"></script>
+<script src="../favourites.js?v=109"></script><script src="../share.js?v=86"></script><script src="../recipes/journal.js?v=109"></script><script src="../menu/saved.js?v=103"></script><script src="../wine/notes.js?v=92"></script>
 <script>
 (()=>{
  const {button,all,url,t}=hlmFavourites,$=id=>document.getElementById(id);
@@ -106,4 +135,4 @@ footer{text-align:center;background:#123c38;padding:24px 12px}
  document.querySelectorAll('[data-lang]').forEach(x=>x.onclick=()=>{localStorage.setItem('dm-language',x.dataset.lang);render()});
  window.addEventListener('masa88',()=>{saved();tools()});render()
 })();
-</script><script defer src="../community-read.js?v=89"></script></body></html>
+</script><script src="dashboard.js?v=109"></script><script defer src="../community-read.js?v=89"></script></body></html>

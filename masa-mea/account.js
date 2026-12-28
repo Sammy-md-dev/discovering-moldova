@@ -22,6 +22,45 @@ async function rest(path,token,method='GET',body){
  return method==='GET'?res.json():null
 }
 function keys(prefix){return Object.keys(localStorage).filter(k=>k.startsWith(prefix))}
+// Only return the fields needed by the account overview, never guest replies or dietary details.
+if(box){
+ window.dashboardLoad109=async uid=>{
+  const {data:{session}}=await (await auth()).getSession();
+  const guard=()=>{if(!uid||uid!==owner()||session?.user?.id!==uid||!session?.user?.email)throw Error('Session changed')};
+  guard();
+  let failed=false;
+  async function rpc(name,action,payload={}){
+   try{
+    guard();
+    const res=await fetch(base+'/rest/v1/rpc/'+name,{method:'POST',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000),headers:{apikey,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({action,...payload})});
+    if(!res.ok)throw Error();
+    return await res.json()
+   }catch{failed=true;return null}
+  }
+  const [hosted,inbox,requests,basket]=await Promise.all([rpc('dinner_host81','list'),rpc('dinner_account95','list'),rpc('dinner_team100_rpc','pending'),rpc('shopping104','read')]);
+  guard();
+  const active=x=>x.notice?.kind!=='cancel'&&Date.parse(x.info?.date||x.date)>Date.now();
+  const own=(Array.isArray(hosted)?hosted:[]).filter(active).map(({id,info,guests,team})=>({
+   id,date:info.date,host:info.host,menu:info.menu,co:team?.name,owner:team?.owner,kitchen:team?.kitchen,
+   yes:(guests||[]).filter(g=>g.answer==='yes').length,open:(guests||[]).filter(g=>!g.answer).length,no:(guests||[]).filter(g=>g.answer==='no').length
+  })).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+  const received=(inbox?.received||[]).filter(active);
+  const pending=received.filter(x=>!x.answer||x.again);
+  const dates=own.concat(received.filter(x=>x.answer==='yes'&&!x.again)).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+  await Promise.all(own.filter(x=>x.co).map(async x=>{
+   const list=await rpc('shopping105','team',{payload:{event:x.id}});
+   if(!list||!list.parts)return;
+   x.items=list.shopping.split('\n').flatMap((line,i)=>{
+    const part=list.parts[i];
+    return line.trim()&&!line.startsWith('✓ ')&&part?.who===list.me?[{line,shop:part.shop}]:[]
+   })
+  }));
+  guard();
+  return {own,dates,pending,requests:Array.isArray(requests)?requests:[],basket:basket?.contents?.items?.filter(i=>!i.done).length??(basket?0:null),failed}
+ };
+ window.dispatchEvent(new Event('ready109'))
+}
+
 async function reconcile(){
  const uid=owner();if(!uid)return;
  const root='masa89:'+uid+':',guard=()=>{if(uid!==owner())throw Error('Session changed')};

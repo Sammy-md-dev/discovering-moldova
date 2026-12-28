@@ -598,3 +598,12 @@ Nach 091 und 106 einmal docs/sql/107-dinner-memories.sql in Supabase ausführen.
 ## 108 · Funktionsübersicht
 
 SQL 107 wurde am 28.12.2026 laut Rückmeldung von Matthias ausgeführt. Die aktuelle Änderung benötigt kein weiteres SQL. Die Funktionsübersicht unter /features/index.html enthält 18 Einträge in fünf Gruppen auf Deutsch, Englisch und Rumänisch. /menu/dinner.html?view=past öffnet das Archiv direkt. Bewertungen ohne Konto erfolgen weiter über den persönlichen Gastlink. Die private Tagebuchkopie entsteht beim Speichern des Rückblicks.
+
+## 109 · Masa mea – persönliches Dashboard
+
+Keine neue SQL-Migration. Das Dashboard verwendet bestehende Kontorechte und Funktionen bis 107. Es lädt beim Öffnen, bei Rückkehr aus dem Hintergrund und ungefähr einmal pro Minute bei sichtbarer Seite. Das Abmelden entfernt die Übersicht. Gäste sehen auf diesem Gerät gespeicherte Inhalte.
+
+- Der nächste eigene oder zugesagte Termin erscheint mit Countdown. Abgesagte und unbeantwortete Einladungen zählen nicht. Offene Antworten, erneute Bestätigungen und Co-Host-Anfragen stehen gesondert unter Meine Einladungen.
+- Einkauf zeigt offene eigene Zuweisungen mit Geschäft und Link zum Filter Mein Einkauf sowie die private Liste. Küchenaufgaben sind gemeinsamer Freitext. Bei fehlender Verbindung erscheint ein Hinweis.
+- Favoriten und Menüs sind direkt erreichbar. Die letzten drei Tagebucheinträge zeigen, sofern vorhanden, ein Vorschaubild. Die drei höchstbewerteten Weine verwenden Trauben. Die Statistik zählt Gerichtseinträge einschließlich Wiederholungen, gespeicherte Dinner-Rückblicke und privat bewertete Weine.
+- Prüffälle: Kontowechsel, Abmeldung, offene und bestätigte Einladung, eigener Einkauf im Vergleich zum Co-Host, private Fotos und Weinranking, Deutsch, Englisch und Rumänisch.

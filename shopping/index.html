@@ -190,7 +190,7 @@ summary{cursor:pointer;color:#e6cb8d}#tools{display:flex;gap:10px;align-items:ce
    else note.textContent=t('Nur lokal gespeichert. ','Saved locally only. ','Salvat doar local. ')+retry
   }finally{busy=false}
  }
- let filter105='all',last105='';
+ let filter105=new URLSearchParams(location.search).get('mine')==='1'?'mine':'all',last105='';
  function showTeam(x,force=false){
   if(!x.parts)return legacy104(x.shopping);
   const stamp=JSON.stringify(x);

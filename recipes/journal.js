@@ -278,7 +278,7 @@ function repeat107(data){
  sessionStorage.setItem('hlm-apply81',JSON.stringify({ids:data.ids,sides:data.sides||[],optional:!!data.optional,people:Math.min(100,Math.max(1,data.people||1)),date:date.toISOString()}));
  location.href=new URL('../menu/index.html?dinner=1',document.baseURI).href
 }
-function historyView(l=lang(),highlight){
+function historyView(l=lang(),highlight,focusId){
  const t=tr(l),{d,body,image,clear}=modal(t,title(t)),status=n('p'),cards=n('div');
  status.setAttribute('role','status');
  body.append(n('small',privacy(t)),status,cards);
@@ -290,6 +290,7 @@ function historyView(l=lang(),highlight){
    highlight=null;
    for(const r of rows){
     const card=n('article');cards.append(card);
+    if(focusId&&r.id===focusId){focusId=null;card.style.scrollMarginTop='76px';card.tabIndex=-1;requestAnimationFrame(()=>{if(card.isConnected){card.scrollIntoView({block:'start'});card.focus({preventScroll:true})}})}
     card.append(n('small',day(r.date,l)));
     const memory=r.memory107;
     if(memory){
@@ -379,7 +380,19 @@ const menus={
   window.dispatchEvent(new Event('journal91'))
  }
 };
-window.hlmJournal={menus,wines,draft,finish,remind,access,reconcile91,profile91,clear91,invalidate91,pending:async uid=>(await records(uid)).some(r=>r.pending)};
+async function overview109(uid){
+ if(uid!==owner())throw Error('account changed');
+ const all=(await records(uid)).filter(x=>!x.removed&&x.id!=='@profile');
+ const rows=all.filter(x=>!x.wine92&&!x.menu103&&Array.isArray(x.dishes)).sort((a,b)=>b.date-a.date);
+ const recent=await Promise.all(rows.slice(0,3).map(async r=>{
+  let photo=r.memory107?.photo;
+  if(!photo&&r.images){const [first]=await pictures(r.id,uid);if(first)photo=await asURL(first)}
+  return {id:r.id,date:r.date,name:r.dishes.map(x=>x.title).join(' · '),photo:photo?.startsWith('data:image/jpeg;base64,')?photo:null}
+ }));
+ const ranked=all.filter(r=>r.wine92&&r.bottle&&Number.isInteger(r.score)&&r.score>=1&&r.score<=5).sort((a,b)=>b.score-a.score||b.date-a.date);
+ return {recent,ranking:ranked.slice(0,3).map(r=>({name:r.bottle.title,slug:r.bottle.slug,score:r.score})),dishes:rows.reduce((n,r)=>n+r.dishes.length,0),dinners:rows.filter(r=>r.memory107).length,wines:ranked.length,menus:all.filter(r=>r.menu103).length}
+}
+window.hlmJournal={overview109,open109:id=>historyView(lang(),null,id),menus,wines,draft,finish,remind,access,reconcile91,profile91,clear91,invalidate91,pending:async uid=>(await records(uid)).some(r=>r.pending)};
 const holder=document.getElementById('journal83');
 if(holder){
  const render=()=>holder.replaceChildren(access());
