@@ -963,7 +963,7 @@ function edit(root,kind,id,catalog,payload,back){
   }
   box.append(N('p',tr('Fehlt ein Ort? Lege ihn zuerst als Ort an. Für das Weingut wähle die Kategorie Weingut. Deine Verkostungsnotiz gehört in „Meine Erfahrung“. Für die Lieblingsweine zusätzlich „Empfohlen“ markieren.','Create missing places first. Give the producer the Winery category. Add tasting notes under My experience and mark recommended for favourites.','Adaugă mai întâi locurile lipsă. Alege categoria Cramă pentru producător. Scrie notele în Experiența mea și bifează recomandarea pentru favorite.')));
   const picks=[];
-  for(const [purpose,name] of [['buy',tr('Wo kaufen?','Where to buy','De unde cumpăr?')],['drink',tr('Wo trinken?','Where to drink','Unde pot degusta?')]]){
+  for(const [purpose,name] of [['buy',tr('Wo kaufen?','Where to buy','De unde cumpăr?')],['drink',tr('Wo trinken?','Where to drink','Unde pot degusta?')],['seen',tr('Hier gesehen','Spotted at','Văzut la')]]){
    const d=N('details'),head=N('summary'),q=N('input'),list=N('div');
    list.style.cssText='max-height:16rem;overflow:auto';q.type='search';q.placeholder=tr('Ort suchen','Search places','Caută locuri');q.setAttribute('aria-label',name);
    d.append(head,q,list);box.append(d);
