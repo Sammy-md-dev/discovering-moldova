@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moldaus Weinwelt · Hai la masă!</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171c22;color:#f6efe1;font:17px/1.55 system-ui}
+header{text-align:center;background:radial-gradient(ellipse at top,#2d5042,#122c26);border-bottom:1px solid #8e9959}
+header svg{color:#d5bc83}h1,h2,h3{font-family:Georgia,serif;color:#d5bc83;font-weight:400}h1{font-size:clamp(2rem,5vw,3.8rem)}h2{font-size:1.75rem}h3{margin:5px 0;font-size:1.4rem}
+header p{font:italic 1.2rem Georgia;color:#e5a5c9}main{max-width:1120px;margin:auto;padding:20px 16px 54px}
+input,select,textarea,button{font:inherit;background:#242b31;color:inherit;padding:10px 12px;border:1px solid #87934e;border-radius:7px;max-width:100%}button,summary{cursor:pointer}a,summary{color:#e1c68a}
+#sections{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}#sections button{flex:1 1 210px}#sections button[aria-pressed=true],form button{background:#702044;border-color:#d5bc83}
+#wine-tip,article{overflow-wrap:anywhere;min-width:0;background:#242b31;padding:18px;border-radius:10px;border-left:3px solid #87934e}
+#wine-tip{background:#203d32;border-color:#d5bc83}#wine-tip form{max-width:720px}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:start;gap:14px}
+#cards article img{width:100%;height:220px;object-fit:contain;background:#15191e;border-radius:7px}article p{white-space:pre-line}article a{display:inline-block;margin:4px 12px 4px 0}article small{color:#e5a5c9}#query{width:100%}footer{text-align:center;padding:24px;background:#133e36}
+@media(max-width:600px){#sections button{flex-basis:45%;font-size:15px}article{padding:12px}#dm-nav{position:static!important}}
+</style></head>
+<body><header><div id="languages"><button data-lang="de">DE</button><button data-lang="en">EN</button><button data-lang="ro">RO</button></div>
+<svg aria-hidden="true" width="56" height="56" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="5" fill="#203d32" stroke="#87934e"/><path transform="translate(4 4)" d="M12 9Q13 4 18 2M12 7Q5 9 4 2Q11 1 12 7M14 6Q21 3 21 9Q16 10 14 6M5 11a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M10 11a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M15 11a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M7.5 15.5a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M12.5 15.5a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M10 20a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M16 0l2 2-2 2-2-2z M16 28l2 2-2 2-2-2z" fill="#b33365" stroke="#d5bc83" stroke-width=".5"/></svg>
+<h1>Moldaus Weinwelt</h1><p id="motto"></p></header>
+<main><details id="wine-tip" class="suggest-preview"><summary style="cursor:pointer;color:#d5bc83;font:1.35rem Georgia">Try this wine…</summary><form style="display:grid;gap:12px;padding-top:12px"><p></p><button type="submit" disabled></button><span role="status"></span></form></details>
+<div id="sections"></div><input id="query" type="search"><h2 id="heading" aria-live="polite"></h2><div id="cards"></div>
+</main><footer>Culture grows when we share it.</footer>
+<script src="../wine-vines.js?v=62"></script><script src="../editor-pages.js"></script>
+<script>
+(()=>{
+const base='https://deetcscjutufirrstphv.supabase.co/rest/v1/',key='sb_publishable_IdujrswrREdyfbR4OK9A0Q_nEPEQoOM';
+const $=id=>document.getElementById(id),n=(tag,text='')=>{const el=document.createElement(tag);el.textContent=text;return el};
+let lang=localStorage.getItem('dm-language')||'en',data,failed=false,section=location.hash.slice(1);
+const L=(de,en,ro)=>({de,en,ro}[lang]||en);
+const norm=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const href=entry=>'../taste/#entry-'+encodeURIComponent(entry.slug);
+function link(card,name,url){const a=n('a',name);a.href=url;card.append(a)}
+async function get(path){const res=await fetch(base+path,{headers:{apikey:key}});if(!res.ok)throw Error();return res.json()}
+async function load(){
+ failed=false;render();
+ try{
+ const [entries,assign,wines,photos]=await Promise.all([get('taste_entries?select=*&published=eq.true&order=id'),get('taste_entry_categories?select=*'),get('rpc/wine_guide62').catch(()=>get('rpc/wine_guide54')),get('taste_media?select=*&published=eq.true&order=sort_order').catch(()=>[])]);
+ const records=new Map(entries.map(e=>[String(e.id),e])),places=entries.filter(e=>assign.some(x=>x.entry_id===e.id&&x.category_id==='winery'));
+ const bottles=wines.map(w=>({...w,entry:records.get(String(w.id))})).filter(w=>w.entry?.personally_tasted);
+ data={records,places,bottles,photos};
+ if(!section)section=bottles.length?'mine':'estates'
+ }catch{failed=true}
+ render()
+}
+function render(){
+ document.documentElement.lang=lang;
+ const title=L('Moldaus Weinwelt','Moldova’s Wine World','Lumea vinului moldovenesc');
+ document.title=title+' · Hai la masă!';document.querySelector('h1').textContent=title;
+ $('motto').textContent=L('Kein Sommelier. Einfach mein Geschmack.','Not a sommelier. Just my taste.','Nu sunt somelier. E pur și simplu pe gustul meu.');
+ for(const b of document.querySelectorAll('[data-lang]'))b.setAttribute('aria-pressed',String(b.dataset.lang===lang));
+ const cards=$('cards'),tabs=$('sections'),query=$('query');cards.replaceChildren();tabs.replaceChildren();
+ query.placeholder=L('Wein, Weingut oder Ort suchen','Search wine, winery or place','Caută vin, cramă sau loc');query.setAttribute('aria-label',query.placeholder);
+ if(!data){$('heading').textContent=failed?L('Weinwelt nicht erreichbar','Wine guide unavailable','Ghid indisponibil'):'…';if(failed){const retry=n('button',L('Erneut versuchen','Retry','Reîncearcă'));retry.onclick=load;cards.append(retry)}return}
+ const {records,places,bottles,photos}=data;
+ const names={mine:L('Meine Weine','My wines','Vinurile mele'),top:L('Meine Top 10','My top 10','Top 10'),favourites:L('Meine Favoriten','My favourites','Preferatele mele'),estates:L('Weingüter','Wineries','Crame'),regions:L('Weinregionen','Wine regions','Regiuni viticole'),grapes:L('Rebsorten','Grape varieties','Soiuri de struguri'),buy:L('Wo kaufen?','Where to buy','De unde cumpăr?'),drink:L('Wo trinken?','Where to drink','Unde pot degusta?')};
+ if(!Object.hasOwn(names,section))section='estates';
+ const go=k=>{section=k;query.value='';history.replaceState(null,'','#'+k);render()};
+ for(const [k,label] of Object.entries(names)){const b=n('button',label);b.setAttribute('aria-pressed',String(section===k));b.onclick=()=>go(k);tabs.append(b)}
+ const search=norm(query.value.trim());
+ function card(name,entry){
+  const c=n('article');c.append(n('h3',name));cards.append(c);
+  if(entry){
+   const src=photos.find(m=>m.entry_id===entry.id&&m.is_cover&&m.media_type==='image')?.media_url||entry.image_url;
+   if(src&&window.hlmPhoto){const img=n('img');img.alt=name;img.loading='lazy';c.prepend(img);hlmPhoto(img,src)}
+  }return c
+ }
+ const wineName=w=>[w.entry.title,w.vintage&&!w.entry.title.includes(w.vintage)&&w.vintage].filter(Boolean).join(' · ');
+ const match=(...words)=>norm(words.flat().join(' ')).includes(search);
+ const locations=(w,key)=>w.places.filter(p=>p.purpose===key).map(p=>records.get(String(p.id))).filter(Boolean);
+ const related=(c,items)=>{for(const w of items)link(c,wineName(w),href(w.entry))};
+ const details=L('Zum Eintrag','View details','Vezi detalii');
+ if(section==='regions'){
+  for(const [name,info] of [
+   ['Codru',L('Im Zentrum der Republik Moldau, zwischen bewaldeten Hügeln. Hier liegt auch Cojușna.','Central Moldova, among wooded hills. Cojușna is here too.','În centrul Republicii Moldova, între dealuri împădurite. Aici se află și Cojușna.')],
+   ['Ștefan Vodă',L('Im Südosten, bekannt für Rotweine und die Rebsorte Rară Neagră.','In the southeast, known for reds and Rară Neagră.','În sud-est, cunoscută pentru vinurile roșii și soiul Rară Neagră.')],
+   ['Valul lui Traian',L('Im Südwesten. Der Name erinnert an die alten Trajanswälle.','In the southwest, named after the ancient earthworks known as Trajan’s Walls.','În sud-vest. Numele amintește de vechile valuri ale lui Traian.')]
+  ])if(match(name,info)){const c=card(name);c.append(n('p',info));link(c,'Wine of Moldova ↗','https://wineofmoldova.com/en/visit-moldovan-wine-regions/')}
+ }else if(section==='grapes'){
+  const localGrapes=new Map([
+   ['Fetească Albă',L('Weiße Rebsorte. Ihre Weine erinnern oft an Akazienblüten und grünen Apfel.','A white grape whose wines often recall acacia blossoms and green apples.','Soi alb. Vinurile sale pot aminti de flori de salcâm și mere verzi.')],
+   ['Rară Neagră',L('In Rumänien ist diese rote Rebsorte auch als Băbească Neagră bekannt.','In Romania this red grape is also known as Băbească Neagră.','În România, acest soi roșu este cunoscut și sub numele de Băbească Neagră.')],
+   ['Viorica',L('Eine aromatische weiße Rebsorte aus der Republik Moldau. Zu ihren Eltern zählt die rote Rebsorte Aleatico.','An aromatic white grape from Moldova. One of its parents is the red grape Aleatico.','Soi alb aromat din Republica Moldova. Unul dintre părinții săi este soiul roșu Aleatico.')]
+  ]);
+  const groups=new Map([...localGrapes.keys()].map(k=>[k,new Set()]));
+  for(const w of bottles)for(const part of (w.grapes||'').split(/[·,;+/]/)){
+   const grape=part.replace(/\d+(?:[.,]\d+)?\s*%/g,'').trim();if(!grape)continue;
+   if(!groups.has(grape))groups.set(grape,new Set());groups.get(grape).add(w)
+  }
+  for(const [g,set] of groups)if(match(g,[...set].map(wineName))){const c=card(g);if(localGrapes.has(g)){c.append(n('p',localGrapes.get(g)));link(c,'Wine of Moldova ↗','https://wineofmoldova.com/en/local-grape-varieties-in-moldova/');c.append(n('br'))}related(c,set)}
+ }else if(['estates','buy','drink'].includes(section)){
+  const key=section==='estates'?'winery':section;
+  for(const p of (key==='winery'?places:[...records.values()]).slice().sort((a,b)=>a.title.localeCompare(b.title,lang))){
+   const items=bottles.filter(w=>locations(w,key).includes(p)),seen=key==='drink'?bottles.filter(w=>locations(w,'seen').includes(p)&&!items.includes(w)):[];
+   if(key!=='winery'&&!items.length&&!seen.length)continue;
+   if(!match(p.title,p.address,[...items,...seen].map(wineName)))continue;
+   const c=card(p.title,p);if(p.address)c.append(n('p',p.address));
+   const h=p.winery_history61;if(h?.[lang]){const d=n('details');d.append(n('summary',L('Geschichte','History','Istorie')),n('p',h[lang]));if(/^https:\/\//.test(h.source))link(d,L('Quelle','Source','Sursa'),h.source);c.append(d)}
+   else if(p['description_'+lang])c.append(n('p',p['description_'+lang]));
+   if(items.length){c.append(n('h4',names[section]===names.estates?names.mine:names[section]));related(c,items)}
+   if(seen.length){c.append(n('h4',L('Hier gesehen · Ausschank unbestätigt','Spotted here · serving unconfirmed','Văzut aici · servire neconfirmată')));related(c,seen)}
+   c.append(n('br'));link(c,details,href(p))
+  }
+ }else{
+  let list=bottles.slice();
+  if(section==='favourites')list=list.filter(w=>w.rating?.favourite);
+  if(section==='top')list=list.filter(w=>w.rating?.score).sort((a,b)=>b.rating.score-a.rating.score||wineName(a).localeCompare(wineName(b),lang)).slice(0,10);
+  let rank=0,last;
+  list.forEach((w,i)=>{
+   if(last!==w.rating?.score){last=w.rating?.score;rank=i+1}
+   const e=w.entry;
+   if(!match(wineName(w),w.grapes,w.places.map(p=>records.get(String(p.id))?.title)))return;
+   const c=card((section==='top'?rank+'. ':'')+wineName(w),e);
+   if(w.grapes)c.append(n('small',w.grapes));
+   if(e['description_'+lang])c.append(n('p',e['description_'+lang]));
+   if(w.rating&&window.vines62)c.append(vines62(lang).panel(w.rating,false));
+   if(e['experience_'+lang])c.append(n('p',e['experience_'+lang]));
+   for(const [k,title] of [['winery',names.estates],['buy',names.buy],['drink',names.drink],['seen',L('Hier gesehen','Spotted at','Văzut la')]]){
+    const group=locations(w,k);if(group.length){c.append(n('h4',title));for(const p of group)link(c,p.title,href(p))}
+   }
+   c.append(n('p'));link(c,L('Zum Wein','View wine','Vezi vinul'),href(e))
+  })
+ }
+ $('heading').textContent=names[section]+' · '+cards.children.length;
+ if(!cards.children.length){
+  cards.append(n('p',search?L('Keine Treffer.','No matches.','Niciun rezultat.'):L('Hier gibt es noch keine veröffentlichten Einträge.','Nothing published here yet.','Încă nu sunt intrări publicate aici.')));
+  const b=n('button',names.estates);b.onclick=()=>go('estates');cards.append(b)
+ }
+}
+$('query').oninput=render;for(const b of document.querySelectorAll('[data-lang]'))b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem('dm-language',lang);render()};
+load()
+})();
+</script>
+<script defer src="../community-read.js?v=63"></script><script defer src="../community-write.js?v=63"></script></body></html>
