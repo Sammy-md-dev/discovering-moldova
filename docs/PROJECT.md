@@ -1,9 +1,17 @@
 # Discovering Moldova – One Recipe at a Time
 
 Owner: Matthias Knaus. Community: Hai la masă! Motto: Culture grows when we share it.
-Repository: Sammy-md-dev/discovering-moldova. Public site: https://sammy-md-dev.github.io/discovering-moldova/
+Repository: Sammy-md-dev/discovering-moldova. Public site: https://hailamasa.md/
 
-## Status
+## Aktueller Stand · 28.12.2026
+
+[Projektübersicht, Bestand, Abnahme und Fahrplan](ROADMAP.md) · [Öffentliche Funktionsübersicht](https://hailamasa.md/features/)
+
+Der Funktionsstand reicht bis 114. Dinner-Push wurde auf einem iPhone empfangen. Beim redaktionellen Versand stehen Worker-Abgleich und Gerätetest aus. Die Datenbankfunktionen von 114 sind bereits vorhanden. Ruhezeiten und Wochenrückblick sind geplant.
+
+Die folgenden Einträge dokumentieren die Entwicklung chronologisch. Frühere Aufgabenlisten und Installationshinweise beschreiben den jeweils damaligen Stand. Für die aktuelle Reihenfolge gilt der [Fahrplan](ROADMAP.md#fahrplan).
+
+## Historischer Ausgangsstand
 - Public main branch, write access verified. Initial landing page committed (c5392b4ab3e120811d380dc339e58ae84cd606bd).
 - GitHub Pages branch main/root configured according to owner; live availability not yet verified.
 - Separate Supabase project created according to owner; URL https://deetcscjutufirrstphv.supabase.co. Publishable key supplied in conversation; no database password or service key belongs in Git.
