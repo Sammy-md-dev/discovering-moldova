@@ -523,3 +523,13 @@ In der Gastgeberansicht steht die Kochhilfe bei jeder Zusage neben dem Gastnamen
 ## 099 · Meine Dinner
 
 Termin, Ort, Menü und Wein stehen über vier Kennzahlen. Die Kochhilfe zählt nur zugesagte Gäste. Pro Gast bleiben Antwort und Hinweise sichtbar. Versand und Linkverwaltung lassen sich aufklappen. Die Kontoübernahme liegt unter Konto & Hinweise. Keine SQL-Änderung.
+
+## 100 · Co-Host
+
+Nach 095 das Skript docs/sql/100-cohost.sql ausführen. Die Migration ersetzt vier Funktionsdefinitionen aus 095. Das ältere Skript danach nicht separat wiederholen. Erwartetes Ergebnis dinner_team100_rpc(text,uuid,jsonb), false, false.
+
+Meine Dinner → Kommend → Co-Host einladen. Eine Einladung je Dinner per E-Mail an ein bereits bestätigtes Konto. Die Einladung ist an dessen Benutzer-ID gebunden. Kein Verzeichnis und keine Auskunft, ob die Adresse registriert ist. Die Verwaltungsrechte beginnen erst nach Annahme im Bereich Erhalten mit einem öffentlichen Namen für die Einladung. Mitkochen allein ändert keine Berechtigung. Co-Host als zusätzliche Person einplanen, keinen zusätzlichen Gastplatz für dieselbe Person vergeben.
+
+Beide verwalten Gästelinks, Antworten einsehen, Termin, Treffpunkt, Text, Menü und Wein bearbeiten. Änderungen gehen erst mit „Dinner speichern“ an den Server. Gäste über Änderungen selbst informieren. Einkaufszeilen (✓), Übernahme aus der lokalen Liste und Aufgaben sind ein separater privater Plan je Dinner. „Plan speichern“ für den Abgleich drücken. Keine automatische Rückübertragung in persönliche Listen. Das gemeinsame Kochen auf zwei Geräten nutzt weiter die bestehende separate Team-Sitzung. Persönliche App-Sprache bleibt erhalten. Bei konkurrierenden Planänderungen gewinnt der erste gespeicherte Stand.
+
+Nur der Eigentümer kann löschen und Freigaben widerrufen. Co-Hosts können aussteigen. Ein Widerruf sperrt den Verwaltungszugriff, lässt kopierte Gastlinks gültig. „Link erneuern“ verwirft auch die bisherige Antwort. Datenzugriff endet 14 Tage nach dem Dinner. Für einen Live-Test zwei eigene bestätigte Konten nutzen, Annahme, Gastantwort, optionale Benachrichtigungen, gemeinsamen Plan und Widerruf prüfen.

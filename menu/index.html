@@ -27,7 +27,7 @@ if(new URLSearchParams(location.search).has('dinner')){
  localStorage.setItem('hlm-cooking-76',JSON.stringify({...JSON.parse(localStorage.getItem('hlm-cooking-76')||'{}'),date,time:hour}));
  localStorage.setItem('hlm-guests',String(d.people))}
 }
-</script><script src="schedule.js?v=82"></script><script>(()=>{const k=dmKitchen,{n,t,loc}=k;let c,selected=new Map(),modules=new Map(),optional=false;const root=document.getElementById('planner');const key='hlm-basket-v1',marked=new Set(),previousAmounts=new Map();
+</script><script src="schedule.js?v=82"></script><script>(()=>{const k=dmKitchen,{n,t,loc}=k;let c,incoming,selected=new Map(),modules=new Map(),optional=false;const root=document.getElementById('planner');const key='hlm-basket-v1',marked=new Set(),previousAmounts=new Map();
 function saved(){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
 const itemKey=r=>JSON.stringify([r.ingredient_id,r.unit,r.quantity==null]);
 function shopping(rows){
@@ -81,10 +81,11 @@ for(const r of choices){const line=n('div'),l=n('label'),b=n('input');b.type='ch
 const sides=active.filter(m=>modules.has(m.id)&&!choices.some(r=>r.slug===m.slug&&selected.has(r.id))).map(m=>({...m,count:modules.get(m.id)}));
 if(window.hlmMenuTime)root.append(hlmMenuTime(c,selected,sides));
 const invite=n('button',t('Gäste einladen','Invite guests','Invită oaspeți'));invite.id='invite81';
+if(incoming?.edit100)invite.textContent=t('Zurück zum Dinner mit diesem Menü','Return to dinner with this menu','Înapoi la cină cu acest meniu');
 invite.onclick=()=>{
  const date=new Date(document.getElementById('serve-date').value+'T'+document.getElementById('serve-time').value);
  if(!(date>Date.now()))return alert(t('Bitte wähle einen zukünftigen Termin.','Choose a future date.','Alege o dată viitoare.'));
- sessionStorage.setItem('hlm-draft81',JSON.stringify({date:date.toISOString(),people:people(),ids:[...selected.keys()],sides:sides.map(x=>x.id),optional,menu:[...choices.filter(r=>selected.has(r.id)).map(r=>r.title),...sides.map(m=>loc(m,'name'))]}));
+ sessionStorage.setItem(incoming?.edit100?'menu100':'hlm-draft81',JSON.stringify({...incoming?.edit100,date:date.toISOString(),people:people(),ids:[...selected.keys()],sides:sides.map(x=>x.id),optional,menu:[...choices.filter(r=>selected.has(r.id)).map(r=>r.title),...sides.map(m=>loc(m,'name'))]}));
  location.href='dinner.html'
 };root.append(invite);
 if(choices.some(r=>selected.has(r.id)&&r.slug==='sarmale')){
@@ -92,7 +93,7 @@ if(choices.some(r=>selected.has(r.id)&&r.slug==='sarmale')){
  wine.href='../taste/#entry-chateau-cojusna-enigma-2012';root.append(wine)
 }
 root.append(n('h2',t('4. Gemeinsame Einkaufsliste','4. Combined shopping list','4. Lista comună de cumpărături')),n('p',t('Gleiche Zutaten und Einheiten werden addiert. Alternative Geschäfte stehen in Klammern.','Matching ingredients and units are added. Alternative shops are in parentheses.','Ingredientele și unitățile identice se adună. Magazinele alternative sunt în paranteze.')),shopping(rows.filter(r=>optional||!r.optional)));if(window.bringRecipe){const imports=n('details');imports.className='bring-menu';for(const [id,count] of selected){const r=choices.find(x=>x.id===id);if(r){const part=bringRecipe(r.slug,count,k.lang(),r.title);if(part.childElementCount)imports.append(part)}}if(imports.childElementCount){const head=n('summary');hlmAppButton(head,'bring');const arrow=n('span','⌄');arrow.style.cssText='margin-left:auto;color:#d5bc83';head.append('Bring!',arrow);imports.ontoggle=()=>arrow.textContent=imports.open?'⌃':'⌄';imports.prepend(head,n('p',t('Jedes Rezept einzeln importieren. Inklusive abgehakter und optionaler Zutaten, ohne zusätzliche Beilagen.','Import one recipe at a time. Including checked and optional items but excluding extra sides.','Importă fiecare rețetă separat. Inclusiv ingredientele bifate și opționale, fără garnituri suplimentare.')));root.lastElementChild.append(imports)}}}document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{localStorage.setItem('dm-language',b.dataset.lang);render()});render();k.catalog().then(data=>{c=data;const slug=new URLSearchParams(location.search).get('recipe'),r=c.recipes.find(x=>x.slug===slug&&x.base_servings);const plan=saved();
-const incoming=new URLSearchParams(location.search).has('dinner')&&JSON.parse(sessionStorage.getItem('hlm-apply81')||'null');
+incoming=new URLSearchParams(location.search).has('dinner')&&JSON.parse(sessionStorage.getItem('hlm-apply81')||'null');
 if(incoming){
  for(const x of c.recipes)if(x.base_servings&&incoming.ids.includes(x.id))selected.set(x.id,incoming.people);
  for(const x of c.components)if(incoming.sides.includes(x.id))modules.set(x.id,incoming.people);
