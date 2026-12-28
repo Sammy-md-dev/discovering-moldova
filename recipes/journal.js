@@ -158,6 +158,10 @@ function historyView(l=lang(),highlight){
      const details=n('details');details.append(n('summary',t('Fotos','Photos','Fotografii')+' · '+r.images));card.append(details);
      details.ontoggle=async()=>{if(details.open&&details.children.length===1)try{const blobs=await pictures(r.id);if(details.isConnected)for(const b of blobs)details.append(image(b))}catch{status.textContent=failure(t)}}
     }
+    if(window.hlmShare)card.append(hlmShare.control(async()=>{
+     const items=r.dishes.map(x=>({title:x.title,url:hlmShare.recipe(x.slug)}));
+     return {items,privateEntry:true,photos:r.images?await pictures(r.id).catch(()=>[]):[]}
+    },l));
     card.append(button(t('Bearbeiten','Edit','Editează'),async()=>{try{edit(r,l,await pictures(r.id),render)}catch{status.textContent=failure(t)}}),
      button(t('Löschen','Delete','Șterge'),async()=>{
       if(!confirm(t('Eintrag samt Fotos löschen?','Delete entry and photos?','Ștergi însemnarea și fotografiile?')))return;

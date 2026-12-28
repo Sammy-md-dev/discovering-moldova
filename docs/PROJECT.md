@@ -418,3 +418,15 @@ Im Teammodus wählt jedes Gerät Deutsch, Englisch oder Rumänisch. Die Auswahl 
 ## 84 · Funktionsübersicht
 
 Der gemeinsame Footer in community-read.js verlinkt [die Übersicht](../features/index.html) vor dem Impressum. Die Seite erklärt die Funktionen in DE, EN und RO und verlinkt die jeweiligen Bereiche. Sie öffnet das lokale Tagebuch direkt. App Store, TestFlight und lokale Geräteverbindungen sind keine veröffentlichten Funktionen dieser PWA.
+
+
+## 85 · Gerichte und Einträge teilen
+
+In der Rezeptübersicht auf ↗ tippen oder beim Kochmodus, im Tagebuch, in der Weinwelt und bei „Moldau genießen“ auf **Teilen**. Die Vorschau zeigt den öffentlichen Link und eine lokal erzeugte JPEG-Karte (1080 × 1350). Der QR-Code führt zum öffentlichen Ziel. Bei nicht ladbarem Bild bleibt die Textkarte verfügbar.
+
+- WhatsApp öffnet den Nachrichtentext mit Titel, optionaler neuer Bildunterschrift und Link. Facebook bekommt über die Linkfreigabe nur die öffentliche URL. Die Plattform bestimmt die Linkvorschau.
+- Für Instagram und andere Apps **Bild teilen** wählen und die Ziel-App im Systemmenü auswählen. Falls die App dort fehlt, das Bild speichern und in der App auswählen. **Text & Link kopieren** übernimmt die Bildunterschrift getrennt.
+- Bei einem Menü im Tagebuch zuerst das Gericht wählen. Fotos sind standardmäßig abgewählt. Die Fotovorschau ist zugeschnitten. Das Original bleibt unverändert. Namen, persönliche Bewertungen, Notizen, Zeiten, Wein und Sitzungslinks werden nicht automatisch übernommen. Vor dem Senden Bild und neuen Text prüfen.
+- share.js lädt den vorhandenen QR-Generator bei Bedarf. Keine externen Social-Media-SDKs, keine SQL-Änderung und keine automatische Veröffentlichung. Ziel-Apps werden erst über die jeweilige Benutzeraktion aufgerufen.
+
+Test auf einem Smartphone mit installierten Apps: Rezept teilen, WhatsApp-Text und Facebook-Ziel kontrollieren, Bild in Instagram öffnen, einen Entwurf ohne Versand abbrechen. Im Tagebuch ein Bild wählen, wieder abwählen und die Vorschau kontrollieren.

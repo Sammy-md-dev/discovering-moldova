@@ -162,7 +162,13 @@ function recipeButtons(get){
   if(document.querySelector('article[data-base]'))document.querySelectorAll('[data-lang]').forEach(x=>x.addEventListener('click',()=>setTimeout(update,0)))
  }
  if(window.hlmJournal){
-  const holder=n('div'),refresh=()=>holder.replaceChildren(hlmJournal.access());
+  const holder=n('div'),refresh=()=>{
+   holder.replaceChildren(hlmJournal.access());
+   if(window.hlmShare)holder.append(hlmShare.control(()=>{
+    const {slug,title}=get(),img=document.querySelector('#recipe47 img, #personal-story img, main > img, main figure img, article figure img, figure img');
+    return {items:[{title,url:hlmShare.recipe(slug),img:img?.currentSrc||img?.src}]}
+   }))
+  };
   refresh();wrap.append(holder);
   if(document.querySelector('article[data-base]'))for(const x of document.querySelectorAll('[data-lang]'))x.addEventListener('click',()=>setTimeout(refresh,0))
  }
