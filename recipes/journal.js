@@ -29,7 +29,7 @@ async function run(fn,write=false,uid=owner()){
  })
 }
 const records=uid=>run(a=>a.getAll(),false,uid);
-const entries=async(uid=owner())=>(await records(uid)).filter(r=>r.id!=='@profile'&&!r.removed).sort((a,b)=>b.date-a.date);
+const entries=async(uid=owner())=>(await records(uid)).filter(r=>r.id!=='@profile'&&!r.wine92&&!r.removed).sort((a,b)=>b.date-a.date);
 const pictures=(id,uid=owner())=>run((a,p)=>p.get(id),false,uid).then(x=>x||[]);
 const changed=()=>window.dispatchEvent(new Event('masa-change'));
 async function saveRow(data,photos,uid){
@@ -91,7 +91,7 @@ async function reconcile91(uid,token,rest){
  }
  guard();
  document.querySelectorAll('dialog.j83[open]').forEach(d=>d.dispatchEvent(new Event('synced91')));
- await profile91(uid)
+ window.dispatchEvent(new Event('journal91'));await profile91(uid)
 }
 async function clear91(uid){
  if(uid)await run((a,p)=>{a.clear();p.clear()},true,uid)
@@ -99,7 +99,7 @@ async function clear91(uid){
 async function profile91(uid,force=false){
  const host=document.getElementById('profile91');if(!host)return;
  if(!uid||owner()!==uid){if(!owner())host.replaceChildren();return}
- const [current,guest]=await Promise.all([run(a=>a.get('@profile'),false,uid),entries('')]);
+ const [current,guest]=await Promise.all([run(a=>a.get('@profile'),false,uid),records('')]);
  if(owner()!==uid||(!force&&host.querySelector('details[open]')))return;
  const t=tr(lang()),data=current&&!current.removed?current:{};
  const section=n('details'),head=n('summary'),form=n('form'),name=n('input'),locale=n('select'),file=n('input'),avatar=n('img'),status=n('p');
@@ -132,10 +132,10 @@ async function profile91(uid,force=false){
  section.append(head,n('p',t('Nur für dich sichtbar.','Only visible to you.','Vizibil doar pentru tine.')),form,status);
  const imported=new Set((await records(uid)).map(r=>r.id));
  if(owner()!==uid)return;
- const remaining=guest.filter(r=>!imported.has(r.id));
+ const remaining=guest.filter(r=>r.id!=='@profile'&&!r.removed&&!imported.has(r.id));
  if(remaining.length){
-  const copy=button(t('Gasttagebuch kopieren','Copy guest journal','Copiază jurnalul local')+' · '+remaining.length,async()=>{
-   if(!confirm(t('Lokale Einträge mit Fotos in dein Konto kopieren? Das Original bleibt auf diesem Gerät.','Copy guest entries and photos to your account? Originals stay on this device.','Copiezi în cont însemnările locale și pozele? Originalele rămân aici.')))return;
+  const copy=button(t('Gastdaten kopieren','Copy guest data','Copiază datele locale')+' · '+remaining.length,async()=>{
+   if(!confirm(t('Lokale Tagebucheinträge, Fotos und Weinbewertungen in dein Konto kopieren? Das Original bleibt auf diesem Gerät.','Copy guest journal entries, photos and wine ratings to your account? Originals stay on this device.','Copiezi în cont însemnările locale, pozele și evaluările de vin? Originalele rămân aici.')))return;
    copy.disabled=true;
    try{
     for(const entry of remaining){
@@ -155,6 +155,7 @@ async function profile91(uid,force=false){
 }
 window.addEventListener('storage',e=>{if(e.key==='masa-session89'||!e.key)invalidate91()});
 function invalidate91(){
+ window.dispatchEvent(new Event('journal91'));
  document.querySelectorAll('dialog.j83').forEach(d=>{if(d.dataset.uid!==owner())d.close()});
  document.querySelectorAll('.hint83').forEach(x=>x.remove());
  const host=document.getElementById('profile91');if(host&&host.dataset.uid!==owner())host.replaceChildren()
@@ -333,7 +334,15 @@ async function finish(entry,l=lang()){
  }catch{}
  edit(entry,l)
 }
-window.hlmJournal={draft,finish,remind,access,reconcile91,profile91,clear91,invalidate91,pending:async uid=>(await records(uid)).some(r=>r.pending)};
+const wines={
+ list:async uid=>(await records(uid)).filter(r=>r.wine92&&!r.removed),
+ save:async(row,uid,remove)=>{
+  if(uid!==owner()||!row.id.startsWith('wine92-'))throw Error('account changed');
+  if(remove&&!uid)await run((a,p)=>{a.delete(row.id);p.delete(row.id)},true,'');
+  else await saveRow(remove?{id:row.id,removed:true}:row,[],uid)
+ }
+};
+window.hlmJournal={wines,draft,finish,remind,access,reconcile91,profile91,clear91,invalidate91,pending:async uid=>(await records(uid)).some(r=>r.pending)};
 const holder=document.getElementById('journal83');
 if(holder){
  const render=()=>holder.replaceChildren(access());
