@@ -13,7 +13,7 @@ function ingredient(row){
  const i=ingredients.find(x=>x.id===row.ingredient_id);
  if(!i?.name_de)throw Error('Missing ingredient '+row.ingredient_id);
  const number=x=>String(x).replace('.',',');
- const quantity=row.quantity==null?'':number(row.quantity)+(row.quantity_max?'–'+number(row.quantity_max):'');
+ const quantity=row.quantity==null?'':number(row.quantity_max??row.quantity);
  return [quantity,units[row.unit]??row.unit,i.name_de,row.note_de==='Größe L'?'(Größe L)':'',row.optional?'(optional)':''].filter(Boolean).join(' ')
 }
 const manifest={};
