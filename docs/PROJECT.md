@@ -463,3 +463,9 @@ Testablauf auf dem Smartphone: Rezept markieren, Detailseite öffnen, Wein in be
 Nur Favoriten werden synchronisiert. Die Gaststerne werden bei erfolgreicher Anmeldung pro Eintrag in den Kontobereich verschoben. Ausstehende lokale Änderungen werden bei Rückkehr, Verbindungsaufbau oder manuellem Abgleich erneut gesendet. Pro Eintrag gilt die letzte erfolgreiche Änderung. Lokale Einstellungen, Kochtagebuch, Dinner und öffentliche Weinbewertung sind unabhängig. Apple ist noch nicht angebunden.
 
 Technik: auth-sdk.js aus @supabase/auth-js 2.121.0 mit esbuild 0.28.2, Einstieg import {AuthClient} from "@supabase/auth-js"; window.MasaAuthClient=AuthClient; Optionen --bundle --platform=browser --minify. Lizenztexte neben dem Bundle. PKCE und separater storageKey masa-session89. Anfragen mit Rückgabecode aus dem Service-Worker-Cache ausgeschlossen. Private Tabelle mit RLS, kein Service-Schlüssel im Frontend.
+
+## 90 · E-Mail-Vorlagen für Masa mea
+
+Unter https://hailamasa.md/docs/email/index.html die Vorlage „Confirm sign up“ oder „Magic link or OTP“ auswählen. Betreff und HTML getrennt in die entsprechende Supabase-Vorlage übernehmen. Die Vorschau zeigt einen Beispielcode und inaktive Links. Der Kopierbutton verwendet die Originalvorlagen in docs/email/*.html.txt mit {{ .ConfirmationURL }} und {{ .Token }}. Die Vorlagen enthalten alle drei Sprachen. Nur die erste Mail enthält die Kurzbiografie. Die goldene Traube stammt aus der Wein-Navigation. Das App-Icon und die Traube werden per HTTPS geladen. Der Code bleibt auch bei blockierten Bildern lesbar.
+
+Versand über Resend laut Betreiber eingerichtet. Vorlagen direkt in Supabase speichern und separat mit einer neuen und einer bestehenden Adresse prüfen. Für die installierte PWA den Code verwenden. Ein Versandtest ist noch ausständig.

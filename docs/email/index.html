@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Hai la masă! · E-Mail-Vorlagen</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11171b;color:#f5efdf;font:16px/1.5 system-ui}main{max-width:740px;margin:auto;padding:16px}h1{color:#e5ca86;font:30px Georgia,serif}button,a{color:#fff4db}button{background:#1d4037;border:1px solid #bca572;border-radius:8px;padding:11px;font:600 16px system-ui;cursor:pointer;margin:4px 4px 4px 0}button[aria-pressed=true]{background:#762447}small{display:block;color:#ecd1dd}iframe{display:block;width:100%;height:1640px;border:none}textarea{width:100%;height:12em;font-size:16px;background:#232931;color:#fff4db}#result{color:#e5ca86;min-height:1.6em}
+</style></head>
+<body><main>
+<h1>Hai la masă! · E-Mail-Vorlagen</h1>
+<button id="first" aria-pressed="true">Confirm sign up</button><button id="next" aria-pressed="false">Magic link or OTP</button>
+<p>In Supabase unter <a href="https://supabase.com/dashboard/project/deetcscjutufirrstphv/auth/templates">Authentication → Email Templates</a> die gleichnamige Vorlage öffnen. Betreff und HTML getrennt einfügen und speichern.</p>
+<small>Betreff</small><div id="subject"></div>
+<button id="subjectCopy">Betreff kopieren</button><button disabled id="bodyCopy">HTML kopieren</button>
+<div id="result" role="status"></div>
+<details><summary>HTML zum manuellen Kopieren</summary><textarea aria-label="HTML" readonly></textarea></details>
+<p>Vorschau mit Beispielcode und inaktivem Link. Beim Kopieren bleiben die Supabase-Platzhalter erhalten.</p>
+<iframe sandbox title="E-Mail-Vorschau"></iframe>
+</main><script>
+const el=s=>document.querySelector(s), area=el('textarea'), frame=el('iframe');
+let request=0;
+async function show(first){
+ const id=++request;
+ el('#first').setAttribute('aria-pressed',String(first));el('#next').setAttribute('aria-pressed',String(!first));
+ el('#subject').textContent='Hai la masă! · '+(first?'E-Mail bestätigen · Confirmă adresa · Confirm email':'Anmeldung · Autentificare · Sign in');
+ el('#bodyCopy').disabled=true;area.value='';frame.srcdoc='';el('#result').textContent='';
+ try{
+ const res=await fetch((first?'confirm-signup':'magic-link')+'.html.txt',{cache:'no-store'});
+ const html=await res.text();if(id!==request)return;
+ if(!res.ok||!html.includes('{{ .Token }}')||!html.includes('{{ .ConfirmationURL }}'))throw Error();
+ area.value=html;el('#bodyCopy').disabled=false;
+ frame.srcdoc=html.replaceAll(/href="https:[^"]+"/g,'aria-disabled="true"').replace('{{ .Token }}','123456').replace('href="{{ .ConfirmationURL }}"','aria-disabled="true"')
+ }catch{if(id===request)el('#result').textContent='Vorlage konnte nicht geladen werden.'}
+}
+async function copy(body){
+ try{await navigator.clipboard.writeText(body?area.value:el('#subject').textContent);el('#result').textContent=body?'HTML kopiert.':'Betreff kopiert.'}
+ catch{if(body){el('details').open=true;area.focus();area.select()}el('#result').textContent='Bitte manuell kopieren.'}
+}
+el('#first').onclick=()=>show(true);el('#next').onclick=()=>show(false);el('#bodyCopy').onclick=()=>copy(true);el('#subjectCopy').onclick=()=>copy(false);show(true)
+</script></body></html>

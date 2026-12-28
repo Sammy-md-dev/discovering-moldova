@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Hai la masă! · Willkommen · Bun venit · Welcome</title>
+</head>
+<body style="margin:0;padding:0;background:#11171b;font-family:Arial,sans-serif;color:#fff4db">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Hai la masă! · Willkommen · Bun venit · Welcome · Masa mea</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#11171b"><tr><td align="center" style="padding:18px 10px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#191e24" style="width:100%;max-width:520px;border:1px solid #9a885d;border-radius:16px">
+<tr><td align="center" bgcolor="#123c38" style="padding:22px 10px 16px;border-radius:15px 15px 0 0;border-bottom:1px solid #9a885d">
+<img src="https://hailamasa.md/icon-192.png" width="76" height="76" alt="" style="display:block;border:0;border-radius:16px">
+<p style="margin:10px 0 5px;color:#eed491;font:bold 30px Georgia,serif">Hai la masă!</p>
+<span style="color:#e5ca86">◇ &nbsp; <span style="color:#ed9aba">◆</span> &nbsp; ◇ &nbsp; <span style="color:#ed9aba">◆</span> &nbsp; ◇</span>
+</td></tr>
+<tr><td align="center" style="padding:20px 16px 14px">
+<h1 style="margin:0 0 6px;font:italic 29px Georgia,serif;color:#f0b3ce">Masa mea</h1>
+<p style="font:600 15px/1.5 Arial,sans-serif;color:#fff4db;margin:0 0 18px">Willkommen · Bun venit · Welcome</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#24302f" style="border:1px solid #8e815c;border-radius:10px;padding:13px 3px;color:#fff4db">
+<div style="font:14px/1.5 Arial,sans-serif;color:#dedbce">Einmalcode · Cod unic · One-time code</div>
+<div dir="ltr" style="font:bold 27px/1.5 'Courier New',monospace;letter-spacing:3px;color:#f2d794;white-space:nowrap">{{ .Token }}</div>
+</td></tr></table>
+<p style="margin:10px 0;color:#d9cdb5;font:14px Arial,sans-serif">oder · sau · or</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#762447" style="border-radius:9px;border:1px solid #e5ca86">
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 29px;font:bold 18px Arial,sans-serif;text-decoration:none;color:#fff8e9">Masa mea &nbsp; →</a>
+</td></tr></table>
+</td></tr>
+<tr><td style="padding:6px 21px 10px">
+<p lang="de" style="margin:0 0 10px;color:#f3efe6;font:16px/1.45 Arial,sans-serif">Bestätige deine E-Mail mit dem Code in der App oder mit dem Button im selben Browser.</p>
+<p lang="ro" style="margin:0 0 10px;color:#f3efe6;font:16px/1.45 Arial,sans-serif">Confirmă adresa de e-mail cu codul în aplicație sau cu butonul în același browser.</p>
+<p lang="en" style="margin:0 0 10px;color:#f3efe6;font:16px/1.45 Arial,sans-serif">Confirm your email with the code in the app or the button in the same browser.</p>
+</td></tr>
+<tr><td bgcolor="#12332f" style="border-radius:0 0 15px 15px;padding:15px 21px 8px;border-top:1px solid #776e50">
+<p lang="de" style="margin:0 0 10px;font:13px/1.4 Arial,sans-serif;color:#d5dfd9">Nicht angefordert? Ignoriere diese E-Mail. Gib den Code niemals weiter.</p>
+<p lang="ro" style="margin:0 0 10px;font:13px/1.4 Arial,sans-serif;color:#d5dfd9">Nu ai solicitat acest mesaj? Ignoră-l. Nu transmite codul nimănui.</p>
+<p lang="en" style="margin:0 0 10px;font:13px/1.4 Arial,sans-serif;color:#d5dfd9">Didn’t request this? Ignore this email. Never share your code.</p>
+<div style="text-align:center;border-top:1px solid #776e50;margin-top:16px;padding-top:16px">
+<img src="https://hailamasa.md/docs/email/grapes.png" alt="" width="42" height="42" style="display:block;margin:0 auto 7px">
+<p style="color:#e5ca86;font:italic 22px Georgia,serif;margin:4px 0 12px">Matthias Knaus</p>
+<p lang="de" style="color:#f5efdf;font:14px/1.45 Arial,sans-serif;margin:8px 0">Ich bin Matthias, Lehrer aus Österreich. In Chișinău entdecke ich Moldau mit jedem Rezept und jedem Glas Wein ein Stück mehr.</p>
+<p lang="ro" style="color:#f5efdf;font:14px/1.45 Arial,sans-serif;margin:8px 0">Sunt Matthias, profesor din Austria. La Chișinău descopăr Moldova cu fiecare rețetă și fiecare pahar de vin.</p>
+<p lang="en" style="color:#f5efdf;font:14px/1.45 Arial,sans-serif;margin:8px 0">I’m Matthias, an Austrian teacher in Chișinău. I’m discovering Moldova one recipe and one glass of wine at a time.</p>
+<p style="margin:14px 0 9px;font:14px/1.6 Arial,sans-serif"><a style="color:#f2c2d5" href="https://hailamasa.md/about/index.html">Über mich · Despre mine · Meet me</a><br>
+<a style="color:#e5ca86" href="https://hailamasa.md/wine/index.html">Weine · Vinuri · Wines</a></p>
+</div>
+<p lang="en" style="text-align:center;margin:15px 0 10px;color:#e5ca86;font:italic 16px Georgia,serif">Culture grows when we share it.</p>
+</td></tr></table>
+</td></tr></table>
+</body></html>
