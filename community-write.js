@@ -7,7 +7,7 @@ function choice96(button){
 }
 async function submit96(path,body,choice,isTip=false){
  if(!choice?.checked){
-  if(!isTip&&member){
+  if(member){
    const s=identity96();if(s?.user?.id!==member||s.expires_at<Date.now()/1000)throw Error('Masa mea · Login');
    return api(path,'POST',body,true,s.access_token,false)
   }
@@ -47,7 +47,7 @@ const testMode=new URLSearchParams(location.search).has('community-test');if(!do
   const text=[get('producer')&&tr('Winery','Weingut','Cramă')+' · '+get('producer'),get('vintage')&&tr('Vintage','Jahrgang','Anul recoltei')+' · '+get('vintage'),get('why')].filter(Boolean).join('\n');
   const body={p_title:'[Wine] '+get('wine'),p_category_id:'wine',p_address:get('where')||null,p_website_url:null,p_place_contact:null,p_recommendation:text||null,p_display_name:get('author')||null,p_contact_email:null,p_publish_name:false,p_language:lang()};
   submit.disabled=true;status.textContent='…';
-  try{await auth();await api('/rest/v1/rpc/submit_taste_suggestion','POST',body,true);f.reset();status.textContent=tr('Thank you! Your wine tip is awaiting review.','Danke! Dein Weintipp ist zur Prüfung eingegangen.','Mulțumim! Recomandarea a fost trimisă spre verificare.')}
+  try{await submit96('/rest/v1/rpc/submit_taste_suggestion',body,null,true);f.reset();status.textContent=tr('Thank you! Your wine tip is awaiting review.','Danke! Dein Weintipp ist zur Prüfung eingegangen.','Mulțumim! Recomandarea a fost trimisă spre verificare.')}
   catch(e){status.textContent=e.message}finally{submit.disabled=false}
  }
 }

@@ -87,13 +87,17 @@ window.vines62=function(language){
  }
  function reviews(wine){
   const block=document.createDocumentFragment();
-  function add(name,rating){
+  function add(name,rating,anonymous=false){
    const part=panel(rating,false);
-   part.querySelector('h3').textContent=name;
+   const head=part.querySelector('h3');
+   head.textContent=anonymous?L('Anonymer Masa-Gast','Anonymous Masa guest','Oaspete Masa anonim'):name;
+   if(anonymous){
+    const img=node('img');img.src='/rebstock.svg';img.alt='';img.width=42;img.height=42;img.style.cssText='vertical-align:middle;margin-right:10px;border:1px solid #d8bc7c;border-radius:50%';head.prepend(img)
+   }
    block.append(part)
   }
   if(wine.rating)add('Matthias',wine.rating);
-  for(const item of wine.reviews||[])add(item.name,item.rating);
+  for(const item of wine.reviews||[])add(item.name,item.rating,item.anonymous117===true);
   return block
  }
  return {kind,panel,ranking,reviews}
