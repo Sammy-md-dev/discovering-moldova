@@ -47,6 +47,88 @@ function notice102(notice,again=false){
  if(notice?.fields?.length)box.append(node('div',t('Geändert','Updated','Actualizat')+' · '+notice.fields.map(k=>labels[k]).join(' · ')));
  return box
 }
+function repeat107(data){
+ const date=new Date();date.setDate(date.getDate()+1);date.setHours(19,0,0,0);
+ sessionStorage.setItem('hlm-apply81',JSON.stringify({ids:data.ids,sides:data.sides||[],optional:!!data.optional,people:Math.min(100,Math.max(1,data.people||1)),date:date.toISOString()}));
+ location.href=new URL('../menu/index.html?dinner=1',document.baseURI).href
+}
+function review107(parent,info,mine){
+ if(!Array.isArray(mine.ratings107))return [];
+ const group=node('div');group.className='review107';
+ group.append(node('h3',t('Wie waren die Gerichte?','How were the dishes?','Cum au fost preparatele?')),node('small',t('Freiwillig · 1 bis 5 Sterne. Die Gastgeber können deine Bewertung sehen.','Optional · 1 to 5 stars. Hosts can see your ratings.','Opțional · 1–5 stele. Gazdele pot vedea evaluările tale.')));
+ parent.append(group);
+ return info.menu.map((name,i)=>{
+  const label=node('label',name),select=node('select');
+  select.add(new Option(t('Keine Bewertung','No rating','Fără evaluare'),''));
+  for(let j=1;j<=5;j++)select.add(new Option('★'.repeat(j)+' · '+j+'/5',String(j)));
+  select.value=String(mine.ratings107[i]||'');label.append(select);group.append(label);return select
+ })
+}
+async function resize107(file){
+ const url=URL.createObjectURL(file),img=new Image();
+ try{
+  img.src=url;await img.decode();
+  const c=node('canvas'),s=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));
+  c.width=Math.max(1,Math.round(s*img.naturalWidth));c.height=Math.max(1,Math.round(s*img.naturalHeight));
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const photo=c.toDataURL('image/jpeg',.8);
+  if(photo.length>2000000||!photo.startsWith('data:image/jpeg;base64,'))throw Error();
+  return photo
+ }finally{URL.revokeObjectURL(url)}
+}
+function memory107(a,id,info,people,opened){
+ const panel=node('details'),body=node('div'),status=node('p');
+ panel.className='memory107';panel.dataset.key='mem-'+id;status.role='status';
+ panel.append(node('summary',t('Erinnerungen & Bewertungen','Memories & ratings','Amintiri și evaluări')),body,status);a.append(panel);
+ const request=(action,payload={})=>rpc('memory107',{event_id:id,action,payload});
+ let loaded=false;
+ panel.ontoggle=async()=>{
+  if(!panel.open||loaded)return;
+  loaded=true;status.textContent=t('Laden …','Loading …','Se încarcă …');
+  let x;
+  try{x=await request('read')}catch{loaded=false;status.textContent=t('Rückblick nicht verfügbar. Erneut öffnen oder SQL 107 prüfen.','Memories unavailable. Reopen or check SQL 107.','Amintiri indisponibile. Redeschide sau verifică SQL 107.');return}
+  if(!panel.isConnected)return;
+  status.textContent='';
+  const form=node('fieldset');form.style.cssText='padding:0;border:0;min-width:0;margin:0';
+  body.append(form);
+  form.append(node('h3',t('So hat es den Gästen geschmeckt','Guest ratings','Evaluările invitaților')));
+  info.menu.forEach((name,i)=>{
+   const r=x.ratings[i],row=node('div');row.className='score107';
+   row.append(node('span',name),node('strong',r?.count?'★ '+Number(r.average).toLocaleString(locale())+'/5 · '+r.count+'×':t('Noch offen','Not rated','Fără note')));form.append(row)
+  });
+  form.append(node('h3',t('Für beide Gastgeber','For both hosts','Pentru ambele gazde')),node('small',t('Foto und Wein sind für beide sichtbar. Jeder kann eine eigene Kopie behalten. Lade nur Fotos mit Zustimmung der Abgebildeten hoch.','Both hosts see the photo and wine and can keep a copy. Ask everyone in the photo first.','Ambele gazde văd fotografia și vinul și pot păstra o copie. Cere acordul persoanelor fotografiate.')));
+  const wine=field(form,t('Tatsächlich getrunken','Wine served','Vinul servit'),x.wine||'','text',300);wines96(wine);
+  if(info.wine)form.append(button(t('Geplanten Wein übernehmen','Use planned wine','Preia vinul planificat')+' · '+info.wine,()=>{
+   wine.readOnly=false;wine.value=info.wine;const pick=wine.parentNode.previousElementSibling?.querySelector('select');if(pick)pick.value='';wine.dispatchEvent(new Event('input',{bubbles:true}))
+  }));
+  const file=field(form,t('Gemeinsames Dinnerfoto','Dinner photo','Fotografia cinei'),'','file');file.accept='image/*';
+  const img=node('img'),remove=button(t('Foto entfernen','Remove photo','Elimină fotografia'),()=>{photo='';file.value='';draw();panel.classList.add('dirty100')});
+  img.alt=t('Dinnerfoto','Dinner photo','Fotografia cinei');
+  let photo=x.photo||'';
+  function draw(){img.hidden=remove.hidden=!photo;if(photo)img.src=photo;else img.removeAttribute('src')}
+  form.append(img,remove);draw();
+  form.append(node('h3',t('Nur für mich','Private to me','Doar pentru mine')));
+  const notes=field(form,t('Meine Erinnerung','My memory','Amintirea mea'),x.notes,'textarea',1500);
+  const next=field(form,t('Was mache ich nächstes Mal anders?','What will I change next time?','Ce schimb data viitoare?'),x.next,'textarea',1000);
+  form.append(node('small',t('Speichern übernimmt den aktuellen Stand in dein privates Kochtagebuch. Neue Bewertungen kannst du später erneut übernehmen.','Saving copies this snapshot to your private journal. Save again to include later ratings.','Salvarea copiază datele în jurnalul privat. Salvează din nou pentru evaluările ulterioare.')));
+  const save=button(t('Rückblick speichern','Save memories','Salvează amintirile'),async()=>{
+   form.disabled=true;
+   try{
+    x=await request('save',{revision:x.revision,journal:x.journal,wine:wine.value,notes:notes.value,next:next.value,...(photo!==(x.photo||'')?{photo}:{})});
+    panel.classList.remove('dirty100');status.textContent=t('✓ Im privaten Kochtagebuch gespeichert','✓ Saved in your private journal','✓ Salvat în jurnalul privat')
+   }catch(e){status.textContent=e.message}finally{form.disabled=false}
+  },true);
+  file.onchange=async()=>{
+   const f=file.files[0];if(!f)return;
+   form.disabled=true;status.textContent='';
+   try{photo=await resize107(f);draw()}catch{status.textContent=t('Bild nicht lesbar. Bitte ein kleineres JPEG wählen.','Choose a smaller JPEG.','Alege un JPEG mai mic.')}finally{form.disabled=false;file.value=''}
+  };
+  panel.oninput=()=>panel.classList.add('dirty100');
+  form.append(save)
+ };
+ if(opened.has(panel.dataset.key))panel.open=true
+}
+
 function guestPage(){
  if(!guest){root.append(node('p',t('Link ungültig oder abgelaufen.','Invalid or expired link.','Link invalid sau expirat.')));return}
  const {info,mine,past}=guest,a=node('article');
@@ -73,8 +155,9 @@ function guestPage(){
   }
   a.append(button(t('Zusagen','Accept','Particip'),()=>send('yes'),true),button(t('Absagen','Decline','Nu particip'),()=>send('no')))
  }else if(mine.answer==='yes'){
+  const ratings=review107(a,info,mine);
   const feedback=field(a,t('Wie war der Abend?','How was the evening?','Cum a fost seara?'),mine.feedback,'textarea',600);
-  a.append(button(t('Feedback speichern','Save feedback','Salvează impresiile'),async()=>{await reply({action:'feedback',feedback:feedback.value});msg.textContent='✓'},true))
+  a.append(button(t('Feedback speichern','Save feedback','Salvează impresiile'),async()=>{await reply({action:'feedback',feedback:feedback.value,...(ratings.length?{ratings107:ratings.map(v=>Number(v.value)||null)}:{})});msg.textContent='✓'},true))
  }
  if(mine.answer||mine.again102)a.append(button(t('Meine Antwort löschen','Delete my reply','Șterge răspunsul'),()=>{if(confirm(t('Antwort löschen?','Delete reply?','Ștergi răspunsul?')))return reply({action:'forget'})}));
  a.append(node('small',t('Link bis 14 Tage nach dem Termin gültig.','Link valid for 14 days after the event.','Link valabil 14 zile după eveniment.')))
@@ -355,6 +438,10 @@ function panels(){
   if(stopped||notice?.fields?.length)a.append(notice102(notice));
   a.append(menu);if(!stopped)a.append(stats);
   if(team&&uid&&(!past(info.date)||team.name||team.address))manage100(a,id,team,info,people,opened,notice,guests);
+  if(!stopped&&past(info.date)){
+   if(uid&&team)memory107(a,id,info,people,opened);
+   if(info.ids?.length)a.append(button(t('Dinner wiederholen','Repeat dinner','Repetă cina'),()=>repeat107({...info,people})))
+  }
   a.append(node('h3',t('Gästeliste','Guest list','Invitați')+' · '+guests.length));
   for(const g of guests){
    const sent=inbox.sent.find(m=>m.ticket===g.token);
@@ -387,7 +474,7 @@ function panels(){
    if(!stopped)actions.append(button(t('Link erneuern','Renew link','Reînnoiește linkul'),()=>{if(confirm(t('Link sperren und Antwort löschen?','Revoke link and delete reply?','Revoci linkul și ștergi răspunsul?')))return host('renew',id,{slot:g.slot})}))
   }
   const footer=node('div');footer.className='actions99';a.append(footer);
-  if(!stopped)footer.append(button((team&&uid&&Date.parse(info.date)>Date.now()-43200000?t('Menü übernehmen & kochen','Use menu & cook','Preia meniul și gătește'):t('Menü übernehmen','Use menu','Preia meniul'))+' · '+people+' '+t('inkl. dir','incl. you','inclusiv tu'),()=>{
+  if(!stopped&&Date.parse(info.date)>Date.now()-43200000)footer.append(button((team&&uid&&Date.parse(info.date)>Date.now()-43200000?t('Menü übernehmen & kochen','Use menu & cook','Preia meniul și gătește'):t('Menü übernehmen','Use menu','Preia meniul'))+' · '+people+' '+t('inkl. dir','incl. you','inclusiv tu'),()=>{
    if(!confirm(t('Aktuellen Plan durch dieses Menü ersetzen?','Replace your current menu?','Înlocuiești meniul actual?')))return;
    const {ids,sides,optional,date}=info;sessionStorage.setItem('hlm-apply81',JSON.stringify({ids,sides,optional,date,people,cook106:uid&&team&&Date.parse(date)>Date.now()-43200000?{id,uid}:null}));location.href='./index.html?dinner=1#kitchen-plan'
   },true));

@@ -224,6 +224,15 @@ function edit(entry,l,photos=[],saved){
   const notes=field(card,t('Meine Notizen','My notes','Notițele mele'),r.notes,'textarea',1500);
   return ()=>({...r,taste:taste.value.trim(),next:next.value.trim(),notes:notes.value.trim()})
  });
+ if(entry.memory107){
+  const mem=entry.memory107;
+  const note=field(form,t('Meine Erinnerung','My memory','Amintirea mea'),mem.notes,'textarea',1500);
+  const next=field(form,t('Nächstes Dinner','Next dinner','Cina viitoare'),mem.next,'textarea',1000);
+  const remove=mem.photo?button(t('Dinnerfoto aus meiner Kopie entfernen','Remove photo from my copy','Elimină fotografia din copia mea'),()=>{removed=true;remove.disabled=true}):null;
+  let removed=false;if(remove)form.append(remove);
+  const original=entry;entry={...original};
+  form.addEventListener('submit',()=>{entry.memory107={...mem,notes:note.value.trim(),next:next.value.trim(),photo:removed?'':mem.photo}})
+ }
  const pair=n('div');pair.className='pair';form.append(pair);
  const plan=field(pair,t('Geplant (Min.)','Planned (min)','Planificat (min)'),entry.plan,'number');
  const actual=field(pair,t('Tatsächlich (Min.)','Actual (min)','Durată (min)'),entry.actual,'number');
@@ -264,6 +273,11 @@ function edit(entry,l,photos=[],saved){
  }
 }
 
+function repeat107(data){
+ const date=new Date();date.setDate(date.getDate()+1);date.setHours(19,0,0,0);
+ sessionStorage.setItem('hlm-apply81',JSON.stringify({ids:data.ids,sides:data.sides||[],optional:!!data.optional,people:Math.min(100,Math.max(1,data.people||1)),date:date.toISOString()}));
+ location.href=new URL('../menu/index.html?dinner=1',document.baseURI).href
+}
 function historyView(l=lang(),highlight){
  const t=tr(l),{d,body,image,clear}=modal(t,title(t)),status=n('p'),cards=n('div');
  status.setAttribute('role','status');
@@ -277,8 +291,18 @@ function historyView(l=lang(),highlight){
    for(const r of rows){
     const card=n('article');cards.append(card);
     card.append(n('small',day(r.date,l)));
-    for(const x of r.dishes){
+    const memory=r.memory107;
+    if(memory){
+     if(memory.photo?.startsWith('data:image/jpeg;base64,')){
+      const pic=n('img');pic.alt=t('Dinnerfoto','Dinner photo','Fotografia cinei');pic.loading='lazy';pic.style.cssText='max-width:100%;max-height:350px;border-radius:8px';pic.src=memory.photo;card.append(pic)
+     }
+     if(memory.notes)card.append(n('p',memory.notes));
+     if(memory.next)card.append(n('p',t('Nächstes Dinner','Next dinner','Cina viitoare')+' · '+memory.next));
+     if(memory.ids?.length)card.append(button(t('Dinner wiederholen','Repeat dinner','Repetă cina'),()=>repeat107(memory)))
+    }
+    for(const [index,x] of r.dishes.entries()){
      card.append(n('h3',x.title+' × '+x.count));
+     const score=memory?.ratings?.[index];if(score?.count)card.append(n('small','★ '+score.average+'/5 · '+score.count+'×'));
      if(x.taste)card.append(n('p',x.taste));
      if(x.next)card.append(n('p',t('Nächstes Mal','Next time','Data viitoare')+' · '+x.next));
      if(x.notes)card.append(n('p',x.notes))
@@ -293,7 +317,7 @@ function historyView(l=lang(),highlight){
      const details=n('details');details.append(n('summary',t('Fotos','Photos','Fotografii')+' · '+r.images));card.append(details);
      details.ontoggle=async()=>{if(details.open&&details.children.length===1)try{const blobs=await pictures(r.id);if(details.isConnected)for(const b of blobs)details.append(image(b))}catch{status.textContent=failure(t)}}
     }
-    if(window.hlmShare)card.append(hlmShare.control(async()=>{
+    if(window.hlmShare&&!memory)card.append(hlmShare.control(async()=>{
      const items=r.dishes.map(x=>({title:x.title,url:hlmShare.recipe(x.slug)}));
      return {items,privateEntry:true,photos:r.images?await pictures(r.id).catch(()=>[]):[]}
     },l));

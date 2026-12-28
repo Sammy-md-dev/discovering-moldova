@@ -583,3 +583,14 @@ Beide öffnen Meine Dinner → Menü übernehmen & kochen → Zu zweit kochen. D
 Die Aufgabenübersicht zeigt die zeitliche Reihenfolge und manuelle Notizen. Schritte lassen sich vor dem Start tauschen. Beide wählen ihre Sprache separat. Abgleich alle drei Sekunden bei geöffnetem Kochdialog. Gleichzeitige unabhängige Schritte werden bei Versionskonflikt erneut zusammengeführt. Bei abweichenden Zeitplänen zuerst Portionen, Vorheizdauer und Vortag prüfen. Nur der Hauptgastgeber darf den gemeinsamen Fortschritt zurücksetzen. Der Zugriff auf den Kochstand verlängert die Einkaufsfrist nicht.
 
 Testfälle für zwei Konten: Mit Ardei umpluți beide ersten Schritte starten, einen abschließen und auf dem zweiten Gerät prüfen. Sprache wechseln, Timer prüfen, Rollenentzug testen. Für ein zweites Dinner dasselbe Menü öffnen und getrennten Fortschritt prüfen.
+
+## 107 · Erinnerungen nach dem Dinner
+
+Nach 091 und 106 einmal docs/sql/107-dinner-memories.sql in Supabase ausführen. Erwartet werden memory107(uuid,text,jsonb), false, false. Keine neuen Secrets. Die Migration aktualisiert die Gästefunktion aus 102 und ergänzt die geschützte Tabelle memories107.
+
+- Gäste mit Zusage öffnen nach dem Termin erneut ihren persönlichen Link. Pro Menüzeile sind 1–5 Sterne oder keine Bewertung möglich. Feedback und Sterne werden zusammen gespeichert. Erneuern des Links oder Löschen der Antwort entfernt die Bewertungen.
+- Unter Meine Dinner → Archiv → Erinnerungen & Bewertungen sehen Gastgeber und bestätigter Co-Host die Durchschnittswerte samt Anzahl. Wein und ein verkleinertes JPEG teilen sie miteinander. Persönliche Texte werden ausschließlich im eigenen Kochtagebuch gespeichert.
+- Beim Speichern schreibt die Funktion eine Momentaufnahme nach masa_private91, Schlüssel journal:dinner-<UUID>. Wiederholtes Speichern derselben Person aktualisiert diesen Eintrag mit Versionsprüfung. Es werden keine Gastlinks, Adressen, Allergiehinweise oder Einzelbewertungen kopiert. Ein separat gespeichertes Kochprotokoll bleibt eigenständig.
+- Nach 14 Tagen endet der Zugriff auf den Rückblick. Die gemeinsame Datei entfällt mit der normalen Bereinigung des Dinners. Bereits gesicherte private Einträge sind davon unabhängig. Die letzte Momentaufnahme kann aus dem Tagebuch bearbeitet oder gelöscht werden. Bitte vor Ablauf bei späterem Feedback erneut speichern.
+- Dinner wiederholen lädt Rezept- und Beilagen-IDs, optionale Zutaten und die Anzahl der zugesagten Personen einschließlich Gastgebern in den Planer. Vorschlag morgen 19 Uhr Ortszeit, veränderbar. Keine automatische Einladung oder Weitergabe.
+- Tests mit getrennter Gast-, Gastgeber-, Co-Host- und Drittrolle. Bewertung ändern und vergessen, privaten Text abgrenzen, Fotos und Wein speichern, Konflikt bei veralteter Version abweisen, Einladung löschen und private Kopien prüfen. Mobiler Test mit Wiederholung aus beiden Ansichten.
