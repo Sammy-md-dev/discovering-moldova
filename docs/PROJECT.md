@@ -7,7 +7,7 @@ Repository: Sammy-md-dev/discovering-moldova. Public site: https://hailamasa.md/
 
 [Projektübersicht, Bestand, Abnahme und Fahrplan](ROADMAP.md) · [Öffentliche Funktionsübersicht](https://hailamasa.md/features/)
 
-Stand [Version 118](#version-118). SQL 117 ist installiert. Der Praxistest der Bildfreigabe steht aus. Adminzugang, SQL 115 und Empfang eines redaktionellen Pushs auf einem iPhone sind bestätigt. Praxistests der Automatik und der Weinrolle mit einem zweiten Konto bleiben offen.
+Stand [Version 119](#version-119). SQL 117 ist installiert. Der Praxistest der Bildfreigabe steht aus. Adminzugang, SQL 115 und Empfang eines redaktionellen Pushs auf einem iPhone sind bestätigt. Praxistests der Automatik und der Weinrolle mit einem zweiten Konto bleiben offen.
 
 Die folgenden Einträge dokumentieren die Entwicklung chronologisch. Frühere Aufgabenlisten und Installationshinweise beschreiben den jeweils damaligen Stand. Für die aktuelle Reihenfolge gilt der [Fahrplan](ROADMAP.md#fahrplan).
 
@@ -726,3 +726,7 @@ Am 28.12.2026 hat der Betreiber die Installation in Supabase bestätigt. Das Pr�
 ## Version 118
 
 Die goldene Glocke steht auch ohne Sitzung vor der Sprachauswahl. Sie führt dann zu Masa mea (#account89). Nur angemeldete Mitglieder laden persönliche Meldungen und sehen den Ungelesen-Zähler. Im Admincenter öffnet die Glocke über #alerts112 die persönliche Ansicht in Masa mea. Die Admin-Anmeldung bleibt getrennt. Keine SQL- oder Push-Dienst-Änderung.
+
+## Version 119
+
+Salată Olivier zeigt die Einkaufsliste mit Bring!, Listonic und Apple Erinnerungen wie Ardei umpluți direkt zwischen Zutaten und Zubereitung. Die zusätzliche äußere Klappe entfällt in DE, EN und RO. Der Export verwendet weiterhin die gewählten Portionen und DE/RO oder DE/RU. Keine SQL-Änderung.
