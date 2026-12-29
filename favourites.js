@@ -90,7 +90,7 @@ function start(){
   if(!slug||main.querySelector('.fav88'))return;
   const title=dynamic?main.querySelector('h1')?.textContent:document.title.replace(/ – Discovering Moldova.*$/,'').split(' · ')[0];
   if(!title)return;
-  const b=button('recipe',slug,title,dynamic),anchor=main.querySelector('.top86, h1, [data-share-title]')||main.querySelector('h2');
+  const b=button('recipe',slug,title,dynamic),anchor=main.querySelector('.actions121 .top86')||main.querySelector('.top86, h1, [data-share-title]')||main.querySelector('h2');
   if(anchor)anchor.after(b);else main.prepend(b)
  }
  setTimeout(detail,0);

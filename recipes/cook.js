@@ -447,7 +447,9 @@ function openCook(steps){
   if(!show){button.remove();return}
   const label=window.dmKitchen.t('Zum Rezept','Jump to recipe','Sari la rețetă');
   if(button.lastChild.textContent!==label)button.lastChild.textContent=label;
-  if(!button.isConnected)header.before(button)
+  const row=main.querySelector('.actions121');
+  if(row){if(!row.contains(button))row.append(button)}
+  else if(!button.isConnected)header.before(button)
  }
  button.onclick=()=>{
   const target=find();if(!target)return;

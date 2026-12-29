@@ -31,6 +31,25 @@ dialog.share85{box-sizing:border-box;width:min(94vw,560px);max-width:96vw;max-he
 button.top86{width:fit-content;max-width:100%;margin:8px 0 18px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:12px 14px;color:#fff4db;font:600 16px system-ui}
 button.top86 span{display:inline-flex;gap:10px;align-items:center}
 button.top86 svg{width:22px;height:22px}
+@container(max-width:270px){
+ main .actions121 #jump120>svg{display:none}
+ main .actions121 #jump120>span{font-size:13px}
+}
+main .title121{font-size:clamp(2rem,4.2vw,3.35rem)!important;font-weight:700!important;line-height:1.13!important;color:#e8cc8c!important;margin:12px 0 18px!important;text-wrap:balance}
+main .actions121{display:flex;align-items:center;gap:10px;margin:0 0 22px;container-type:inline-size}
+main .actions121>button{margin:0!important;min-height:48px!important;box-sizing:border-box;border-radius:9px!important;flex-wrap:nowrap;justify-content:center;padding:8px 14px!important;font:600 16px/1.2 system-ui}
+main .actions121 .top86>svg{display:none!important}
+main .actions121 #jump120{order:3;background:#762345!important;color:#fff4db!important}
+main .actions121 #jump120 svg{color:#ebcc89;flex:none}
+@container(max-width:680px){
+ main .actions121 .top86>span{display:none}
+ main .actions121 .top86>svg{display:block!important;margin:0!important}
+}
+@container(max-width:500px){
+ main .actions121 .fav88 span{display:none}
+ main .actions121 :is(.fav88,.top86){width:48px;flex:none;padding:0!important;font-size:0!important;gap:0}
+ main .actions121 #jump120{flex:1;padding:8px 4px!important;gap:4px!important;font-size:15px!important}
+}
 .share85 h3{margin:14px 0 4px;color:#e5c889;font:600 20px Georgia}
 `);document.head.append(style);
 const recipe=slug=>{
@@ -177,7 +196,7 @@ function mountRecipe(){
  if(!slug)return;
  function mount(){
   const old=main.querySelector('.top86');if(old)old.remove();
-  let heading=dynamic?main.querySelector('h1'):main.querySelector('[data-share-title]');
+  let heading=dynamic?main.querySelector('h1'):main.querySelector('.title121,[data-share-title]');
   if(dynamic&&!heading)return;
   const title=dynamic?heading.textContent:document.title.split(' – Discovering')[0].split(' · ')[0];
   if(!heading){
@@ -188,7 +207,17 @@ function mountRecipe(){
    const img=main.querySelector('#recipe47 img,#personal-story img,main > img,figure img');
    return {items:[{title,url:recipe(slug),img:img?.currentSrc||img?.src}]}
   });
-  const icons=el('span');icons.append(...Object.keys(logos).map(logo));b.querySelector('svg').remove();b.classList.add('top86');b.append(icons);heading.after(b)
+  const icons=el('span');icons.append(...Object.keys(logos).map(logo));b.classList.add('top86');b.append(icons);
+  b.setAttribute('aria-label',b.textContent);b.title=b.textContent;
+  heading.classList.add('title121');
+  let row=main.querySelector('.actions121');
+  if(!row){
+   row=el('div');row.className='actions121';heading.after(row);
+   const nav=main.querySelector(':scope > nav[aria-label="Recipe sections"]');
+   if(nav)row.after(nav);
+  }
+  row.prepend(b);
+  const fav=main.querySelector('.fav88');if(fav&&!row.contains(fav))b.after(fav)
  }
  mount();
  if(dynamic)new MutationObserver(()=>{if(!main.querySelector('.top86')&&main.querySelector('h1'))mount()}).observe(main,{childList:true});
