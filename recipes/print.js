@@ -26,6 +26,8 @@
  }
  #choose122{box-sizing:border-box;width:min(420px,94vw);max-height:88dvh;overflow:auto;background:#182226;color:#fff4db;border:1px solid #d5bc83;border-radius:16px;padding:20px;font:16px/1.35 system-ui}
  #choose122::backdrop{background:#080b10b3}
+ #choose122 .print-head124{position:sticky;top:-20px;z-index:2;align-items:center;justify-content:space-between;background:#182226;padding:6px 0}
+ #choose122 .print-head124 button{flex:0 0 44px;width:44px;height:44px;padding:0;color:#e8cc8c;font:28px/1 system-ui}
  #choose122 h2{color:#e8cc8c;margin:0;font:700 26px Georgia}
  #choose122 p{margin:8px 0 16px}
  #choose122 div{display:flex;gap:8px;flex-wrap:wrap}
@@ -202,7 +204,11 @@
   fields.onchange=update;
   compact.onclick=()=>{sections.forEach(s=>s.check.checked=s.compact);update()};
   all.onclick=()=>{sections.forEach(s=>s.check.checked=true);update()};
-  cancel.onclick=()=>d.close();d.onclose=()=>{clear();d.remove()};
+  const top=n('div'),close=n('button','×');
+  top.className='print-head124';close.type='button';
+  close.title=t('Schließen','Close','Închide');close.setAttribute('aria-label',close.title);
+  top.append(head,close);
+  close.onclick=cancel.onclick=()=>d.close();d.onclose=()=>{clear();d.remove()};
   const apple=(navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const pdf=n('button','PDF'),status=n('p');status.setAttribute('role','status');
   const hint=t('Im Teilen-Menü „Drucken“ wählen.','Choose “Print” in the share sheet.','Alege „Tipărește” în meniul de partajare.');
@@ -217,7 +223,7 @@
     if(!d.open||!paper.isConnected)return;
     for(const img of images)if(!img.naturalWidth)img.replaceWith(n('small',img.alt||t('Bild nicht verfügbar','Image unavailable','Imagine indisponibilă')));
     const back=n('button',t('Zurück','Back','Înapoi')),print=n('button',head.textContent);
-    back.onclick=()=>{clear();d.replaceChildren(head,n('p',intro),presets,fields,status,actions);status.textContent=apple?hint:'';update()};
+    back.onclick=()=>{clear();d.replaceChildren(top,n('p',intro),presets,fields,status,actions);status.textContent=apple?hint:'';d.scrollTop=0;update()};
     const direct=()=>{
      try{window.print()}catch{status.textContent=t('Bitte PDF verwenden.','Please use PDF.','Folosește PDF.')}
     };
@@ -226,8 +232,8 @@
      status.textContent=t('Kein Druckdialog? Wähle PDF.','No print dialog? Choose PDF.','Nu apare dialogul de tipărire? Alege PDF.');
      direct();return
     }
-    const bar=n('div');bar.append(back,cancel);
-    d.replaceChildren(head,n('p',intro),status);
+    const bar=n('div'),done=n('button',close.title);done.onclick=close.onclick;bar.append(back,done);
+    d.replaceChildren(top,n('p',intro),status);d.scrollTop=0;
     try{
      const file=makePDF(paper),url=URL.createObjectURL(file);
      const save=n('a',t('PDF speichern','Save PDF','Salvează PDF'));
@@ -251,6 +257,6 @@
   }
   go.onclick=()=>prepare(apple);pdf.onclick=()=>prepare(true);
   presets.append(compact,all);actions.append(cancel);if(!apple)actions.append(pdf);actions.append(go);
-  d.append(head,n('p',intro),presets,fields,status,actions);document.body.append(d);update();d.showModal()
+  d.append(top,n('p',intro),presets,fields,status,actions);document.body.append(d);update();d.showModal()
  }
 })();

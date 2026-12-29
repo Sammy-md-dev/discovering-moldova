@@ -7,7 +7,7 @@ Repository: Sammy-md-dev/discovering-moldova. Public site: https://hailamasa.md/
 
 [Projektübersicht, Bestand, Abnahme und Fahrplan](ROADMAP.md) · [Öffentliche Funktionsübersicht](https://hailamasa.md/features/)
 
-Stand [Version 123](#version-123). SQL 117 ist installiert. Der Praxistest der Bildfreigabe steht aus. Adminzugang, SQL 115 und Empfang eines redaktionellen Pushs auf einem iPhone sind bestätigt. Praxistests der Automatik und der Weinrolle mit einem zweiten Konto bleiben offen.
+Stand [Version 124](#version-124). SQL 117 ist installiert. Der Praxistest der Bildfreigabe steht aus. Adminzugang, SQL 115 und Empfang eines redaktionellen Pushs auf einem iPhone sind bestätigt. Praxistests der Automatik und der Weinrolle mit einem zweiten Konto bleiben offen.
 
 Die folgenden Einträge dokumentieren die Entwicklung chronologisch. Frühere Aufgabenlisten und Installationshinweise beschreiben den jeweils damaligen Stand. Für die aktuelle Reihenfolge gilt der [Fahrplan](ROADMAP.md#fahrplan).
 
@@ -746,3 +746,7 @@ Das Drucksymbol zwischen Stern und „Zum Rezept“ öffnet die Bereichsauswahl 
 ## Version 123
 
 Die installierte Apple-PWA erzeugt für die Auswahl lokal ein A4-PDF mit gerasterten Seiten. Ein eigener Tastendruck teilt die Datei über das Systemmenü, sofern Dateifreigabe verfügbar ist. Alternativ lässt sich das PDF speichern. Der Browserdruck bleibt verfügbar. Die Bereichsauswahl bleibt bei ausbleibendem Druckdialog zugänglich. Test mit simuliertem Standalone-Modus, Dateifreigabe und PDF-Download. Praxistest unter iPadOS ausstehend. Kein SQL.
+
+## Version 124
+
+PDF-Export auf dem iPhone bestätigt. Die Druckauswahl und die PDF-Ansicht haben oben rechts eine beim Scrollen sichtbare Schließen-Taste. Die PDF-Ansicht verwendet unten einen eigenen Schließen-Button. Dadurch bleibt Abbrechen nach der Rückkehr zur Auswahl erhalten.
