@@ -35,6 +35,7 @@
  #choose122 fieldset{margin:14px 0;border:0;padding:0}
  #choose122 label{display:flex;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid #44534d;cursor:pointer}
  #choose122 input{width:21px;height:21px;accent-color:#932950}
+ #choose122 [role=status]:empty{display:none}
  #paper122{display:none}
  @media print{
  html:has(#paper122),body:has(>#paper122){background:white!important;color:black!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important}
@@ -100,7 +101,7 @@
    if(e.closest(skip)||e.closest('figure')&&e.tagName!=='IMG'||!e.getClientRects().length&&!e.closest('details'))continue;
    if(e.tagName==='IMG'){
     if(!e.src||e.closest('button')||(e.naturalWidth&&e.naturalWidth<75))continue;
-    const fig=n('figure'),img=n('img');img.src=e.currentSrc||e.src;img.alt=e.alt;fig.append(img);
+    const fig=n('figure'),img=n('img');if(new URL(e.currentSrc||e.src,location.href).origin!==location.origin)img.crossOrigin='anonymous';img.src=e.currentSrc||e.src;img.alt=e.alt;fig.append(img);
     const cap=e.closest('figure')?.querySelector('figcaption');if(cap)fig.append(n('figcaption',clean(cap)));
     photos.append(fig);continue
    }
@@ -117,6 +118,75 @@
   }
   return {count:count.value,sections:sections.filter(s=>s.box.childElementCount)}
  }
+ // A4 PDF made locally. Rasterize one page at a time to preserve all alphabets offline.
+ function makePDF(paper){
+  const canvas=n('canvas');canvas.width=1190;canvas.height=1684;
+  const ctx=canvas.getContext('2d');ctx.scale(2,2);
+  const bytes=s=>new TextEncoder().encode(s),chunks=[],offsets=[0],kids=[];
+  let size=0,y;
+  function put(x){if(typeof x==='string')x=bytes(x);chunks.push(x);size+=x.length}
+  function object(id,body){offsets[id]=size;put(id+' 0 obj\n'+body+'\nendobj\n')}
+  put('%PDF-1.4\n');
+  object(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  function start(){
+   ctx.fillStyle='white';ctx.fillRect(0,0,595,842);
+   ctx.font='bold 11px sans-serif';ctx.fillStyle='#205043';
+   ctx.fillText('Hai la masă!   ·   hailamasa.md',40,36);
+   ctx.fillText(String(kids.length+1),530,36);
+   ctx.fillStyle='#b79855';ctx.fillRect(40,44,515,1);y=54
+  }
+  function finish(){
+   const id=3+kids.length*3;kids.push(id+' 0 R');
+   object(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im '+(id+2)+' 0 R >> >> /Contents '+(id+1)+' 0 R >>');
+   const draw='q 595 0 0 842 0 0 cm /Im Do Q';
+   object(id+1,'<< /Length '+draw.length+' >>\nstream\n'+draw+'\nendstream');
+   const jpeg=Uint8Array.from(atob(canvas.toDataURL('image/jpeg',.91).split(',')[1]),c=>c.charCodeAt(0));
+   if(!jpeg.length)throw Error('PDF');
+   offsets[id+2]=size;
+   put((id+2)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width 1190 /Height 1684 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.length+' >>\nstream\n');
+   put(jpeg);put('\nendstream\nendobj\n')
+  }
+  function room(h){if(y+h>802){finish();start()}}
+  function write(value,level=0){
+   const h=[16,26,21,18][level];
+   if(level){room(h+44);y+=7}
+   const font=level?'bold '+[0,20,16,13][level]+'px Georgia,serif':'12px Georgia,serif';
+   ctx.font=font;
+   function line(s){room(h);ctx.font=font;ctx.fillStyle=level?'#204c3e':'#171c22';y+=h;ctx.fillText(s,40,y)}
+   for(const paragraph of value.split('\n')){
+    let row='';
+    for(let word of paragraph.trim().split(/\s+/)){
+     if(row&&ctx.measureText(row+' '+word).width>514){line(row);row=''}
+     if(ctx.measureText(word).width>514){
+      let part='';for(const c of word){if(ctx.measureText(part+c).width>514){line(part);part=''}part+=c}word=part
+     }
+     row+=(row?' ':'')+word
+    }
+    if(row)line(row)
+   }
+   y+=3
+  }
+  start();
+  for(const el of paper.querySelectorAll('h1,h2,h3,p,li,figure')){
+   if(el.tagName==='FIGURE'){
+    const img=el.querySelector('img');
+    if(img?.naturalWidth){
+     const scale=Math.min(515/img.naturalWidth,225/img.naturalHeight);
+     const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+     room(h+36);y+=8;ctx.drawImage(img,(595-w)/2,y,w,h);y+=h
+    }
+   }
+   const prefix=el.tagName!=='LI'?'':el.parentNode.tagName==='OL'?([...el.parentNode.children].indexOf(el)+1)+'. ':'• ';
+   write(prefix+el.textContent,Number(el.tagName[1])||0)
+  }
+  finish();canvas.width=0;
+  object(2,'<< /Type /Pages /Count '+kids.length+' /Kids ['+kids.join(' ')+'] >>');
+  const startxref=size;
+  put('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+  for(const pos of offsets.slice(1))put(String(pos).padStart(10,'0')+' 00000 n \n');
+  put('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+startxref+'\n%%EOF');
+  return new File(chunks,title().replace(/[^\p{L}\p{N} -]/gu,'')+'.pdf',{type:'application/pdf'})
+ }
  function clear(){document.getElementById('paper122')?.remove()}
  window.addEventListener('afterprint',clear);
  button.onclick=()=>{
@@ -125,25 +195,62 @@
   d.id='choose122';head.id='printTitle122';d.setAttribute('aria-labelledby',head.id);
   const presets=n('div'),fields=n('fieldset'),actions=n('div'),compact=n('button',t('Nur Rezept','Recipe only','Doar rețeta')),all=n('button',t('Alles','All','Tot')),cancel=n('button',t('Abbrechen','Cancel','Anulează')),go=n('button',head.textContent);
   go.dataset.go='';fields.setAttribute('aria-label',t('Bereiche','Sections','Secțiuni'));
-  const update=()=>go.disabled=!sections.some(s=>s.check.checked);
+  const update=()=>pdf.disabled=go.disabled=!sections.some(s=>s.check.checked);
   for(const s of sections){
    const label=n('label'),check=n('input');check.type='checkbox';check.checked=s.compact;s.check=check;label.append(check,s.label);fields.append(label)
   }
   fields.onchange=update;
   compact.onclick=()=>{sections.forEach(s=>s.check.checked=s.compact);update()};
   all.onclick=()=>{sections.forEach(s=>s.check.checked=true);update()};
-  cancel.onclick=()=>d.close();d.onclose=()=>d.remove();
-  go.onclick=async()=>{
+  cancel.onclick=()=>d.close();d.onclose=()=>{clear();d.remove()};
+  const apple=(navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const pdf=n('button','PDF'),status=n('p');status.setAttribute('role','status');
+  const hint=t('Im Teilen-Menü „Drucken“ wählen.','Choose “Print” in the share sheet.','Alege „Tipărește” în meniul de partajare.');
+  if(apple){go.textContent=t('Druck-PDF erstellen','Prepare print PDF','Creează PDF');status.textContent=hint}
+  function prepare(asPdf){
+   clear();
    const paper=n('div');paper.id='paper122';paper.append(n('small','Hai la masă!  ·  hailamasa.md'),n('h1',intro));
-   for(const s of sections)if(s.check.checked)paper.append(n('h2',s.label),s.box);
-   document.body.append(paper);d.close();
+   for(const s of sections)if(s.check.checked)paper.append(n('h2',s.label),s.box.cloneNode(true));
+   document.body.append(paper);
    const images=[...paper.querySelectorAll('img')];
-   if(images.length){
-    await Promise.race([Promise.allSettled(images.map(img=>img.decode())),new Promise(done=>setTimeout(done,8000))]);
-    for(const img of images)if(!img.naturalWidth)img.replaceWith(n('small',img.alt||t('Bild nicht verfügbar','Image unavailable','Imagine indisponibilă')))
-   }
-   if(paper.isConnected)window.print()
-  };
-  presets.append(compact,all);actions.append(cancel,go);d.append(head,n('p',intro),presets,fields,actions);document.body.append(d);update();d.showModal()
+   const ready=()=>{
+    if(!d.open||!paper.isConnected)return;
+    for(const img of images)if(!img.naturalWidth)img.replaceWith(n('small',img.alt||t('Bild nicht verfügbar','Image unavailable','Imagine indisponibilă')));
+    const back=n('button',t('Zurück','Back','Înapoi')),print=n('button',head.textContent);
+    back.onclick=()=>{clear();d.replaceChildren(head,n('p',intro),presets,fields,status,actions);status.textContent=apple?hint:'';update()};
+    const direct=()=>{
+     try{window.print()}catch{status.textContent=t('Bitte PDF verwenden.','Please use PDF.','Folosește PDF.')}
+    };
+    print.onclick=direct;
+    if(!asPdf){
+     status.textContent=t('Kein Druckdialog? Wähle PDF.','No print dialog? Choose PDF.','Nu apare dialogul de tipărire? Alege PDF.');
+     direct();return
+    }
+    const bar=n('div');bar.append(back,cancel);
+    d.replaceChildren(head,n('p',intro),status);
+    try{
+     const file=makePDF(paper),url=URL.createObjectURL(file);
+     const save=n('a',t('PDF speichern','Save PDF','Salvează PDF'));
+     save.href=url;save.download=file.name;save.style.cssText='display:block;color:#f0d496;padding:14px 0';
+     d.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(url),60000),{once:true});
+     status.textContent=t('PDF bereit.','PDF ready.','PDF pregătit.');
+     d.append(save);
+     if(navigator.share&&navigator.canShare?.({files:[file]})){
+      const send=n('button',t('Teilen & drucken','Share & print','Partajează și tipărește'));
+      send.style.cssText='background:#762345;width:100%';status.textContent=hint;
+      send.onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')status.textContent=save.textContent}};
+      save.before(send)
+     }
+    }catch{status.textContent=t('PDF fehlgeschlagen. Versuche den Browserdruck.','PDF failed. Try browser printing.','Eroare PDF. Încearcă tipărirea din browser.')}
+    d.append(print,bar);bar.style.marginTop='16px'
+   };
+   if(images.some(img=>!img.complete)){
+    status.textContent=t('Bilder werden geladen …','Loading images …','Se încarcă imaginile …');
+    Promise.race([Promise.allSettled(images.map(img=>img.decode())),new Promise(done=>setTimeout(done,8000))]).then(ready)
+   }else ready()
+  }
+  go.onclick=()=>prepare(apple);pdf.onclick=()=>prepare(true);
+  presets.append(compact,all);actions.append(cancel);if(!apple)actions.append(pdf);actions.append(go);
+  d.append(head,n('p',intro),presets,fields,status,actions);document.body.append(d);update();d.showModal()
  }
 })();
