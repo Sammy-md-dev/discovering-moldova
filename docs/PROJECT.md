@@ -7,7 +7,7 @@ Repository: Sammy-md-dev/discovering-moldova. Public site: https://hailamasa.md/
 
 [Projektübersicht, Bestand, Abnahme und Fahrplan](ROADMAP.md) · [Öffentliche Funktionsübersicht](https://hailamasa.md/features/)
 
-Stand [Version 119](#version-119). SQL 117 ist installiert. Der Praxistest der Bildfreigabe steht aus. Adminzugang, SQL 115 und Empfang eines redaktionellen Pushs auf einem iPhone sind bestätigt. Praxistests der Automatik und der Weinrolle mit einem zweiten Konto bleiben offen.
+Stand [Version 120](#version-120). SQL 117 ist installiert. Der Praxistest der Bildfreigabe steht aus. Adminzugang, SQL 115 und Empfang eines redaktionellen Pushs auf einem iPhone sind bestätigt. Praxistests der Automatik und der Weinrolle mit einem zweiten Konto bleiben offen.
 
 Die folgenden Einträge dokumentieren die Entwicklung chronologisch. Frühere Aufgabenlisten und Installationshinweise beschreiben den jeweils damaligen Stand. Für die aktuelle Reihenfolge gilt der [Fahrplan](ROADMAP.md#fahrplan).
 
@@ -730,3 +730,7 @@ Die goldene Glocke steht auch ohne Sitzung vor der Sprachauswahl. Sie führt dan
 ## Version 119
 
 Salată Olivier zeigt die Einkaufsliste mit Bring!, Listonic und Apple Erinnerungen wie Ardei umpluți direkt zwischen Zutaten und Zubereitung. Die zusätzliche äußere Klappe entfällt in DE, EN und RO. Der Export verwendet weiterhin die gewählten Portionen und DE/RO oder DE/RU. Keine SQL-Änderung.
+
+## Version 120
+
+„Zum Rezept“ / “Jump to recipe” / „Sari la rețetă” überspringt Einleitung, Bilder und Geschichte. Der Button erscheint bei vorhandener Portionswahl auf den sechs Kochseiten und im dynamischen Rezept. Der Sprung berücksichtigt die Höhe der Navigation und lässt die Portionen unverändert. Keine SQL-Änderung.

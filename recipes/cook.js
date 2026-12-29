@@ -433,3 +433,32 @@ function openCook(steps){
  paint();paintTimers();dialog.showModal();wake()
 }
 })();
+
+;(()=>{
+ const main=document.querySelector('main'),header=document.querySelector('header');
+ if(!main||!header||!location.pathname.includes('/recipes/'))return;
+ const find=()=>main.querySelector('.guest-count #servings,article label input[type=number],#recipe47 label input[type=number]')?.closest('.guest-count,label');
+ const button=document.createElement('button');
+ button.type='button';button.id='jump120';
+ button.style.cssText='display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto;min-height:44px;padding:8px 22px;background:#203d32;border:1px solid #d5bc83;border-radius:9px;color:#f5dc9b;font:600 16px/1.35 system-ui;cursor:pointer';
+ button.innerHTML='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m-6-6 6 6 6-6M5 21h14"/></svg><span></span>';
+ function refresh(){
+  const show=!!find();
+  if(!show){button.remove();return}
+  const label=window.dmKitchen.t('Zum Rezept','Jump to recipe','Sari la rețetă');
+  if(button.lastChild.textContent!==label)button.lastChild.textContent=label;
+  if(!button.isConnected)header.before(button)
+ }
+ button.onclick=()=>{
+  const target=find();if(!target)return;
+  target.tabIndex=-1;
+  target.style.scrollMarginTop=((document.getElementById('dm-nav')?.offsetHeight||0)+16)+'px';
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start',behavior:'instant'})
+ };
+ const observer=new MutationObserver(refresh);
+ observer.observe(main,{childList:true,subtree:true});
+ observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ window.addEventListener('click',e=>{if(e.target.closest('[data-lang]'))setTimeout(refresh,20)});
+ refresh()
+})();
