@@ -7,7 +7,7 @@ Repository: Sammy-md-dev/discovering-moldova. Public site: https://hailamasa.md/
 
 [Projektübersicht, Bestand, Abnahme und Fahrplan](ROADMAP.md) · [Öffentliche Funktionsübersicht](https://hailamasa.md/features/)
 
-Stand [Version 121](#version-121). SQL 117 ist installiert. Der Praxistest der Bildfreigabe steht aus. Adminzugang, SQL 115 und Empfang eines redaktionellen Pushs auf einem iPhone sind bestätigt. Praxistests der Automatik und der Weinrolle mit einem zweiten Konto bleiben offen.
+Stand [Version 122](#version-122). SQL 117 ist installiert. Der Praxistest der Bildfreigabe steht aus. Adminzugang, SQL 115 und Empfang eines redaktionellen Pushs auf einem iPhone sind bestätigt. Praxistests der Automatik und der Weinrolle mit einem zweiten Konto bleiben offen.
 
 Die folgenden Einträge dokumentieren die Entwicklung chronologisch. Frühere Aufgabenlisten und Installationshinweise beschreiben den jeweils damaligen Stand. Für die aktuelle Reihenfolge gilt der [Fahrplan](ROADMAP.md#fahrplan).
 
@@ -738,3 +738,7 @@ Salată Olivier zeigt die Einkaufsliste mit Bring!, Listonic und Apple Erinnerun
 ## Version 121
 
 Der goldene Rezepttitel steht über einer gemeinsamen Zeile für Teilen, Favoriten und „Zum Rezept“. Darunter folgt die Abschnittsnavigation, soweit vorhanden. Bei höchstens 680 px verfügbarer Breite ersetzt das Teilen-Symbol die Logos. Bis 500 px bleiben Symbol, Stern und beschrifteter Sprung sichtbar. Ardei umpluți aktualisiert beim Sprachwechsel Zutaten und Schritte des Entwurfs nur im Entwurfsbereich. Keine SQL-Änderung.
+
+## Version 122
+
+Das Drucksymbol zwischen Stern und „Zum Rezept“ öffnet die Bereichsauswahl in DE, EN und RO. „Nur Rezept“ wählt Zutaten und Zubereitung, „Alles“ alle verfügbaren Bereiche. Zeitplan, Einkaufsliste, Geschichte und Herkunft, weitere Infos und Tipps sowie Fotos lassen sich einzeln wählen. Die Mengen entsprechen der gewählten Portionszahl. Die Druckansicht wird lokal aufgebaut und nach dem Druck entfernt. Keine SQL-Änderung.
