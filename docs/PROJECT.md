@@ -754,3 +754,7 @@ PDF-Export auf dem iPhone bestätigt. Die Druckauswahl und die PDF-Ansicht haben
 ## Version 125
 
 Salată Olivier · Die Einleitung zur Silvestertradition wurde in DE, EN und RO gekürzt. Die Rezeptansicht und der PDF-Export verwenden denselben Text. Die Migration 125 aktualisiert den bisherigen Text in recipe_content. Die Anzeige berücksichtigt auch den Stand vor der Migration.
+
+## Version 126
+
+Über mich · „Warum mache ich das eigentlich?“ erzählt vom privaten Kochbuch, dem Rumänischlernen und der Einladung zum Mitkochen. DE, EN und RO unter /about/index.html#why-hai-la-masa. Keine Datenbankänderung.
