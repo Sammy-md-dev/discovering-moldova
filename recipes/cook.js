@@ -107,7 +107,7 @@ function teamForDish(job,agenda,target){
    sets=[[use(0,0,8),use(1,1,15)],[oven(170,0),use(2,1,5)],[use(3,0,10),custom(1,5,phrases('Tomatensauce mit Brühe und Lorbeer vorbereiten.','Prepare tomato sauce with stock and bay leaves.','Pregătește sosul de roșii cu supă și foi de dafin.'),'paste passata stock bay')],[custom(1,2,phrases('Die vorbereitete Sauce zu den gefüllten Paprika geben.','Pour the prepared sauce over the stuffed peppers.','Toarnă sosul pregătit peste ardeii umpluți.'))],[use(5,0,120,'oven')],[use(6,1,2)]];
    break;
   case 'salata-olivier':
-   sets=[[use(0,0,25,'wait'),use(1,1,25,'wait'),use(2,0,10,'wait')],[use(3,1,30,'wait')],[
+   sets=[[use(0,0,steps[0]?.minutes||25,'wait'),use(1,1,25,'wait'),use(2,0,10,'wait')],[use(3,1,30,'wait')],[
     custom(0,25,phrases('Kartoffeln und Karotten schälen und klein würfeln.','Peel and dice the potatoes and carrots.','Curăță cartofii și morcovii și taie-i cubulețe.'),'potato carrot'),
     custom(1,25,phrases('Hühnerfleisch, Eier und abgetropfte Gurken klein würfeln.','Dice the chicken, eggs and drained pickles.','Taie cubulețe carnea de pui, ouăle și castraveții scurși.'),'chicken egg cucumber')
    ],[use(5,0,5)],[use(6,1,60,'wait')],[use(7,0,1)]];
@@ -348,7 +348,7 @@ function openCook(steps){
  save(key+'-since',started);
  const limits=steps.map(s=>s.phase?.start).filter(Number.isFinite);
  const duration=limits.length?Math.max(steps[0].target||0,...steps.map(s=>s.phase?.end||0))-Math.min(...limits):
-  ({'ardei-umpluti':155,'salata-olivier':150,'baba-neagra':385,sarmale:240,'tocanita-de-porc':145,mamaliga:40}[steps[0].slug]||0)*60000;
+  ({'ardei-umpluti':155,'salata-olivier':steps[0].minutes===50?170:150,'baba-neagra':385,sarmale:240,'tocanita-de-porc':145,mamaliga:40}[steps[0].slug]||0)*60000;
  const timerKey='hlm-cook77-timers';let active=local(timerKey,{});
  const clock=ms=>new Date(ms).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
  const date=ms=>new Date(ms).toLocaleDateString({en:'en-GB',ro:'ro-RO',de:'de-AT'}[lang()],{day:'numeric',month:'short'});

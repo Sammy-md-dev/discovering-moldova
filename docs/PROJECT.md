@@ -758,3 +758,7 @@ Salată Olivier · Die Einleitung zur Silvestertradition wurde in DE, EN und RO 
 ## Version 126
 
 Über mich · „Warum mache ich das eigentlich?“ erzählt vom privaten Kochbuch, dem Rumänischlernen und der Einladung zum Mitkochen. DE, EN und RO unter /about/index.html#why-hai-la-masa. Keine Datenbankänderung.
+
+## Version 127
+
+Salată Olivier · Auswahl Kochtopf oder Backofen auf der Rezeptseite (DE, EN, RO). Der Topf bleibt vorausgewählt. Im Ofen ganz mit Schale bei 160–180 °C für 40–50 Minuten garen, ab 40 Minuten prüfen. Der Kochzeitplan nutzt den oberen Wert. Die Auswahl gilt für die geöffnete Rezeptseite, die dort gestartete Kochanleitung und die Druckansicht. Im Menüplaner bleibt der Standard. Tipps zu Mayonnaise, Salzgurken, Rindfleisch und Doktorskaya unter „Weitere Infos & Tipps“. Die Einkaufsliste bleibt beim Hühnerfleisch. Keine SQL-Änderung.
