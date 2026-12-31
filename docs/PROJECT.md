@@ -762,3 +762,7 @@ Salată Olivier · Die Einleitung zur Silvestertradition wurde in DE, EN und RO 
 ## Version 127
 
 Salată Olivier · Auswahl Kochtopf oder Backofen auf der Rezeptseite (DE, EN, RO). Der Topf bleibt vorausgewählt. Im Ofen ganz mit Schale bei 160–180 °C für 40–50 Minuten garen, ab 40 Minuten prüfen. Der Kochzeitplan nutzt den oberen Wert. Die Auswahl gilt für die geöffnete Rezeptseite, die dort gestartete Kochanleitung und die Druckansicht. Im Menüplaner bleibt der Standard. Tipps zu Mayonnaise, Salzgurken, Rindfleisch und Doktorskaya unter „Weitere Infos & Tipps“. Die Einkaufsliste bleibt beim Hühnerfleisch. Keine SQL-Änderung.
+
+## Version 128
+
+31.12.2026 · Salată Olivier als viertes selbst gekochtes Gericht auf der Startseite, in der Rezeptliste und unter „Über mich“. Titelbild und drei Fotos der Zubereitung. Zwei sichtbare Schaltflächen für Topf und Backofen aktualisieren den Zeitplan und die Anleitung. Standard bleibt der Topf. SQL 128 setzt den Status, den dreisprachigen Einleitungstext und das Foto in Supabase. Keine Änderung an der Basisportionszahl oder der Geschichte.
