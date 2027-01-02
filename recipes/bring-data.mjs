@@ -1,6 +1,6 @@
 // Shared by the publisher and the admin status check. Anonymous, published data only.
 const units={pcs:'',clove:'Zehen',bulb:'Knolle',head:'Kopf',tbsp:'EL',tsp:'TL'};
-export const pages=new Map(['ardei-umpluti','baba-neagra','mamaliga','salata-olivier','sarmale','tocanita-de-porc'].map(s=>[s,s==='tocanita-de-porc'?'tocanita':s]));
+export const pages=new Map(['ardei-umpluti','baba-neagra','bors-rosu','mamaliga','salata-olivier','sarmale','tocanita-de-porc'].map(s=>[s,s==='tocanita-de-porc'?'tocanita':s]));
 function line(row,names){
  const name=names.get(row.ingredient_id);
  if(!name?.trim())throw Error('Missing ingredient '+row.ingredient_id);

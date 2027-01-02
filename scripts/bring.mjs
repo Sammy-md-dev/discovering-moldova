@@ -1,6 +1,6 @@
 import {readFileSync as read,writeFileSync as write,existsSync,mkdirSync,readdirSync,unlinkSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-import {pages,published} from '../recipes/bring-data.mjs';
+import {pages,published,compile} from '../recipes/bring-data.mjs';
 const web='https://hailamasa.md/',folder='recipes/bring/';
 const tagPattern=/<script id="bring-recipe"[^>]*>.*?<\/script>/gs;
 const json=v=>JSON.stringify(v).replaceAll('<','\\u003c');
@@ -10,6 +10,19 @@ export function generate(catalog){
  for(const [slug,file] of pages){
   const path='recipes/'+file+'.html';
   files.set(path,read(path,'utf8').replace(tagPattern,''))
+ }
+ // Borș roșu has a public recipe page before its database ingredients are ready.
+ const local=files.get('recipes/bors-rosu.html')?.match(/<script type="application\/json" id="local-ingredients">([\s\S]*?)<\/script>/);
+ if(local && !catalog['bors-rosu']){
+  const data=JSON.parse(local[1]);
+  if(!data.length)throw Error('Missing Borș roșu ingredients');
+  const recipe={id:1,slug:'bors-rosu',title:'Borș roșu',base_servings:6,active:true,recipe_published:true};
+  const rows=data.map(([,q,u,,,,,quantity_max],id)=>({
+   id,recipe_id:1,ingredient_id:id,quantity:q?Number(q):null,quantity_max,
+   unit:({bunch:'Bund',sprigs:'Zweige'})[u]||u,sort_order:id
+  }));
+  const names=data.map(([,,,name_de,,name_ro,name_ru],id)=>({id,name_de,name_ro,name_ru}));
+  catalog={...catalog,...compile([recipe],rows,names)};
  }
  for(const [slug,r] of Object.entries(catalog)){
   if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))throw Error('Invalid slug');

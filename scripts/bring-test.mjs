@@ -27,5 +27,10 @@ try{
  const previous=read(fixed);update();assert.equal(previous,read(fixed));
  recipe.active=false;all[1].recipe_published=false;update();
  assert(!existsSync(file));assert.equal(read(fixed),'<title>Test</title>');assert.equal(read('recipes/bring.js'),'const recipes={};\n');
+ const soup='recipes/bors-rosu.html',ro='recipes/bring/de--ro--bors-rosu.html',ru='recipes/bring/de--ru--bors-rosu.html';
+ writeFileSync(soup,'<title>Borș roșu</title><script type="application/json" id="local-ingredients">[["beetroot","400","g","Rüben","Beetroot","Sfeclă","Свёкла",null]]</script>');
+ update();const before=read(soup);update();assert.equal(read(soup),before);
+ assert(read(ro).includes('400 g Rüben / Sfeclă'));assert(read(ru).includes('400 g Rüben / Свёкла'));
+ assert(read('recipes/bring.js').includes('bors-rosu'));
  console.log('PASS')
 }finally{process.chdir(cwd);rmSync(test,{recursive:true,force:true})}
