@@ -54,7 +54,7 @@ main .actions121 #jump120 svg{color:#ebcc89;flex:none}
 `);document.head.append(style);
 const recipe=slug=>{
  if(!slug)return root+'recipes/';
- const known=['baba-neagra','sarmale','tocanita-de-porc','mamaliga','salata-olivier','ardei-umpluti'];
+ const known=['baba-neagra','sarmale','tocanita-de-porc','mamaliga','salata-olivier','ardei-umpluti','bors-rosu'];
  return root+'recipes/'+(known.includes(slug)?(slug==='tocanita-de-porc'?'tocanita':slug)+'.html':'recipe.html?dish='+encodeURIComponent(slug))
 };
 const entry=slug=>root+'taste/#entry-'+encodeURIComponent(slug);

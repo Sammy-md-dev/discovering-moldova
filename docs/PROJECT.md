@@ -766,3 +766,8 @@ Salată Olivier · Auswahl Kochtopf oder Backofen auf der Rezeptseite (DE, EN, R
 ## Version 128
 
 31.12.2026 · Salată Olivier als viertes selbst gekochtes Gericht auf der Startseite, in der Rezeptliste und unter „Über mich“. Titelbild und drei Fotos der Zubereitung. Zwei sichtbare Schaltflächen für Topf und Backofen aktualisieren den Zeitplan und die Anleitung. Standard bleibt der Topf. SQL 128 setzt den Status, den dreisprachigen Einleitungstext und das Foto in Supabase. Keine Änderung an der Basisportionszahl oder der Geschichte.
+
+
+## Version 129 · 02.01.2027
+
+Borș roșu ist für den sechsten Kochtest vorgesehen. Die Rezeptseite enthält die dreisprachige Erstfassung mit sechs Basisportionen, 21 Zutaten, sieben Schritten und einer Illustration. Die Mengen und Texte liegen lokal in recipes/bors-rosu.html. Die Bring!-Seiten verwenden bei Spannen die obere Menge. docs/sql/129-bors-rosu.sql setzt das Vorhaben in Supabase. Die vollständige Aufnahme in den Datenbank-Menüplaner steht noch aus. Nach dem Kochtest die Illustration, die persönliche Notiz, den Startseitenfallback und den Kochstatus aktualisieren.
