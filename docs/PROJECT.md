@@ -771,3 +771,8 @@ Salată Olivier · Auswahl Kochtopf oder Backofen auf der Rezeptseite (DE, EN, R
 ## Version 129 · 02.01.2027
 
 Borș roșu ist für den sechsten Kochtest vorgesehen. Die Rezeptseite enthält die dreisprachige Erstfassung mit sechs Basisportionen, 21 Zutaten, sieben Schritten und einer Illustration. Die Mengen und Texte liegen lokal in recipes/bors-rosu.html. Die Bring!-Seiten verwenden bei Spannen die obere Menge. docs/sql/129-bors-rosu.sql setzt das Vorhaben in Supabase. Die vollständige Aufnahme in den Datenbank-Menüplaner steht noch aus. Nach dem Kochtest die Illustration, die persönliche Notiz, den Startseitenfallback und den Kochstatus aktualisieren.
+
+
+### 131 · Borș roșu
+
+Bezugsquellen pro Zutat und in der Einkaufsliste. Tomatenmark und Wasser bei Nr. 1 und Kaufland. Für Borș acru ist die Quelle offen. Der Einzelmodus ordnet die Zutaten sieben Schritten zu. Der Dualmodus kombiniert in acht Phasen Brühe und Gemüsevorbereitung, Fleisch und Pfanne sowie Suppentopf und Rüben. Nach 90 Minuten die Rippen prüfen und bei Bedarf weitergaren. DE/EN/RO. Keine SQL-Änderung.
